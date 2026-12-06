@@ -857,6 +857,17 @@ body[data-signed-in=true] #view-fab{display:grid}
 <section id="stock-summary"><h2 class="section-title">स्टॉकिस्ट महिन्याचा सारांश</h2><label>महिना</label><input id="month-filter" type="month"><div class="cards"><div class="tile">महिन्याची खरेदी<strong id="sum-purchase">₹0</strong></div><div class="tile">महिन्याचे पेमेंट<strong id="sum-payment">₹0</strong></div><div class="tile">महिनाअखेर बाकी<strong id="sum-stockdue">₹0</strong></div></div></section>
 <section id="stock-panel" aria-labelledby="stock-panel-title">
   <h2 class="section-title" id="stock-panel-title">स्टॉकिस्ट व्यवहार</h2>
+<details id="stock-rename" hidden>
+  <summary>स्टॉकिस्टचं नाव दुरुस्त करा</summary>
+  <form id="stock-rename-form" class="ledger-form">
+    <label>जुनं नाव<select id="stock-rename-from" required></select></label>
+    <label>योग्य नाव<input id="stock-rename-to" list="stock-rename-names" required></label>
+    <datalist id="stock-rename-names"></datalist>
+    <p class="ledger-wide" id="stock-rename-preview" aria-live="polite"></p>
+    <button type="submit" id="stock-rename-save" disabled>नाव दुरुस्त करा</button>
+    <p class="ledger-wide" id="stock-rename-status" role="status"></p>
+  </form>
+</details>
   <div class="ledger-layout">
     <form id="cloud-stock-form" class="ledger-form"><label>तारीख<input id="cs-date" type="date" required></label><label class="ledger-wide">स्टॉकिस्ट नाव<input id="cs-name" required></label>
 <details class="ledger-wide" id="cs-suppliers">
@@ -1188,7 +1199,7 @@ window.setTimeout(()=>{const msg=document.getElementById('login-error');if(!wind
 </script><script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,getDoc,serverTimestamp,runTransaction} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,getDoc,getDocsFromServer,serverTimestamp,runTransaction} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const {t,locale} = window.ledgerLanguage;
 const localizedMessages = new Map();
 const localizedSnapshots = new Map();
@@ -1282,8 +1293,82 @@ el('cs-suppliers').addEventListener('toggle', renderStockistPicker);
 el('cs-name').addEventListener('input', renderStockistPicker);
 el('cs-date').addEventListener('change', renderStockistPicker);
 window.addEventListener('ledger-language-change', renderStockistPicker);
+const renamePanel = el('stock-rename');
+const renameFrom = el('stock-rename-from');
+const renameTo = el('stock-rename-to');
+const renameSave = el('stock-rename-save');
+const renameStatus = el('stock-rename-status');
+const stockNameKey = name => String(name ?? '').trim().toLocaleLowerCase('en-IN');
+let renameBusy = false;
+function stockRenamePlan(rows, from, to) {
+  const source = stockNameKey(from);
+  const target = stockNameKey(to);
+  const matching = source ? rows.filter(row => stockNameKey(row.name) === source && row.name !== to) : [];
+  return {matching, merges: source !== target && rows.some(row => stockNameKey(row.name) === target)};
+}
+function renderStockRename() {
+  renamePanel.hidden = !owner;
+  if (!owner || !renamePanel.open) return;
+  const from = renameFrom.value;
+  const names = new Map(cloudStock.filter(row => stockNameKey(row.name)).map(row => [stockNameKey(row.name), row.name.trim()]));
+  renameFrom.replaceChildren(new Option('जुनं नाव निवडा', ''), ...[...names.values()].sort().map(name => new Option(name, name)));
+  renameFrom.value = [...names.values()].find(name => stockNameKey(name) === stockNameKey(from)) || '';
+  const suggestions = new Map([...names, ...defaultStockists.map(name => [stockNameKey(name), name])]);
+  el('stock-rename-names').replaceChildren(...[...suggestions.values()].sort().map(name => new Option(name)));
+  const to = renameTo.value.trim();
+  const plan = stockRenamePlan(cloudStock, renameFrom.value, to);
+  const counts = ['purchase','payment','opening'].map(type => plan.matching.filter(row => row.type === type).length);
+  el('stock-rename-preview').textContent = renameFrom.value && to
+    ? plan.matching.length + ' नोंदी · खरेदी ' + counts[0] + ' · पेमेंट ' + counts[1] + ' · मागील बाकी ' + counts[2] + (plan.merges ? ' · दोन्ही नावांचा हिशोब एकत्र दिसेल.' : '')
+    : 'जुनं नाव निवडा आणि योग्य नाव भरा.';
+  renameSave.disabled = renameBusy || !to || !plan.matching.length;
+}
+renamePanel.addEventListener('toggle', renderStockRename);
+renameFrom.addEventListener('change', renderStockRename);
+renameTo.addEventListener('input', renderStockRename);
+el('stock-rename-form').onsubmit = async event => {
+  event.preventDefault();
+  if (!owner || !user || renameBusy) return;
+  const uid = user.uid, from = renameFrom.value, to = renameTo.value.trim();
+  const {matching, merges} = stockRenamePlan(cloudStock, from, to);
+  if (!to || !matching.length) return;
+  if (matching.length > 450) {
+    renameStatus.textContent = 'या नावाच्या ४५० पेक्षा जास्त नोंदी आहेत. एकत्र बदल सेव्ह झाला नाही.';
+    return;
+  }
+  if (!confirm(matching.length + ' नोंदींमधील नाव “' + from + '” वरून “' + to + '” करायचं?' + (merges ? ' दोन्ही नावांचा हिशोब एकत्र दिसेल.' : ''))) return;
+  renameBusy = true;
+  renderStockRename();
+  renameStatus.textContent = 'Cloud मध्ये बदल सेव्ह होत आहे…';
+  try {
+    const docs = await getDocsFromServer(collection(db, 'stockistTransactions'));
+    const latest = stockRenamePlan(docs.docs.map(snapshot => ({...snapshot.data(), id:snapshot.id})), from, to);
+    const expected = new Map(matching.map(row => [row.id, row.name]));
+    if (latest.merges !== merges || latest.matching.length !== matching.length || latest.matching.some(row => expected.get(row.id) !== row.name)) {
+      throw new Error('Cloud नोंदी बदलल्या आहेत. यादी पुन्हा तपासून प्रयत्न करा.');
+    }
+    const refs = matching.map(row => doc(db, 'stockistTransactions', row.id));
+    await runTransaction(db, async transaction => {
+      const snapshots = await Promise.all(refs.map(ref => transaction.get(ref)));
+      if (!owner || user?.uid !== uid || snapshots.some(snapshot => !snapshot.exists() || snapshot.data().name !== expected.get(snapshot.id))) {
+        throw new Error('Cloud नोंदी बदलल्या आहेत. यादी पुन्हा तपासून प्रयत्न करा.');
+      }
+      for (const ref of refs) transaction.update(ref, {name:to});
+    });
+    if (user?.uid === uid) {
+      el('stock-rename-form').reset();
+      renameStatus.textContent = matching.length + ' नोंदींमध्ये नाव दुरुस्त झालं.';
+    }
+  } catch (error) {
+    if (user?.uid === uid) renameStatus.textContent = error.message || String(error);
+  } finally {
+    renameBusy = false;
+    renderStockRename();
+  }
+};
 function updateDashboard(){
  renderStockistPicker();
+ renderStockRename();
  let income=0,expense=0,cash=0,credit=0,repay=0;
  for(const r of cloudMain){let n=Number(r.amount)||0;if(r.type==='income'||r.type==='repayment')income+=n;if(r.type==='saleReturn')income-=n;if(r.type==='expense')expense+=n;if(r.type==='credit')credit+=n;if(r.type==='repayment')repay+=n;if(r.mode==='Cash'){if(['income','repayment','opening'].includes(r.type))cash+=n;if(['expense','saleReturn'].includes(r.type))cash-=n}}
  const fmt=n=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2});
@@ -3136,7 +3221,7 @@ scanEl('scan-register-link').addEventListener('click',event=>{
 });
 
 
-onAuthStateChanged(auth,async u=>{clearSubs();resetStaffAccess();document.body.dataset.signedIn='false';historyPages.clear();resetAttendanceCloud();financeReset();user=null;owner=false;showAttendance(false);reportSources.clear();currentReport=null;reportPanel.open=false;el('report-content').replaceChildren();el('report-state').textContent='';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');cloudMain=[];cloudStock=[];localizedSnapshots.clear();localizedMessages.delete('cm-list');localizedMessages.delete('cs-list');localMessage('sync-state','Cloud कनेक्शन तपासत आहे…');updateDashboard();el('cm-list').replaceChildren();el('cs-list').replaceChildren();drawWorkspaceTrend('loading');if(!u)return;try{owner=u.uid===ownerUID;const staff=owner|| (await getDoc(doc(db,'authorizedStaff',u.uid))).exists();if(!staff){localMessage('login-error','या खात्याला प्रवेश परवानगी नाही.');await signOut(auth);return}user=u;document.body.dataset.signedIn='true';el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');renderCloudIdentity();showAttendance(owner);if(owner){watchAttendance();watchSalaryPayments();watchStaffAccess();}watch('transactions');watch('stockistTransactions');scanWatch();navigateWorkspace(true)}catch(e){localMessage('login-error','परवानगी तपासता आली नाही: ',e.code||e.message)}});
+onAuthStateChanged(auth,async u=>{clearSubs();resetStaffAccess();document.body.dataset.signedIn='false';historyPages.clear();resetAttendanceCloud();financeReset();user=null;owner=false;showAttendance(false);reportSources.clear();currentReport=null;reportPanel.open=false;el('report-content').replaceChildren();el('report-state').textContent='';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');cloudMain=[];cloudStock=[];renamePanel.open=false;el('stock-rename-form').reset();renameStatus.textContent='';localizedSnapshots.clear();localizedMessages.delete('cm-list');localizedMessages.delete('cs-list');localMessage('sync-state','Cloud कनेक्शन तपासत आहे…');updateDashboard();el('cm-list').replaceChildren();el('cs-list').replaceChildren();drawWorkspaceTrend('loading');if(!u)return;try{owner=u.uid===ownerUID;const staff=owner|| (await getDoc(doc(db,'authorizedStaff',u.uid))).exists();if(!staff){localMessage('login-error','या खात्याला प्रवेश परवानगी नाही.');await signOut(auth);return}user=u;renderStockRename();document.body.dataset.signedIn='true';el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');renderCloudIdentity();showAttendance(owner);if(owner){watchAttendance();watchSalaryPayments();watchStaffAccess();}watch('transactions');watch('stockistTransactions');scanWatch();navigateWorkspace(true)}catch(e){localMessage('login-error','परवानगी तपासता आली नाही: ',e.code||e.message)}});
 async function submit(which){if(!user)return;const main=which==='main',prefix=main?'cm':'cs',coll=main?'transactions':'stockistTransactions',edit=main?editMain:editStock;if(edit&&!owner){alert(t('दुरुस्ती फक्त Owner करू शकतो'));return}const fields=main?['date','type','note','mode','amount']:['date','name','type','note','amount'];const data={};for(const k of fields)data[k]=el(prefix+'-'+k).value.trim();data.amount=Number(data.amount);if(!data.date||!(data.amount>0)||(main?!data.note:!data.name)){alert(t('सर्व आवश्यक माहिती भरा'));return}if(main&&!financeValidateExpense(data,edit))return;const btn=el(prefix+'-submit');btn.disabled=true;try{const ref=edit?doc(db,coll,edit):doc(collection(db,coll));await setDoc(ref,{...data,...(edit?{}:{createdBy:user.uid}),updatedBy:user.uid,updatedAt:serverTimestamp()},{merge:!!edit});reset(which)}catch(e){safeError(e)}finally{btn.disabled=false}}
 el('cloud-main-form').onsubmit=e=>{e.preventDefault();submit('main')};el('cloud-stock-form').onsubmit=e=>{e.preventDefault();submit('stock')};
 window.addEventListener('ledger-language-change', () => {
