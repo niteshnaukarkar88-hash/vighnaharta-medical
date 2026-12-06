@@ -653,7 +653,6 @@ body[data-signed-in=true] #view-fab{display:grid}
   <a href="#dashboard-panel" aria-current="location"><span class="nav-icon" aria-hidden="true">◫</span>डॅशबोर्ड</a>
   <a id="nav-finance" class="hidden" href="#combined-finance"><span class="nav-icon" aria-hidden="true">▥</span>एकत्र मासिक हिशोब</a>
   <a href="#ledger-panel"><span class="nav-icon" aria-hidden="true">⇄</span>जमा–खर्च</a>
-  <a href="#bill-scanner-panel"><span class="nav-icon" aria-hidden="true">▣</span>बिल स्कॅनर</a>
   <a href="#stock-summary"><span class="nav-icon" aria-hidden="true">▦</span>स्टॉकिस्ट</a>
   <a id="nav-attendance" class="hidden" href="#attendance-panel"><span class="nav-icon" aria-hidden="true">◷</span>हजेरी व पगार</a>
   <a href="#period-report"><span class="nav-icon" aria-hidden="true">▤</span>मासिक व वार्षिक रिपोर्ट</a>
@@ -678,7 +677,7 @@ body[data-signed-in=true] #view-fab{display:grid}
     <p class="muted">ऑफलाइन असताना सिंक बाकी असू शकते. सर्व्हरशी सिंक झाल्याची खात्री होईपर्यंत ब्राउझर डेटा साफ करू नका. जुने CSV बॅकअप स्वतंत्र सुरक्षित ठिकाणी ठेवा.</p>
   </details>
 </section>
-<section id="bill-scanner-panel" aria-labelledby="scan-title">
+<section id="bill-scanner-panel" class="hidden" hidden aria-labelledby="scan-title">
   <div class="scan-intro">
     <h2 id="scan-title" class="section-title">बिल स्कॅनर</h2>
     <p>खरेदी, विक्री आणि कलेक्शनची बिले स्कॅन करा. Cloud Save करण्यापूर्वी मूळ बिलाशी तपासा.</p>
@@ -3340,7 +3339,7 @@ scanEl('scan-register-link').addEventListener('click',event=>{
 });
 
 
-onAuthStateChanged(auth,async u=>{clearSubs();resetStaffAccess();document.body.dataset.signedIn='false';historyPages.clear();resetAttendanceCloud();financeReset();user=null;owner=false;showAttendance(false);reportSources.clear();currentReport=null;reportPanel.open=false;el('report-content').replaceChildren();el('report-state').textContent='';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');cloudMain=[];cloudStock=[];renamePanel.open=false;el('stock-rename-form').reset();renameStatus.textContent='';localizedSnapshots.clear();localizedMessages.delete('cm-list');localizedMessages.delete('cs-list');localMessage('sync-state','Cloud कनेक्शन तपासत आहे…');updateDashboard();el('cm-list').replaceChildren();el('cs-list').replaceChildren();drawWorkspaceTrend('loading');if(!u)return;try{owner=u.uid===ownerUID;const staff=owner|| (await getDoc(doc(db,'authorizedStaff',u.uid))).exists();if(!staff){localMessage('login-error','या खात्याला प्रवेश परवानगी नाही.');await signOut(auth);return}user=u;renderStockRename();document.body.dataset.signedIn='true';el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');renderCloudIdentity();showAttendance(owner);if(owner){watchAttendance();watchSalaryPayments();watchStaffAccess();}watch('transactions');watch('stockistTransactions');scanWatch();navigateWorkspace(true)}catch(e){localMessage('login-error','परवानगी तपासता आली नाही: ',e.code||e.message)}});
+onAuthStateChanged(auth,async u=>{clearSubs();resetStaffAccess();document.body.dataset.signedIn='false';historyPages.clear();resetAttendanceCloud();financeReset();user=null;owner=false;showAttendance(false);reportSources.clear();currentReport=null;reportPanel.open=false;el('report-content').replaceChildren();el('report-state').textContent='';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');cloudMain=[];cloudStock=[];renamePanel.open=false;el('stock-rename-form').reset();renameStatus.textContent='';localizedSnapshots.clear();localizedMessages.delete('cm-list');localizedMessages.delete('cs-list');localMessage('sync-state','Cloud कनेक्शन तपासत आहे…');updateDashboard();el('cm-list').replaceChildren();el('cs-list').replaceChildren();drawWorkspaceTrend('loading');if(!u)return;try{owner=u.uid===ownerUID;const staff=owner|| (await getDoc(doc(db,'authorizedStaff',u.uid))).exists();if(!staff){localMessage('login-error','या खात्याला प्रवेश परवानगी नाही.');await signOut(auth);return}user=u;renderStockRename();document.body.dataset.signedIn='true';el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');renderCloudIdentity();showAttendance(owner);if(owner){watchAttendance();watchSalaryPayments();watchStaffAccess();}watch('transactions');watch('stockistTransactions');navigateWorkspace(true)}catch(e){localMessage('login-error','परवानगी तपासता आली नाही: ',e.code||e.message)}});
 function saveLedgerEntry(collectionName,edit,data,uid){
  const ref=edit?doc(db,collectionName,edit):doc(collection(db,collectionName));
  return setDoc(ref,{...data,...(edit?{}:{createdBy:uid}),updatedBy:uid,updatedAt:serverTimestamp()},{merge:!!edit});
