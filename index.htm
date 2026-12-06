@@ -922,10 +922,19 @@ body[data-signed-in=true] #view-fab{display:grid}
 </section><section id="self-attendance" class="hidden" aria-labelledby="self-attendance-title">
  <h2 id="self-attendance-title">माझी हजेरी</h2>
  <p id="self-attendance-date"></p>
- <form id="self-attendance-form" class="ledger-form">
-  <label>शिफ्ट<select id="self-attendance-shift"><option value="morning">सकाळ · ९:४५ ते २:००</option><option value="evening">संध्याकाळ · ५:४५ ते १०:००</option></select></label>
-  <label>आजची हजेरी<select id="self-attendance-value" required><option value="">निवडा</option><option value="present">हजर</option><option value="absent">गैरहजर</option></select></label>
-  <div class="ledger-wide">
+ <p id="self-shift-label">आधी शिफ्ट निवडा</p>
+ <div id="self-shift-buttons" class="self-attendance-options" role="group" aria-labelledby="self-shift-label">
+  <button type="button" class="secondary" data-shift="morning" aria-pressed="false" aria-controls="self-attendance-form">सकाळ · ९:४५ ते २:००</button>
+  <button type="button" class="secondary" data-shift="evening" aria-pressed="false" aria-controls="self-attendance-form">संध्याकाळ · ५:४५ ते १०:००</button>
+ </div>
+ <form id="self-attendance-form" class="ledger-form" hidden>
+  <input id="self-attendance-shift" type="hidden" value="">
+  <input id="self-attendance-value" type="hidden" value="">
+  <div class="ledger-wide self-attendance-options" role="group" aria-label="आजची हजेरी">
+   <button type="button" class="secondary" data-attendance-value="present" aria-pressed="false">हजर</button>
+   <button type="button" class="secondary" data-attendance-value="absent" aria-pressed="false">गैरहजर</button>
+  </div>
+  <div id="self-attendance-photo" class="ledger-wide" hidden>
    <button id="self-attendance-camera-start" class="secondary" type="button">कॅमेरा उघडा</button>
    <video id="self-attendance-camera" autoplay playsinline muted hidden style="width:min(100%,300px)"></video>
    <button id="self-attendance-capture" type="button" hidden>फोटो घ्या</button>
@@ -1921,7 +1930,25 @@ function clearShiftRequest(){
  attendanceRequestReady=false;
  el('self-attendance-send').disabled=true;
 }
-el('self-attendance-shift').onchange=()=>{stopAttendanceCamera(true);openSelfAttendance();};
+const selfShiftButtons = [...el('self-shift-buttons').querySelectorAll('button')];
+const selfStatusButtons = [...el('self-attendance-form').querySelectorAll('[data-attendance-value]')];
+function setSelfAttendanceStatus(value) {
+ el('self-attendance-value').value=value;
+ el('self-attendance-photo').hidden=value!=='present';
+ selfStatusButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.attendanceValue===value)));
+ if(value!=='present')stopAttendanceCamera(true);
+}
+selfShiftButtons.forEach(button=>{
+ button.onclick=()=>{
+  if(!user||owner||attendanceRequestBusy||el('self-attendance-shift').value===button.dataset.shift)return;
+  el('self-attendance-shift').value=button.dataset.shift;
+  setSelfAttendanceStatus('');
+  openSelfAttendance();
+ };
+});
+selfStatusButtons.forEach(button=>{
+ button.onclick=()=>setSelfAttendanceStatus(button.dataset.attendanceValue);
+});
 function openSelfAttendance(){
  if(!user||owner)return;
  clearShiftRequest();
@@ -1931,10 +1958,17 @@ function openSelfAttendance(){
  el('self-attendance-date').textContent=date;
  el('self-attendance').classList.remove('hidden');
  el('nav-self-attendance').classList.remove('hidden');
- if(isAttendanceSunday(date)){
+ const sunday=isAttendanceSunday(date);
+ el('self-shift-label').hidden=sunday;
+ el('self-shift-buttons').hidden=sunday;
+ el('self-attendance-form').hidden=sunday||!shift;
+ selfShiftButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.shift===shift)));
+ el('self-attendance-state').textContent='';
+ if(sunday){
   el('self-attendance-state').textContent='रविवार · साप्ताहिक सुट्टी';
   return;
  }
+ if(!shift)return;
  stopShiftRequest=onSnapshot(requestRef(uid,date,shift),{includeMetadataChanges:true},snapshot=>{
   if(user?.uid!==uid)return;
   attendanceRequestReady=!snapshot.exists()&&!snapshot.metadata.fromCache&&!snapshot.metadata.hasPendingWrites;
@@ -3671,7 +3705,7 @@ scanEl('scan-register-link').addEventListener('click',event=>{
 });
 
 
-onAuthStateChanged(auth,async u=>{clearSubs();resetStaffAccess();document.body.dataset.signedIn='false';historyPages.clear();resetAttendanceCloud();financeReset();user=null;owner=false;clearShiftRequest();stopAttendanceCamera(true);el('self-attendance-send').disabled=true;el('self-attendance-form').reset();el('self-attendance-state').textContent='';el('self-attendance').classList.add('hidden');el('nav-self-attendance').classList.add('hidden');el('attendance-request-list').replaceChildren();el('attendance-request-state').textContent='';showAttendance(false);reportSources.clear();currentReport=null;reportPanel.open=false;el('report-content').replaceChildren();el('report-state').textContent='';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');cloudMain=[];cloudStock=[];renamePanel.open=false;el('stock-rename-form').reset();renameStatus.textContent='';localizedSnapshots.clear();localizedMessages.delete('cm-list');localizedMessages.delete('cs-list');localMessage('sync-state','Cloud कनेक्शन तपासत आहे…');updateDashboard();el('cm-list').replaceChildren();el('cs-list').replaceChildren();drawWorkspaceTrend('loading');if(!u)return;try{owner=u.uid===ownerUID;const staff=owner|| (await getDoc(doc(db,'authorizedStaff',u.uid))).exists();if(!staff){localMessage('login-error','या खात्याला प्रवेश परवानगी नाही.');await signOut(auth);return}user=u;renderStockRename();document.body.dataset.signedIn='true';el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');renderCloudIdentity();showAttendance(owner);if(owner){watchAttendance();watchSalaryPayments();watchStaffAccess();watchAttendanceRequests();}else openSelfAttendance();watch('transactions');watch('stockistTransactions');navigateWorkspace(true)}catch(e){localMessage('login-error','परवानगी तपासता आली नाही: ',e.code||e.message)}});
+onAuthStateChanged(auth,async u=>{clearSubs();resetStaffAccess();document.body.dataset.signedIn='false';historyPages.clear();resetAttendanceCloud();financeReset();user=null;owner=false;clearShiftRequest();stopAttendanceCamera(true);el('self-attendance-send').disabled=true;el('self-attendance-shift').value='';setSelfAttendanceStatus('');el('self-attendance-form').reset();el('self-attendance-form').hidden=true;el('self-attendance-state').textContent='';el('self-attendance').classList.add('hidden');el('nav-self-attendance').classList.add('hidden');el('attendance-request-list').replaceChildren();el('attendance-request-state').textContent='';showAttendance(false);reportSources.clear();currentReport=null;reportPanel.open=false;el('report-content').replaceChildren();el('report-state').textContent='';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');cloudMain=[];cloudStock=[];renamePanel.open=false;el('stock-rename-form').reset();renameStatus.textContent='';localizedSnapshots.clear();localizedMessages.delete('cm-list');localizedMessages.delete('cs-list');localMessage('sync-state','Cloud कनेक्शन तपासत आहे…');updateDashboard();el('cm-list').replaceChildren();el('cs-list').replaceChildren();drawWorkspaceTrend('loading');if(!u)return;try{owner=u.uid===ownerUID;const staff=owner|| (await getDoc(doc(db,'authorizedStaff',u.uid))).exists();if(!staff){localMessage('login-error','या खात्याला प्रवेश परवानगी नाही.');await signOut(auth);return}user=u;renderStockRename();document.body.dataset.signedIn='true';el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');renderCloudIdentity();showAttendance(owner);if(owner){watchAttendance();watchSalaryPayments();watchStaffAccess();watchAttendanceRequests();}else openSelfAttendance();watch('transactions');watch('stockistTransactions');navigateWorkspace(true)}catch(e){localMessage('login-error','परवानगी तपासता आली नाही: ',e.code||e.message)}});
 function saveLedgerEntry(collectionName,edit,data,uid){
  const ref=edit?doc(db,collectionName,edit):doc(collection(db,collectionName));
  return setDoc(ref,{...data,...(edit?{}:{createdBy:uid}),updatedBy:uid,updatedAt:serverTimestamp()},{merge:!!edit});
@@ -4021,6 +4055,13 @@ $('vh-code-clear').onclick=()=>{$('vh-code-value').value='';setStatus('साफ
   .dashboard-cards .metric { min-height: 104px; }
   .dashboard-cards .metric strong { font-size: clamp(18px, 5vw, 26px); }
 }
+</style>
+<style id="self-attendance-shift-style">
+#self-attendance [hidden] { display: none !important; }
+.self-attendance-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.self-attendance-options button { min-height: 44px; margin: 0; }
+.self-attendance-options button[aria-pressed="true"] { background: #dac0ff; color: #24143d; }
+#self-attendance-form { margin-top: 14px; }
 </style>
 </body></html>
 
