@@ -3236,7 +3236,39 @@ $('vh-code-clear').onclick=()=>{$('vh-code-value').value='';setStatus('साफ
   display: none !important;
 }
 </style>
- 
+ <style>
+#stock-summary .cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+#stock-summary .cards .tile {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #30465b;
+  border-top: 3px solid var(--stock-accent);
+  border-radius: 15px;
+  background: #102235;
+  color: #eef8fe;
+}
+#stock-summary .tile:nth-child(1) { --stock-accent: #8de2ff; }
+#stock-summary .tile:nth-child(2) { --stock-accent: #62f2b8; }
+#stock-summary .tile:nth-child(3) { --stock-accent: #ffdc8a; }
+#stock-summary .tile strong {
+  display: block;
+  margin-top: 6px;
+  color: var(--stock-accent);
+  font-size: clamp(17px, 4vw, 26px);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  #stock-summary .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #stock-summary .cards .tile:last-child { grid-column: 1 / -1; }
+}
+ </style>
 </body></html>
 
 
