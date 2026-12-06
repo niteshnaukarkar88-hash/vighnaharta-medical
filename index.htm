@@ -620,7 +620,13 @@ body[data-signed-in=true] #view-fab{display:grid}
   .dashboard-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
-</head><body><header class="app-header">
+<style>
+#cs-suppliers,#cs-supplier-balance{padding:10px 12px;border:1px solid #36506a;border-radius:10px}
+#cs-supplier-list{display:grid;gap:5px;max-height:230px;overflow:auto}
+#cs-suppliers[open] #cs-supplier-list{margin-top:8px}
+#cs-supplier-list button{text-align:start;white-space:normal;overflow-wrap:anywhere}
+#cs-supplier-balance{font-size:.93rem;line-height:1.6}
+</style></head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
       <span class="brand-mark" aria-hidden="true"></span>
@@ -852,7 +858,12 @@ body[data-signed-in=true] #view-fab{display:grid}
 <section id="stock-panel" aria-labelledby="stock-panel-title">
   <h2 class="section-title" id="stock-panel-title">स्टॉकिस्ट व्यवहार</h2>
   <div class="ledger-layout">
-    <form id="cloud-stock-form" class="ledger-form"><label>तारीख<input id="cs-date" type="date" required></label><label class="ledger-wide">स्टॉकिस्ट नाव<input id="cs-name" required></label><label>व्यवहार<select id="cs-type"><option value="purchase">माल खरेदी</option><option value="payment">पेमेंट</option><option value="opening">मागील बाकी</option></select></label><label class="ledger-wide">बिल / तपशील<input id="cs-note"></label><label>रक्कम ₹<input id="cs-amount" type="number" min="0.01" step="0.01" required></label><button id="cs-submit" type="submit">Cloud मध्ये नोंद सेव्ह करा</button><button id="cs-cancel" class="secondary hidden" type="button">दुरुस्ती रद्द</button></form>
+    <form id="cloud-stock-form" class="ledger-form"><label>तारीख<input id="cs-date" type="date" required></label><label class="ledger-wide">स्टॉकिस्ट नाव<input id="cs-name" required></label>
+<details class="ledger-wide" id="cs-suppliers">
+  <summary>स्टॉकिस्ट यादी</summary>
+  <div id="cs-supplier-list"></div>
+</details>
+<div class="ledger-wide" id="cs-supplier-balance" aria-live="polite" hidden></div><label>व्यवहार<select id="cs-type"><option value="purchase">माल खरेदी</option><option value="payment">पेमेंट</option><option value="opening">मागील बाकी</option></select></label><label class="ledger-wide">बिल / तपशील<input id="cs-note"></label><label>रक्कम ₹<input id="cs-amount" type="number" min="0.01" step="0.01" required></label><button id="cs-submit" type="submit">Cloud मध्ये नोंद सेव्ह करा</button><button id="cs-cancel" class="secondary hidden" type="button">दुरुस्ती रद्द</button></form>
     <div class="ledger-records">
       <h3>व्यवहार नोंदी</h3>
       <button id="export-stock" type="button" class="secondary">CSV बॅकअप डाउनलोड</button><div class="search-filters"><label>नाव / तपशील शोधा<input id="cs-search" type="search" placeholder="शोधा…"></label><label>तारीख<input id="cs-filter-date" type="date"></label><button type="button" class="secondary filter-clear" id="cs-clear">फिल्टर साफ करा</button></div><div id="cs-list"></div>
@@ -1207,9 +1218,59 @@ el('cm-date').value=el('cs-date').value=new Date().toLocaleDateString('en-CA');
 window.medicalAppReady=true;el('login-btn').onclick=async()=>{localMessage('login-error','लॉगिन सुरू आहे…');try{await signInWithEmailAndPassword(auth,el('login-email').value.trim(),el('login-password').value);el('login-password').value='';localMessage('login-error','')}catch(e){localMessage('login-error','लॉगिन अयशस्वी: ',e.code||e.message)}};
 el('logout-btn').onclick=()=>signOut(auth).catch(safeError);
 function clearSubs(){unsubs.forEach(f=>f());unsubs=[]}
-function reset(which){const main=which==='main',prefix=main?'cm':'cs';if(main)editMain=null;else editStock=null;el(prefix+'-cancel').classList.add('hidden');el(prefix+'-submit').textContent=t('Cloud मध्ये नोंद सेव्ह करा');el('cloud-'+(main?'main':'stock')+'-form').reset();el(prefix+'-date').value=new Date().toLocaleDateString('en-CA')}
+function reset(which){const main=which==='main',prefix=main?'cm':'cs';if(main)editMain=null;else editStock=null;el(prefix+'-cancel').classList.add('hidden');el(prefix+'-submit').textContent=t('Cloud मध्ये नोंद सेव्ह करा');el('cloud-'+(main?'main':'stock')+'-form').reset();el(prefix+'-date').value=new Date().toLocaleDateString('en-CA');if(!main){el('cs-suppliers').open=false;renderStockistPicker()}}
 el('cm-cancel').onclick=()=>reset('main');el('cs-cancel').onclick=()=>reset('stock');
+function stockistBalances(rows, entryDate, today) {
+  const month = entryDate.slice(0, 7);
+  const suppliers = new Map();
+  for (const row of rows) {
+    const name = String(row.name ?? '').trim();
+    if (!name) continue;
+    const key = name.toLocaleLowerCase('en-IN');
+    const supplier = suppliers.get(key) ?? {name, previous:0, current:0};
+    suppliers.set(key, supplier);
+    if (!row.date || !['opening','purchase','payment'].includes(row.type)) continue;
+    const change = reportPaise(row.amount) * (row.type === 'payment' ? -1 : 1);
+    if (row.date.slice(0, 7) < month) supplier.previous += change;
+    if (row.date <= today) supplier.current += change;
+  }
+  return suppliers;
+}
+function renderStockistPicker() {
+  const picker = el('cs-suppliers');
+  const list = el('cs-supplier-list');
+  const balance = el('cs-supplier-balance');
+  const name = el('cs-name');
+  const today = todayInWardha();
+  const suppliers = stockistBalances(cloudStock, el('cs-date').value || today, today);
+  const selected = suppliers.get(name.value.trim().toLocaleLowerCase('en-IN'));
+  balance.hidden = !selected;
+  balance.textContent = selected ? t('मागील महिनाअखेरची बाकी') + ' ' + reportMoney(selected.previous) + ' · ' + t('आजची बाकी') + ' ' + reportMoney(selected.current) : '';
+  list.replaceChildren();
+  if (!picker.open) return;
+  const query = name.value.trim().toLocaleLowerCase('en-IN');
+  const choices = [...suppliers.values()].filter(s => selected || s.name.toLocaleLowerCase('en-IN').includes(query)).sort((a,b) => a.name.localeCompare(b.name));
+  if (!choices.length) list.textContent = t('जुळणारा स्टॉकिस्ट सापडला नाही');
+  for (const supplier of choices) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'secondary';
+    button.textContent = supplier.name + ' · ' + reportMoney(supplier.current);
+    button.onclick = () => {
+      name.value = supplier.name;
+      picker.open = false;
+      renderStockistPicker();
+      el('cs-amount').focus();
+    };
+    list.append(button);
+  }
+}
+el('cs-suppliers').addEventListener('toggle', renderStockistPicker);
+el('cs-name').addEventListener('input', renderStockistPicker);
+el('cs-date').addEventListener('change', renderStockistPicker);
+window.addEventListener('ledger-language-change', renderStockistPicker);
 function updateDashboard(){
+ renderStockistPicker();
  let income=0,expense=0,cash=0,credit=0,repay=0;
  for(const r of cloudMain){let n=Number(r.amount)||0;if(r.type==='income'||r.type==='repayment')income+=n;if(r.type==='saleReturn')income-=n;if(r.type==='expense')expense+=n;if(r.type==='credit')credit+=n;if(r.type==='repayment')repay+=n;if(r.mode==='Cash'){if(['income','repayment','opening'].includes(r.type))cash+=n;if(['expense','saleReturn'].includes(r.type))cash-=n}}
  const fmt=n=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2});
@@ -1227,7 +1288,7 @@ el('export-main').onclick=()=>downloadCSV([['Date','Type','Description','Mode','
 el('export-stock').onclick=()=>downloadCSV([['Date','Stockist','Type','Bill/Details','Amount','ID'],...cloudStock.map(r=>[r.date,r.name,r.type,r.note,r.amount,r.id])],'Vighnaharta_Stockist_Cloud.csv');
 function ledgerRow(coll,d){
  const main=coll==='transactions',prefix=main?'cm':'cs';
- const r=d.data(),line=document.createElement('div');line.className='line';const txt=document.createElement('div');txt.textContent=main?`${r.date} · ${t(reportLedgerTypes[r.type] ?? r.type)} · ${r.note} · ${t(reportModes[r.mode] ?? r.mode)} · ₹${r.amount}`:`${r.date} · ${r.name} · ${t(reportStockTypes[r.type] ?? r.type)} · ${r.note||''} · ₹${r.amount}`;line.append(txt);if(owner){const bar=document.createElement('div');bar.className='buttons';const edit=document.createElement('button');edit.type='button';edit.textContent=t('Edit');edit.onclick=()=>{if(main){editMain=d.id;for(const k of ['date','type','note','mode','amount'])el('cm-'+k).value=r[k]}else{editStock=d.id;for(const k of ['date','name','type','note','amount'])el('cs-'+k).value=r[k]||''}if(main){refreshPayment();financeExpenseFields(r)}el(prefix+'-submit').textContent=t('बदल सेव्ह करा');el(prefix+'-cancel').classList.remove('hidden');el('cloud-'+(main?'main':'stock')+'-form').scrollIntoView({behavior:'smooth'})};const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent=t('काढा');del.onclick=async()=>{if(confirm(t('ही Cloud नोंद कायमची काढायची?')))try{await deleteDoc(doc(db,coll,d.id))}catch(e){safeError(e)}};bar.append(edit,del);line.append(bar)}
+ const r=d.data(),line=document.createElement('div');line.className='line';const txt=document.createElement('div');txt.textContent=main?`${r.date} · ${t(reportLedgerTypes[r.type] ?? r.type)} · ${r.note} · ${t(reportModes[r.mode] ?? r.mode)} · ₹${r.amount}`:`${r.date} · ${r.name} · ${t(reportStockTypes[r.type] ?? r.type)} · ${r.note||''} · ₹${r.amount}`;line.append(txt);if(owner){const bar=document.createElement('div');bar.className='buttons';const edit=document.createElement('button');edit.type='button';edit.textContent=t('Edit');edit.onclick=()=>{if(main){editMain=d.id;for(const k of ['date','type','note','mode','amount'])el('cm-'+k).value=r[k]}else{editStock=d.id;for(const k of ['date','name','type','note','amount'])el('cs-'+k).value=r[k]||'';renderStockistPicker()}if(main){refreshPayment();financeExpenseFields(r)}el(prefix+'-submit').textContent=t('बदल सेव्ह करा');el(prefix+'-cancel').classList.remove('hidden');el('cloud-'+(main?'main':'stock')+'-form').scrollIntoView({behavior:'smooth'})};const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent=t('काढा');del.onclick=async()=>{if(confirm(t('ही Cloud नोंद कायमची काढायची?')))try{await deleteDoc(doc(db,coll,d.id))}catch(e){safeError(e)}};bar.append(edit,del);line.append(bar)}
  return line;
 }
 const historyPages = new Map();
