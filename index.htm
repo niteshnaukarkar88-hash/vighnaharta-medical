@@ -799,7 +799,7 @@ body[data-signed-in=true] #view-fab{display:grid}
 <p class="muted">खालील चार कार्ड्स: जमा–खर्च विभागाचे सर्वकालीन आकडे.</p>  <div class="cards dashboard-cards">
     <div class="tile metric income"><span>एकूण जमा</span><strong id="sum-income">₹0</strong></div>
     <div class="tile metric expense"><span>एकूण खर्च</span><strong id="sum-expense">₹0</strong></div>
-    <div class="tile metric cash"><span>रोख शिल्लक</span><strong id="sum-cash">₹0</strong></div>
+    <div class="tile metric cash"><span>काउंटरची रोख</span><strong id="sum-cash">₹0</strong></div>
     <div class="tile metric due"><span>उधारी बाकी</span><strong id="sum-due">₹0</strong></div>
   </div>
 <section id="dashboard-stockist-summary" class="dashboard-stockist-summary" aria-labelledby="dashboard-stockist-title">
@@ -824,7 +824,7 @@ body[data-signed-in=true] #view-fab{display:grid}
       <div id="trend-values-table"></div>
     </details>
   </section>
-  <p class="cash-note muted">रोख शिल्लक = सुरुवातीची रोख + रोख जमा व वसुली − रोख खर्च.</p>
+  <p class="cash-note muted">काउंटरची रोख = सुरुवातीची रोख + रोख जमा व वसुली − रोख खर्च, परतावे व हस्तांतरण.</p>
 </section>
 <section id="combined-finance" class="combined-finance hidden" aria-labelledby="finance-title">
  <div class="standalone-eyebrow">संपूर्ण दुकानाचा महिन्याचा हिशोब</div><div class="stockist-summary-heading"><h2 id="finance-title">एकत्र मासिक जमा–खर्च</h2><label>महिना<input id="finance-month" type="month" required></label></div>
@@ -847,7 +847,7 @@ body[data-signed-in=true] #view-fab{display:grid}
 <section id="ledger-panel" aria-labelledby="ledger-panel-title">
   <h2 class="section-title" id="ledger-panel-title">जमा-खर्च व्यवहार</h2>
   <div class="ledger-layout">
-    <form id="cloud-main-form" class="ledger-form"><label>तारीख<input id="cm-date" type="date" required></label><label>व्यवहार<select id="cm-type"><option value="income">जमा / विक्री</option><option value="saleReturn">विक्री परतावा</option><option value="expense">खर्च</option><option value="credit">उधारी</option><option value="repayment">उधारी वसुली</option><option value="opening">सुरुवातीची रोख</option></select></label><label class="ledger-wide">तपशील<input id="cm-note" required></label><label>पेमेंट माध्यम<select id="cm-mode"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Bank">Bank</option></select><div class="payment-pills" role="group" aria-label="पेमेंट माध्यम"><button type="button" data-mode="Cash"><span aria-hidden="true">₹</span> Cash</button><button type="button" data-mode="UPI">UPI</button><button type="button" data-mode="Bank">Bank</button></div></label><label>रक्कम ₹<input id="cm-amount" type="number" min="0.01" step="0.01" required></label><div id="cm-expense-fields" class="ledger-wide" hidden><label>खर्चाचा प्रकार<select id="cm-expense-category"><option value="unclassified">न वर्गीकृत — जुना खर्च तपासा</option><option value="shop">दुकानखर्च</option><option value="stockist">स्टॉकिस्ट पेमेंटची दुहेरी नोंद जोडणे</option><option value="salary">पगार पेमेंटची दुहेरी नोंद जोडणे</option></select></label><label id="cm-linked-label" hidden>मूळ पेमेंट<select id="cm-linked-payment"><option value="">पेमेंट निवडा</option></select></label><p class="muted">नवीन पगार हजेरी व पगारातून, स्टॉकिस्ट पेमेंट स्टॉकिस्ट विभागातून नोंदवा. इथले जोडणे आधीपासून असलेल्या त्याच खर्चाची दुहेरी मोजणी टाळण्यासाठी आहे. तारीख व रक्कम जुळणे आवश्यक.</p></div><button id="cm-submit" type="submit">Cloud मध्ये नोंद सेव्ह करा</button><button id="cm-cancel" class="secondary hidden" type="button">दुरुस्ती रद्द</button></form>
+    <form id="cloud-main-form" class="ledger-form"><label>तारीख<input id="cm-date" type="date" required></label><label>व्यवहार<select id="cm-type"><option value="income">जमा / विक्री</option><option value="saleReturn">विक्री परतावा</option><option value="cashHandoff">रोख हस्तांतरण</option><option value="expense">खर्च</option><option value="credit">उधारी</option><option value="repayment">उधारी वसुली</option><option value="opening">सुरुवातीची रोख</option></select></label><label class="ledger-wide"><span id="cm-note-label">तपशील</span><input id="cm-note" required></label><label>पेमेंट माध्यम<select id="cm-mode"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Bank">Bank</option></select><div class="payment-pills" role="group" aria-label="पेमेंट माध्यम"><button type="button" data-mode="Cash"><span aria-hidden="true">₹</span> Cash</button><button type="button" data-mode="UPI">UPI</button><button type="button" data-mode="Bank">Bank</button></div></label><label>रक्कम ₹<input id="cm-amount" type="number" min="0.01" step="0.01" required></label><div id="cm-expense-fields" class="ledger-wide" hidden><label>खर्चाचा प्रकार<select id="cm-expense-category"><option value="unclassified">न वर्गीकृत — जुना खर्च तपासा</option><option value="shop">दुकानखर्च</option><option value="stockist">स्टॉकिस्ट पेमेंटची दुहेरी नोंद जोडणे</option><option value="salary">पगार पेमेंटची दुहेरी नोंद जोडणे</option></select></label><label id="cm-linked-label" hidden>मूळ पेमेंट<select id="cm-linked-payment"><option value="">पेमेंट निवडा</option></select></label><p class="muted">नवीन पगार हजेरी व पगारातून, स्टॉकिस्ट पेमेंट स्टॉकिस्ट विभागातून नोंदवा. इथले जोडणे आधीपासून असलेल्या त्याच खर्चाची दुहेरी मोजणी टाळण्यासाठी आहे. तारीख व रक्कम जुळणे आवश्यक.</p></div><button id="cm-submit" type="submit">Cloud मध्ये नोंद सेव्ह करा</button><button id="cm-cancel" class="secondary hidden" type="button">दुरुस्ती रद्द</button></form>
     <div class="ledger-records">
       <h3>व्यवहार नोंदी</h3>
       <button id="export-main" type="button" class="secondary">CSV बॅकअप डाउनलोड</button><div class="search-filters"><label>नाव / तपशील शोधा<input id="cm-search" type="search" placeholder="शोधा…"></label><label>तारीख<input id="cm-filter-date" type="date"></label><button type="button" class="secondary filter-clear" id="cm-clear">फिल्टर साफ करा</button></div><div id="cm-list"></div>
@@ -1008,6 +1008,10 @@ body[data-signed-in=true] #view-fab{display:grid}
   "जमा": "Receipts",
   "जमा / विक्री": "Receipt / Sale",
   "विक्री परतावा": "Sales refund",
+  "रोख हस्तांतरण": "Cash handover",
+  "रोख कोणाला दिली?": "Who received the cash?",
+  "काउंटरची रोख": "Counter cash",
+  "काउंटरची रोख = सुरुवातीची रोख + रोख जमा व वसुली − रोख खर्च, परतावे व हस्तांतरण.": "Counter cash = opening cash + cash receipts and collections − cash expenses, refunds and handovers.",
   "जमा ₹": "Receipts ₹",
   "जमा-खर्च आणि स्टॉकिस्ट नोंदी येत आहेत…": "Loading ledger and stockist records…",
   "जमा-खर्च व्यवहार": "Income and Expense Transactions",
@@ -1370,7 +1374,7 @@ function updateDashboard(){
  renderStockistPicker();
  renderStockRename();
  let income=0,expense=0,cash=0,credit=0,repay=0;
- for(const r of cloudMain){let n=Number(r.amount)||0;if(r.type==='income'||r.type==='repayment')income+=n;if(r.type==='saleReturn')income-=n;if(r.type==='expense')expense+=n;if(r.type==='credit')credit+=n;if(r.type==='repayment')repay+=n;if(r.mode==='Cash'){if(['income','repayment','opening'].includes(r.type))cash+=n;if(['expense','saleReturn'].includes(r.type))cash-=n}}
+ for(const r of cloudMain){let n=Number(r.amount)||0;if(r.type==='income'||r.type==='repayment')income+=n;if(r.type==='saleReturn')income-=n;if(r.type==='expense')expense+=n;if(r.type==='credit')credit+=n;if(r.type==='repayment')repay+=n;if(r.mode==='Cash'){if(['income','repayment','opening'].includes(r.type))cash+=n;if(['expense','saleReturn','cashHandoff'].includes(r.type))cash-=n}}
  const fmt=n=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2});
  el('sum-income').textContent=fmt(income);el('sum-expense').textContent=fmt(expense);el('sum-cash').textContent=fmt(cash);el('sum-due').textContent=fmt(credit-repay);
  const month=el('month-filter').value;let buys=0,pays=0,owed=0;
@@ -1413,7 +1417,17 @@ for(const [prefix,coll] of [['cm','transactions'],['cs','stockistTransactions']]
  el(prefix+'-search').oninput=refresh;el(prefix+'-filter-date').oninput=refresh;
  el(prefix+'-clear').onclick=()=>{el(prefix+'-search').value='';el(prefix+'-filter-date').value='';refresh()};
 }
-function refreshPayment(){document.querySelectorAll('.payment-pills button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===el('cm-mode').value)))}
+function refreshPayment(){
+ const handoff = el('cm-type').value === 'cashHandoff';
+ const mode = el('cm-mode');
+ if (handoff) mode.value = 'Cash';
+ mode.disabled = handoff;
+ el('cm-note-label').textContent = t(handoff ? 'रोख कोणाला दिली?' : 'तपशील');
+ document.querySelectorAll('.payment-pills button').forEach(button => {
+   button.disabled = handoff && button.dataset.mode !== 'Cash';
+   button.setAttribute('aria-pressed', String(button.dataset.mode === mode.value));
+ });
+}
 document.querySelector('.payment-pills').onclick=event=>{const b=event.target.closest('button[data-mode]');if(b){el('cm-mode').value=b.dataset.mode;refreshPayment()}};
 el('cm-mode').onchange=refreshPayment;
 el('cloud-main-form').addEventListener('reset',()=>queueMicrotask(refreshPayment));refreshPayment();
@@ -1762,7 +1776,7 @@ const reportYear = el('report-year');
 const reportYearType = el('report-year-type');
 const reportMonthFormat = () => new Intl.DateTimeFormat(locale(), {month:'long',year:'numeric',timeZone:'UTC'});
 const reportLedgerTypes = {
-  income: 'जमा / विक्री', saleReturn: 'विक्री परतावा', expense: 'खर्च', credit: 'नवीन उधारी',
+  income: 'जमा / विक्री', saleReturn: 'विक्री परतावा', cashHandoff: 'रोख हस्तांतरण', expense: 'खर्च', credit: 'नवीन उधारी',
   repayment: 'उधारी वसुली', opening: 'सुरुवातीची रोख',
 };
 const reportStockTypes = {purchase: 'माल खरेदी', payment: 'पेमेंट', opening: 'मागील बाकी'};
@@ -1802,7 +1816,7 @@ function reportMoney(amount) {
 
 function reportLedger(first, end, transactions, stock) {
   const total = {
-    income: 0, expense: 0, credit: 0, repayment: 0, openingCash: 0, cash: 0, creditOpening: 0,
+    income: 0, expense: 0, credit: 0, repayment: 0, openingCash: 0, cash: 0, cashHandoff: 0, creditOpening: 0,
     purchases: 0, payments: 0, stockOpening: 0, stockPrior: 0,
   };
   const modes = new Map(Object.keys(reportModes).map(mode => [mode, {in: 0, out: 0}]));
@@ -1821,7 +1835,7 @@ function reportLedger(first, end, transactions, stock) {
     const {type, mode} = row;
     if (mode === 'Cash') {
       if (['income', 'repayment', 'opening'].includes(type)) total.cash += amount;
-      if (type === 'expense' || type === 'saleReturn') total.cash -= amount;
+      if (['expense', 'saleReturn', 'cashHandoff'].includes(type)) total.cash -= amount;
     }
     if (month < first) {
       if (type === 'credit') total.creditOpening += amount;
@@ -1830,7 +1844,7 @@ function reportLedger(first, end, transactions, stock) {
     }
     ledgerRows.push(row);
     if (type === 'opening' && mode === 'Cash') total.openingCash += amount;
-    if (['income', 'repayment', 'expense', 'credit'].includes(type)) total[type] += amount;
+    if (['income', 'repayment', 'expense', 'credit', 'cashHandoff'].includes(type)) total[type] += amount;
     const method = modes.get(mode) ?? modes.get('Other');
     const monthly = monthFlow(month);
     if (type === 'income' || type === 'repayment') {
@@ -1981,6 +1995,7 @@ function reportTables(data, payroll, annual) {
   const overview = [
     [t('जमा / विक्री'), total.income], [t('उधारी वसुली'), total.repayment], [t('एकूण जमा'), total.receipts],
     [t('एकूण खर्च'), total.expense], [t('निव्वळ जमा-खर्च'), total.net],
+    [t('रोख हस्तांतरण'), total.cashHandoff],
     [t('अखेरीची रोख (नोंदींनुसार)'), total.cash],
     [t('ग्राहक उधारी — सुरुवातीची बाकी'), total.creditOpening],
     [t('ग्राहक उधारी — नवीन'), total.credit], [t('ग्राहक उधारी — अखेरची बाकी'), total.creditBalance],
@@ -2454,7 +2469,8 @@ el('salary-payment-form').onsubmit=async event=>{
  }catch(error){if(user?.uid===uid)el('salary-payment-state').textContent='पेमेंट सेव्ह झाले नाही: '+(error.code||error.message)}
  finally{salaryPaymentSaving=false;el('salary-pay-submit').disabled=false}
 };
-el('cm-type').addEventListener('change',()=>financeExpenseFields());
+el('cm-type').addEventListener('change',()=>{refreshPayment();financeExpenseFields()});
+window.addEventListener('ledger-language-change', refreshPayment);
 el('cm-expense-category').onchange=()=>{el('cm-linked-payment').value='';financePaymentChoices()};
 el('cloud-main-form').addEventListener('reset',()=>queueMicrotask(()=>financeExpenseFields()));
 el('finance-month').onchange=()=>{el('month-filter').value=el('finance-month').value;updateDashboard()};
@@ -3222,7 +3238,7 @@ scanEl('scan-register-link').addEventListener('click',event=>{
 
 
 onAuthStateChanged(auth,async u=>{clearSubs();resetStaffAccess();document.body.dataset.signedIn='false';historyPages.clear();resetAttendanceCloud();financeReset();user=null;owner=false;showAttendance(false);reportSources.clear();currentReport=null;reportPanel.open=false;el('report-content').replaceChildren();el('report-state').textContent='';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');cloudMain=[];cloudStock=[];renamePanel.open=false;el('stock-rename-form').reset();renameStatus.textContent='';localizedSnapshots.clear();localizedMessages.delete('cm-list');localizedMessages.delete('cs-list');localMessage('sync-state','Cloud कनेक्शन तपासत आहे…');updateDashboard();el('cm-list').replaceChildren();el('cs-list').replaceChildren();drawWorkspaceTrend('loading');if(!u)return;try{owner=u.uid===ownerUID;const staff=owner|| (await getDoc(doc(db,'authorizedStaff',u.uid))).exists();if(!staff){localMessage('login-error','या खात्याला प्रवेश परवानगी नाही.');await signOut(auth);return}user=u;renderStockRename();document.body.dataset.signedIn='true';el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');renderCloudIdentity();showAttendance(owner);if(owner){watchAttendance();watchSalaryPayments();watchStaffAccess();}watch('transactions');watch('stockistTransactions');scanWatch();navigateWorkspace(true)}catch(e){localMessage('login-error','परवानगी तपासता आली नाही: ',e.code||e.message)}});
-async function submit(which){if(!user)return;const main=which==='main',prefix=main?'cm':'cs',coll=main?'transactions':'stockistTransactions',edit=main?editMain:editStock;if(edit&&!owner){alert(t('दुरुस्ती फक्त Owner करू शकतो'));return}const fields=main?['date','type','note','mode','amount']:['date','name','type','note','amount'];const data={};for(const k of fields)data[k]=el(prefix+'-'+k).value.trim();data.amount=Number(data.amount);if(!data.date||!(data.amount>0)||(main?!data.note:!data.name)){alert(t('सर्व आवश्यक माहिती भरा'));return}if(main&&!financeValidateExpense(data,edit))return;const btn=el(prefix+'-submit');btn.disabled=true;try{const ref=edit?doc(db,coll,edit):doc(collection(db,coll));await setDoc(ref,{...data,...(edit?{}:{createdBy:user.uid}),updatedBy:user.uid,updatedAt:serverTimestamp()},{merge:!!edit});reset(which)}catch(e){safeError(e)}finally{btn.disabled=false}}
+async function submit(which){if(!user)return;const main=which==='main',prefix=main?'cm':'cs',coll=main?'transactions':'stockistTransactions',edit=main?editMain:editStock;if(edit&&!owner){alert(t('दुरुस्ती फक्त Owner करू शकतो'));return}const fields=main?['date','type','note','mode','amount']:['date','name','type','note','amount'];const data={};for(const k of fields)data[k]=el(prefix+'-'+k).value.trim();data.amount=Number(data.amount);if(main&&data.type==='cashHandoff')data.mode='Cash';if(!data.date||!(data.amount>0)||(main?!data.note:!data.name)){alert(t('सर्व आवश्यक माहिती भरा'));return}if(main&&!financeValidateExpense(data,edit))return;const btn=el(prefix+'-submit');btn.disabled=true;try{const ref=edit?doc(db,coll,edit):doc(collection(db,coll));await setDoc(ref,{...data,...(edit?{}:{createdBy:user.uid}),updatedBy:user.uid,updatedAt:serverTimestamp()},{merge:!!edit});reset(which)}catch(e){safeError(e)}finally{btn.disabled=false}}
 el('cloud-main-form').onsubmit=e=>{e.preventDefault();submit('main')};el('cloud-stock-form').onsubmit=e=>{e.preventDefault();submit('stock')};
 window.addEventListener('ledger-language-change', () => {
   renderWorkspaceDate();
