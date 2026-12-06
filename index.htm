@@ -1572,6 +1572,7 @@ function validAttendanceEntry(key,value,uid=user?.uid){
  const parts=key.slice(prefix.length).split(':');
  if(!/^[a-zA-Z0-9_-]{1,100}$/.test(parts[1]||''))return false;
  if(parts[0]==='staff'&&parts.length===2)return value.length>0&&value.length<=80;
+ if(parts[0]==='shiftPlan'&&parts.length===3)return /^\d{4}-(0[1-9]|1[0-2])(-[0-3]\d)?$/.test(parts[2])&&['','morning','evening','both'].includes(value);
  if((parts[0]==='day'&&parts.length===3)||(parts[0]==='shift'&&parts.length===4&&['morning','evening'].includes(parts[3])&&['present','absent'].includes(value))){
   const day=parts[2];
   return /^\d{4}-\d{2}-\d{2}$/.test(day)&&!Number.isNaN(Date.parse(day+'T12:00:00Z'))&&new Date(day+'T12:00:00Z').toISOString().slice(0,10)===day&&(value===''||Object.hasOwn(attendanceStatus,value));
@@ -1681,6 +1682,34 @@ async function migrateLocalAttendance(){
 el('attendance-migrate').onclick=migrateLocalAttendance;
 el('attendance-backup').onclick=downloadAttendanceBackup;
 
+const assignedShiftOptions={morning:['morning'],evening:['evening'],both:['morning','evening']};
+function assignedShifts(personId,date){
+ const setting=readAttendanceValue(attendanceKey('shiftPlan',personId,date))
+  ||readAttendanceValue(attendanceKey('shiftPlan',personId,date.slice(0,7)));
+ return assignedShiftOptions[setting]||[];
+}
+function shiftDayResult(shifts,values){
+ const present=values.filter(value=>value==='present').length;
+ const absent=values.filter(value=>value==='absent').length;
+ return {present, extra:Math.max(0,present-1), absent:shifts.length>0&&absent===shifts.length,
+  pending:shifts.length-present-absent};
+}
+function attendanceShiftSettings(person,date){
+ const details=attendanceElement('details');
+ details.append(attendanceElement('summary','शिफ्ट सेटिंग'));
+ for(const [period,label] of [[date.slice(0,7),'या महिन्याची नेहमीची शिफ्ट'],[date,'फक्त या तारखेची शिफ्ट']]){
+  const key=attendanceKey('shiftPlan',person.id,period);
+  const field=attendanceElement('label',label);
+  const choice=attendanceElement('select');
+  choice.add(new Option(period===date?'महिन्याची शिफ्ट वापरा':'निवडा',''));
+  choice.add(new Option('सकाळ','morning'));choice.add(new Option('संध्याकाळ','evening'));choice.add(new Option('दोन्ही','both'));
+  choice.value=readAttendanceValue(key)||'';
+  choice.onchange=()=>saveAttendanceValue(key,choice.value);
+  field.append(choice);details.append(field);
+ }
+ return details;
+}
+
 function attendanceRow(person, date) {
   const row = attendanceElement('div', '', 'attendance-row');
   if (isAttendanceSunday(date)) {
@@ -1698,6 +1727,11 @@ function attendanceRow(person, date) {
   select.onchange = () => saveAttendanceValue(key, select.value);
   label.append(select);
   row.append(label);
+  const shifts=assignedShifts(person.id,date);
+  if(shifts.length){
+   row.append(attendanceElement('p',shifts.map(shift=>shiftTitles[shift]+' · '+(attendanceStatus[readAttendanceValue(attendanceKey('shift',person.id,date,shift))]||'हजेरी बाकी')).join(' | '),'muted'));
+  }
+  row.append(attendanceShiftSettings(person,date));
   return row;
 }
 
@@ -1716,10 +1750,18 @@ function attendanceMonthDetails(person, month) {
   const [year, monthNumber] = month.split('-').map(Number);
   const monthDays = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
   const days = {};
-  let deductedDays = 0;
+  let deductedDays = 0, extraShifts = 0;
   for (let number = 1; number <= monthDays; number++) {
     const date = month + '-' + String(number).padStart(2, '0');
-    const status = isAttendanceSunday(date) ? 'holiday' : readAttendanceValue(attendanceKey('day', person.id, date));
+    const sunday=isAttendanceSunday(date);
+    let status=sunday?'holiday':readAttendanceValue(attendanceKey('day',person.id,date));
+    if(!sunday){
+      const shifts=assignedShifts(person.id,date);
+      const approved=shiftDayResult(shifts,shifts.map(shift=>readAttendanceValue(attendanceKey('shift',person.id,date,shift))));
+      extraShifts+=approved.extra;
+      if(!status&&approved.present)status='present';
+      else if(!status&&approved.absent)status='absent';
+    }
     if (!Object.hasOwn(attendanceStatus, status)) continue;
     days[status] = (days[status] ?? 0) + 1;
     if (unpaidAttendance.has(status)) deductedDays++;
@@ -1728,8 +1770,9 @@ function attendanceMonthDetails(person, month) {
     && Number.isInteger(paidDays) && paidDays >= 1 && paidDays <= monthDays && deductedDays <= paidDays;
   const grossPaise = valid ? Math.round(salary * 100) : 0;
   const deductionPaise = valid ? Math.round(grossPaise * deductedDays / paidDays) : 0;
-  const due = valid ? grossPaise - deductionPaise : null;
-  return {key, saved, salary, paidDays, monthDays, days, deductedDays, deductionPaise, due};
+  const extraShiftPaise = valid ? Math.round(grossPaise * extraShifts / paidDays) : 0;
+  const due = valid ? grossPaise - deductionPaise + extraShiftPaise : null;
+  return {key, saved, salary, paidDays, monthDays, days, deductedDays, deductionPaise, extraShifts, extraShiftPaise, due};
 }
 
 function attendanceSalaryRow(person, month) {
@@ -1783,7 +1826,7 @@ function renderAttendancePaySummary(){
  }
  target.replaceChildren();
  for(const person of attendanceStaff()){
-  const {due,deductionPaise}=attendanceMonthDetails(person,month);
+  const {due,deductionPaise,extraShiftPaise}=attendanceMonthDetails(person,month);
   const paid=paidByPerson.get(person.id)||0;
   const row=attendanceElement('article','','attendance-pay-card');
   row.append(attendanceElement('h3',person.name));
@@ -1795,6 +1838,7 @@ function renderAttendancePaySummary(){
   }
   row.append(grid);
   if(due!==null)row.append(attendanceElement('p',t('कपात ')+financeMoney(deductionPaise),'muted'));
+  if(extraShiftPaise)row.append(attendanceElement('p','अतिरिक्त शिफ्ट · '+financeMoney(extraShiftPaise),'muted'));
   if(salaryPaymentsMeta&&due!==null&&paid>due)row.append(attendanceElement('p',t('जास्त दिला ')+financeMoney(paid-due),'muted'));
   target.append(row);
  }
@@ -2037,13 +2081,18 @@ function watchAttendanceRequests(){
    approve.type='button';
    approve.onclick=async()=>{
     if(!owner||user?.uid!==uid||!attendanceLoaded||attendanceCloudError||!select.value)return;
-    const key=attendanceKey('shift',select.value,row.date,row.shift);
+    const personId=select.value;
+    const planKey=attendanceKey('shiftPlan',personId,row.date);
+    const defaultKey=attendanceKey('shiftPlan',personId,row.date.slice(0,7));
+    const key=attendanceKey('shift',personId,row.date,row.shift);
     if(!['present','absent'].includes(row.value)||!validAttendanceEntry(key,row.value)||isAttendanceSunday(row.date)){status.textContent='ही हजेरी मंजूर करता येत नाही.';return;}
     const ref=attendanceRecordRef(key,uid);
     approve.disabled=true;
     try{
      await runTransaction(db,async transaction=>{
-      const [latest,existing]=await Promise.all([transaction.get(request.ref),transaction.get(ref)]);
+      const [latest,existing,override,monthly]=await Promise.all([transaction.get(request.ref),transaction.get(ref),transaction.get(attendanceRecordRef(planKey,uid)),transaction.get(attendanceRecordRef(defaultKey,uid))]);
+      const scheduled=assignedShiftOptions[override.data()?.value||monthly.data()?.value]||[];
+      if(!scheduled.includes(row.shift))throw new Error('या तारखेसाठी आधी कर्मचाऱ्याची योग्य शिफ्ट सेट करा.');
       if(!owner||user?.uid!==uid||!latest.exists()||latest.data().review!=='pending'||latest.data().value!==row.value)throw new Error('हजेरीची विनंती बदलली आहे.');
       if(existing.exists()&&existing.data().value!==row.value)throw new Error('या दिवशी वेगळी हजेरी आधीच नोंदलेली आहे.');
       if(!existing.exists())transaction.set(ref,{key,value:row.value,updatedBy:uid,updatedAt:serverTimestamp()});
