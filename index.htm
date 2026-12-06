@@ -817,7 +817,7 @@ body[data-signed-in=true] #view-fab{display:grid}
 <section id="ledger-panel" aria-labelledby="ledger-panel-title">
   <h2 class="section-title" id="ledger-panel-title">जमा-खर्च व्यवहार</h2>
   <div class="ledger-layout">
-    <form id="cloud-main-form" class="ledger-form"><label>तारीख<input id="cm-date" type="date" required></label><label>व्यवहार<select id="cm-type"><option value="income">जमा / विक्री</option><option value="expense">खर्च</option><option value="credit">उधारी</option><option value="repayment">उधारी वसुली</option><option value="opening">सुरुवातीची रोख</option></select></label><label class="ledger-wide">तपशील<input id="cm-note" required></label><label>पेमेंट माध्यम<select id="cm-mode"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Bank">Bank</option></select><div class="payment-pills" role="group" aria-label="पेमेंट माध्यम"><button type="button" data-mode="Cash"><span aria-hidden="true">₹</span> Cash</button><button type="button" data-mode="UPI">UPI</button><button type="button" data-mode="Bank">Bank</button></div></label><label>रक्कम ₹<input id="cm-amount" type="number" min="0.01" step="0.01" required></label><div id="cm-expense-fields" class="ledger-wide" hidden><label>खर्चाचा प्रकार<select id="cm-expense-category"><option value="unclassified">न वर्गीकृत — जुना खर्च तपासा</option><option value="shop">दुकानखर्च</option><option value="stockist">स्टॉकिस्ट पेमेंटची दुहेरी नोंद जोडणे</option><option value="salary">पगार पेमेंटची दुहेरी नोंद जोडणे</option></select></label><label id="cm-linked-label" hidden>मूळ पेमेंट<select id="cm-linked-payment"><option value="">पेमेंट निवडा</option></select></label><p class="muted">नवीन पगार हजेरी व पगारातून, स्टॉकिस्ट पेमेंट स्टॉकिस्ट विभागातून नोंदवा. इथले जोडणे आधीपासून असलेल्या त्याच खर्चाची दुहेरी मोजणी टाळण्यासाठी आहे. तारीख व रक्कम जुळणे आवश्यक.</p></div><button id="cm-submit" type="submit">Cloud मध्ये नोंद सेव्ह करा</button><button id="cm-cancel" class="secondary hidden" type="button">दुरुस्ती रद्द</button></form>
+    <form id="cloud-main-form" class="ledger-form"><label>तारीख<input id="cm-date" type="date" required></label><label>व्यवहार<select id="cm-type"><option value="income">जमा / विक्री</option><option value="saleReturn">विक्री परतावा</option><option value="expense">खर्च</option><option value="credit">उधारी</option><option value="repayment">उधारी वसुली</option><option value="opening">सुरुवातीची रोख</option></select></label><label class="ledger-wide">तपशील<input id="cm-note" required></label><label>पेमेंट माध्यम<select id="cm-mode"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Bank">Bank</option></select><div class="payment-pills" role="group" aria-label="पेमेंट माध्यम"><button type="button" data-mode="Cash"><span aria-hidden="true">₹</span> Cash</button><button type="button" data-mode="UPI">UPI</button><button type="button" data-mode="Bank">Bank</button></div></label><label>रक्कम ₹<input id="cm-amount" type="number" min="0.01" step="0.01" required></label><div id="cm-expense-fields" class="ledger-wide" hidden><label>खर्चाचा प्रकार<select id="cm-expense-category"><option value="unclassified">न वर्गीकृत — जुना खर्च तपासा</option><option value="shop">दुकानखर्च</option><option value="stockist">स्टॉकिस्ट पेमेंटची दुहेरी नोंद जोडणे</option><option value="salary">पगार पेमेंटची दुहेरी नोंद जोडणे</option></select></label><label id="cm-linked-label" hidden>मूळ पेमेंट<select id="cm-linked-payment"><option value="">पेमेंट निवडा</option></select></label><p class="muted">नवीन पगार हजेरी व पगारातून, स्टॉकिस्ट पेमेंट स्टॉकिस्ट विभागातून नोंदवा. इथले जोडणे आधीपासून असलेल्या त्याच खर्चाची दुहेरी मोजणी टाळण्यासाठी आहे. तारीख व रक्कम जुळणे आवश्यक.</p></div><button id="cm-submit" type="submit">Cloud मध्ये नोंद सेव्ह करा</button><button id="cm-cancel" class="secondary hidden" type="button">दुरुस्ती रद्द</button></form>
     <div class="ledger-records">
       <h3>व्यवहार नोंदी</h3>
       <button id="export-main" type="button" class="secondary">CSV बॅकअप डाउनलोड</button><div class="search-filters"><label>नाव / तपशील शोधा<input id="cm-search" type="search" placeholder="शोधा…"></label><label>तारीख<input id="cm-filter-date" type="date"></label><button type="button" class="secondary filter-clear" id="cm-clear">फिल्टर साफ करा</button></div><div id="cm-list"></div>
@@ -961,6 +961,7 @@ body[data-signed-in=true] #view-fab{display:grid}
   "ग्राहक उधारी — सुरुवातीची बाकी": "Customer Credit — Opening Balance",
   "जमा": "Receipts",
   "जमा / विक्री": "Receipt / Sale",
+  "विक्री परतावा": "Sales refund",
   "जमा ₹": "Receipts ₹",
   "जमा-खर्च आणि स्टॉकिस्ट नोंदी येत आहेत…": "Loading ledger and stockist records…",
   "जमा-खर्च व्यवहार": "Income and Expense Transactions",
@@ -1186,7 +1187,7 @@ function reset(which){const main=which==='main',prefix=main?'cm':'cs';if(main)ed
 el('cm-cancel').onclick=()=>reset('main');el('cs-cancel').onclick=()=>reset('stock');
 function updateDashboard(){
  let income=0,expense=0,cash=0,credit=0,repay=0;
- for(const r of cloudMain){let n=Number(r.amount)||0;if(r.type==='income'||r.type==='repayment')income+=n;if(r.type==='expense')expense+=n;if(r.type==='credit')credit+=n;if(r.type==='repayment')repay+=n;if(r.mode==='Cash'){if(['income','repayment','opening'].includes(r.type))cash+=n;if(r.type==='expense')cash-=n}}
+ for(const r of cloudMain){let n=Number(r.amount)||0;if(r.type==='income'||r.type==='repayment')income+=n;if(r.type==='saleReturn')income-=n;if(r.type==='expense')expense+=n;if(r.type==='credit')credit+=n;if(r.type==='repayment')repay+=n;if(r.mode==='Cash'){if(['income','repayment','opening'].includes(r.type))cash+=n;if(['expense','saleReturn'].includes(r.type))cash-=n}}
  const fmt=n=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2});
  el('sum-income').textContent=fmt(income);el('sum-expense').textContent=fmt(expense);el('sum-cash').textContent=fmt(cash);el('sum-due').textContent=fmt(credit-repay);
  const month=el('month-filter').value;let buys=0,pays=0,owed=0;
@@ -1573,7 +1574,7 @@ const reportYear = el('report-year');
 const reportYearType = el('report-year-type');
 const reportMonthFormat = () => new Intl.DateTimeFormat(locale(), {month:'long',year:'numeric',timeZone:'UTC'});
 const reportLedgerTypes = {
-  income: 'जमा / विक्री', expense: 'खर्च', credit: 'नवीन उधारी',
+  income: 'जमा / विक्री', saleReturn: 'विक्री परतावा', expense: 'खर्च', credit: 'नवीन उधारी',
   repayment: 'उधारी वसुली', opening: 'सुरुवातीची रोख',
 };
 const reportStockTypes = {purchase: 'माल खरेदी', payment: 'पेमेंट', opening: 'मागील बाकी'};
@@ -1632,7 +1633,7 @@ function reportLedger(first, end, transactions, stock) {
     const {type, mode} = row;
     if (mode === 'Cash') {
       if (['income', 'repayment', 'opening'].includes(type)) total.cash += amount;
-      if (type === 'expense') total.cash -= amount;
+      if (type === 'expense' || type === 'saleReturn') total.cash -= amount;
     }
     if (month < first) {
       if (type === 'credit') total.creditOpening += amount;
@@ -1647,6 +1648,11 @@ function reportLedger(first, end, transactions, stock) {
     if (type === 'income' || type === 'repayment') {
       method.in += amount;
       monthly.receipts += amount;
+    }
+    if (type === 'saleReturn') {
+      total.income -= amount;
+      method.in -= amount;
+      monthly.receipts -= amount;
     }
     if (type === 'repayment') monthly.repayment += amount;
     if (type === 'expense') {
@@ -2010,6 +2016,7 @@ function workspaceTrendRows(currentMonth, rows) {
     const values = months.get(row.date?.slice(0, 7));
     if (!values) continue;
     if (row.type === 'income' || row.type === 'repayment') values.income += reportPaise(row.amount);
+    if (row.type === 'saleReturn') values.income -= reportPaise(row.amount);
     if (row.type === 'expense') values.expense += reportPaise(row.amount);
   }
   return [...months.entries()].map(([month, totals]) => ({month, ...totals}));
@@ -2035,7 +2042,7 @@ function drawWorkspaceTrend(status) {
 
   const rows = workspaceTrendRows(todayInWardha().slice(0, 7), cloudMain);
   el('trend-period').textContent = reportMonthName(rows[0].month) + t(' ते ') + reportMonthName(rows.at(-1).month);
-  const largest = Math.max(0, ...rows.flatMap(row => [row.income, row.expense]));
+  const largest = Math.max(0, ...rows.flatMap(row => [Math.abs(row.income), row.expense]));
   state.textContent = largest ? '' : t('या सहा महिन्यांत जमा किंवा खर्चाच्या नोंदी नाहीत.');
   if (!largest) return;
   const plot = attendanceElement('ol', '', 'trend-plot');
@@ -2046,7 +2053,8 @@ function drawWorkspaceTrend(status) {
     const bars = attendanceElement('div', '', 'trend-bars');
     for (const type of ['income','expense']) {
       const bar = attendanceElement('span', '', 'trend-bar ' + type);
-      bar.style.height = Math.max(0, row[type] / largest * 100) + '%';
+      bar.style.height = (Math.abs(row[type]) / largest * 100) + '%';
+      if (row[type] < 0) bar.style.opacity = '0.45';
       bars.append(bar);
     }
     group.append(bars, attendanceElement('span', chartShortMonth().format(new Date(row.month + '-01T00:00:00Z')), 'trend-month'));
@@ -2074,6 +2082,7 @@ function financeSummary(month,ledger,stock,payments){
   if(!inMonth(row))continue;
   const amount=financePaise(row.amount);
   if(['income','repayment'].includes(row.type))income+=amount;
+  if(row.type==='saleReturn')income-=amount;
   if(row.type!=='expense')continue;
   const category=row.expenseCategory;
   let linked=false;
