@@ -626,6 +626,12 @@ body[data-signed-in=true] #view-fab{display:grid}
 #cs-suppliers[open] #cs-supplier-list{margin-top:8px}
 #cs-supplier-list button{text-align:start;white-space:normal;overflow-wrap:anywhere}
 #cs-supplier-balance{font-size:.93rem;line-height:1.6}
+</style><style>
+#daily-counter{padding:clamp(14px,3vw,24px)}
+#daily-counter label{display:block;margin:12px 0}
+#daily-counter input{display:block;width:min(100%,16rem)}
+#daily-counter .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:10px;margin:14px 0}
+#counter-difference{font-weight:700;color:#7df0c9}
 </style></head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
@@ -794,6 +800,7 @@ body[data-signed-in=true] #view-fab{display:grid}
     <div class="hero-actions">
       <a class="primary-link" href="#ledger-panel"><span aria-hidden="true">+</span> नवीन व्यवहार</a>
       <a class="quiet-link" href="#period-report">सारांश पहा</a>
+      <a class="quiet-link" href="#daily-counter">डेली कॅश चेक</a>
     </div>
   </div>
 <p class="muted">खालील चार कार्ड्स: जमा–खर्च विभागाचे सर्वकालीन आकडे.</p>  <div class="cards dashboard-cards">
@@ -843,6 +850,15 @@ body[data-signed-in=true] #view-fab{display:grid}
  <p class="muted">एकूण खर्च = दुकानखर्च + स्टॉकिस्ट पेमेंट + प्रत्यक्ष दिलेला पगार. उधारीवरील खरेदी आणि न दिलेला पगार खर्चात मोजलेला नाही. हा पैशांच्या येण्या-जाण्याचा हिशोब आहे; नफा किंवा सुरुवातीची शिल्लक धरून अंतिम बँक/रोख शिल्लक नाही.</p>
  <p class="muted">जुना खर्च आणि स्टॉकिस्ट / पगार पेमेंट एकच असेल तर जमा–खर्चातील Edit मधून प्रकार व मूळ पेमेंट निवडा. जुळणारी नोंद एकदाच मोजली जाते. जुने खर्च आपोआप जोडले जात नाहीत.</p>
  <div class="demo-actions"><button type="button" id="finance-export" class="secondary" disabled>एकत्र सारांश CSV</button><button type="button" id="finance-print" class="secondary" disabled>एकत्र सारांश प्रिंट</button></div>
+</section>
+<section id="daily-counter" aria-labelledby="daily-counter-title">
+<h2 id="daily-counter-title">दिवसअखेरचा काउंटर हिशोब</h2>
+<label>तारीख <input id="counter-date" type="date"></label>
+<p id="counter-status" role="status"></p>
+<div id="counter-values" class="cards"></div>
+<h3>कोणाला रोख दिली</h3><ul id="counter-handoffs"></ul>
+<label>प्रत्यक्ष मोजलेली रोख ₹ <input id="counter-counted" type="number" min="0" step="0.01" inputmode="decimal"></label>
+<output id="counter-difference" aria-live="polite"></output>
 </section>
 <section id="ledger-panel" aria-labelledby="ledger-panel-title">
   <h2 class="section-title" id="ledger-panel-title">जमा-खर्च व्यवहार</h2>
@@ -2133,8 +2149,66 @@ function renderReport() {
   el('report-print').disabled = el('report-export').disabled = false;
 }
 
+function dailyCounterTotals(rows,date){
+ const result={opening:0,cash:0,expense:0,refund:0,handed:0,upi:0,bank:0,handoffs:[]};
+ for(const row of rows){
+  if(!row.date||row.date>date)continue;
+  const amount=reportPaise(row.amount);
+  const receipt=['income','repayment'].includes(row.type);
+  const outflow=['expense','saleReturn','cashHandoff'].includes(row.type);
+  if(row.mode==='Cash'&&(row.date<date||row.type==='opening')){
+   if(receipt||row.type==='opening')result.opening+=amount;
+   if(outflow)result.opening-=amount;
+   continue;
+  }
+  if(row.date!==date)continue;
+  if(row.mode==='UPI'&&receipt)result.upi+=amount;
+  if(row.mode==='Bank'&&receipt)result.bank+=amount;
+  if(row.mode!=='Cash')continue;
+  if(receipt)result.cash+=amount;
+  if(row.type==='expense')result.expense+=amount;
+  if(row.type==='saleReturn')result.refund+=amount;
+  if(row.type==='cashHandoff'){result.handed+=amount;result.handoffs.push({name:row.note,amount});}
+ }
+ result.expected=result.opening+result.cash-result.expense-result.refund-result.handed;
+ return result;
+}
+const counterDate=el('counter-date'), counted=el('counter-counted');
+counterDate.value=todayInWardha();
+function renderDailyCounter(){
+ const status=el('counter-status'), values=el('counter-values'), list=el('counter-handoffs'), diff=el('counter-difference');
+ const source=reportSources.get('transactions');
+ values.replaceChildren();list.replaceChildren();diff.textContent='';
+ if(!user||!source||!counterDate.value){
+  status.textContent=t(counterDate.value?'Cloud नोंदी उपलब्ध झाल्यावर हिशोब दिसेल.':'तारीख निवडा.');
+  return;
+ }
+ status.textContent=source.fromCache||source.hasPendingWrites?t('या उपकरणावरील नोंदी · Cloud सिंक बाकी असू शकतो.'): '';
+ const summary=dailyCounterTotals(cloudMain,counterDate.value);
+ const cards=[['अपेक्षित काउंटर रोख','expected'],['सुरुवातीची रोख','opening'],['Cash जमा','cash'],['रोख खर्च','expense'],['रोख परतावे','refund'],['रोख हस्तांतरण','handed'],['UPI जमा','upi'],['Bank जमा','bank']];
+ for(const [label,key] of cards){
+  const card=document.createElement('div'), value=document.createElement('strong');
+  card.className='tile';value.textContent=reportMoney(summary[key]);
+  card.append(t(label),value);values.append(card);
+ }
+ for(const item of summary.handoffs){
+  const line=document.createElement('li');
+  line.textContent=(item.name||t('नाव नोंदलेले नाही'))+' · '+reportMoney(item.amount);
+  list.append(line);
+ }
+ if(!summary.handoffs.length){const line=document.createElement('li');line.textContent=t('या दिवशी हस्तांतरण नाही.');list.append(line);}
+ if(counted.value!==''&&counted.validity.valid){
+  const difference=reportPaise(counted.value)-summary.expected;
+  diff.textContent=difference?t(difference<0?'रोख कमी':'रोख जास्त')+' · '+reportMoney(Math.abs(difference)):t('रोख हिशोब जुळला');
+ }
+}
+counterDate.onchange=()=>{counted.value='';renderDailyCounter();};
+counted.oninput=renderDailyCounter;
+window.addEventListener('ledger-language-change',renderDailyCounter);
+
 function setReportSource(collectionName, metadata) {
   reportSources.set(collectionName, metadata);
+  if(collectionName==='transactions')renderDailyCounter();
   renderReport();financePaymentChoices();renderFinanceSummary();
 }
 
@@ -3237,7 +3311,7 @@ scanEl('scan-register-link').addEventListener('click',event=>{
 });
 
 
-onAuthStateChanged(auth,async u=>{clearSubs();resetStaffAccess();document.body.dataset.signedIn='false';historyPages.clear();resetAttendanceCloud();financeReset();user=null;owner=false;showAttendance(false);reportSources.clear();currentReport=null;reportPanel.open=false;el('report-content').replaceChildren();el('report-state').textContent='';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');cloudMain=[];cloudStock=[];renamePanel.open=false;el('stock-rename-form').reset();renameStatus.textContent='';localizedSnapshots.clear();localizedMessages.delete('cm-list');localizedMessages.delete('cs-list');localMessage('sync-state','Cloud कनेक्शन तपासत आहे…');updateDashboard();el('cm-list').replaceChildren();el('cs-list').replaceChildren();drawWorkspaceTrend('loading');if(!u)return;try{owner=u.uid===ownerUID;const staff=owner|| (await getDoc(doc(db,'authorizedStaff',u.uid))).exists();if(!staff){localMessage('login-error','या खात्याला प्रवेश परवानगी नाही.');await signOut(auth);return}user=u;renderStockRename();document.body.dataset.signedIn='true';el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');renderCloudIdentity();showAttendance(owner);if(owner){watchAttendance();watchSalaryPayments();watchStaffAccess();}watch('transactions');watch('stockistTransactions');scanWatch();navigateWorkspace(true)}catch(e){localMessage('login-error','परवानगी तपासता आली नाही: ',e.code||e.message)}});
+onAuthStateChanged(auth,async u=>{clearSubs();resetStaffAccess();document.body.dataset.signedIn='false';historyPages.clear();resetAttendanceCloud();financeReset();user=null;owner=false;showAttendance(false);reportSources.clear();counted.value='';renderDailyCounter();currentReport=null;reportPanel.open=false;el('report-content').replaceChildren();el('report-state').textContent='';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');cloudMain=[];cloudStock=[];renamePanel.open=false;el('stock-rename-form').reset();renameStatus.textContent='';localizedSnapshots.clear();localizedMessages.delete('cm-list');localizedMessages.delete('cs-list');localMessage('sync-state','Cloud कनेक्शन तपासत आहे…');updateDashboard();el('cm-list').replaceChildren();el('cs-list').replaceChildren();drawWorkspaceTrend('loading');if(!u)return;try{owner=u.uid===ownerUID;const staff=owner|| (await getDoc(doc(db,'authorizedStaff',u.uid))).exists();if(!staff){localMessage('login-error','या खात्याला प्रवेश परवानगी नाही.');await signOut(auth);return}user=u;renderStockRename();document.body.dataset.signedIn='true';el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');renderCloudIdentity();showAttendance(owner);if(owner){watchAttendance();watchSalaryPayments();watchStaffAccess();}watch('transactions');watch('stockistTransactions');scanWatch();navigateWorkspace(true)}catch(e){localMessage('login-error','परवानगी तपासता आली नाही: ',e.code||e.message)}});
 async function submit(which){if(!user)return;const main=which==='main',prefix=main?'cm':'cs',coll=main?'transactions':'stockistTransactions',edit=main?editMain:editStock;if(edit&&!owner){alert(t('दुरुस्ती फक्त Owner करू शकतो'));return}const fields=main?['date','type','note','mode','amount']:['date','name','type','note','amount'];const data={};for(const k of fields)data[k]=el(prefix+'-'+k).value.trim();data.amount=Number(data.amount);if(main&&data.type==='cashHandoff')data.mode='Cash';if(!data.date||!(data.amount>0)||(main?!data.note:!data.name)){alert(t('सर्व आवश्यक माहिती भरा'));return}if(main&&!financeValidateExpense(data,edit))return;const btn=el(prefix+'-submit');btn.disabled=true;try{const ref=edit?doc(db,coll,edit):doc(collection(db,coll));await setDoc(ref,{...data,...(edit?{}:{createdBy:user.uid}),updatedBy:user.uid,updatedAt:serverTimestamp()},{merge:!!edit});reset(which)}catch(e){safeError(e)}finally{btn.disabled=false}}
 el('cloud-main-form').onsubmit=e=>{e.preventDefault();submit('main')};el('cloud-stock-form').onsubmit=e=>{e.preventDefault();submit('stock')};
 window.addEventListener('ledger-language-change', () => {
