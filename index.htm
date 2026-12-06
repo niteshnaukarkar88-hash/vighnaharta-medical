@@ -861,7 +861,7 @@ body[data-signed-in=true] #view-fab{display:grid}
     <form id="cloud-stock-form" class="ledger-form"><label>तारीख<input id="cs-date" type="date" required></label><label class="ledger-wide">स्टॉकिस्ट नाव<input id="cs-name" required></label>
 <details class="ledger-wide" id="cs-suppliers">
   <summary>स्टॉकिस्ट यादी</summary>
-  <div id="cs-supplier-list"></div>
+  <div id="cs-supplier-list"></div><button id="cs-new-supplier" type="button" class="secondary">इतर / नवीन स्टॉकिस्ट</button>
 </details>
 <div class="ledger-wide" id="cs-supplier-balance" aria-live="polite" hidden></div><label>व्यवहार<select id="cs-type"><option value="purchase">माल खरेदी</option><option value="payment">पेमेंट</option><option value="opening">मागील बाकी</option></select></label><label class="ledger-wide">बिल / तपशील<input id="cs-note"></label><label>रक्कम ₹<input id="cs-amount" type="number" min="0.01" step="0.01" required></label><button id="cs-submit" type="submit">Cloud मध्ये नोंद सेव्ह करा</button><button id="cs-cancel" class="secondary hidden" type="button">दुरुस्ती रद्द</button></form>
     <div class="ledger-records">
@@ -1236,6 +1236,7 @@ function stockistBalances(rows, entryDate, today) {
   }
   return suppliers;
 }
+const defaultStockists = ["SHRI SAINATH MEDICALS","SHREE RENUKA AGENCIES","SHRIKRISHANA Agencies","Pawan Medical Agencies","Kamlesh & Co","Hindustan Agencies","GopiRatan Distribution","Prasanna Distributors"];
 function renderStockistPicker() {
   const picker = el('cs-suppliers');
   const list = el('cs-supplier-list');
@@ -1243,6 +1244,11 @@ function renderStockistPicker() {
   const name = el('cs-name');
   const today = todayInWardha();
   const suppliers = stockistBalances(cloudStock, el('cs-date').value || today, today);
+  for (const agency of defaultStockists) {
+    const key = agency.toLocaleLowerCase('en-IN');
+    const saved = suppliers.get(key);
+    suppliers.set(key, {name:agency, previous:saved?.previous ?? 0, current:saved?.current ?? 0});
+  }
   const selected = suppliers.get(name.value.trim().toLocaleLowerCase('en-IN'));
   balance.hidden = !selected;
   balance.textContent = selected ? t('मागील महिनाअखेरची बाकी') + ' ' + reportMoney(selected.previous) + ' · ' + t('आजची बाकी') + ' ' + reportMoney(selected.current) : '';
@@ -1265,6 +1271,13 @@ function renderStockistPicker() {
     list.append(button);
   }
 }
+el('cs-new-supplier').onclick = () => {
+  const name = el('cs-name');
+  name.value = '';
+  el('cs-suppliers').open = false;
+  renderStockistPicker();
+  name.focus();
+};
 el('cs-suppliers').addEventListener('toggle', renderStockistPicker);
 el('cs-name').addEventListener('input', renderStockistPicker);
 el('cs-date').addEventListener('change', renderStockistPicker);
