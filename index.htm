@@ -1572,7 +1572,7 @@ function validAttendanceEntry(key,value,uid=user?.uid){
  const parts=key.slice(prefix.length).split(':');
  if(!/^[a-zA-Z0-9_-]{1,100}$/.test(parts[1]||''))return false;
  if(parts[0]==='staff'&&parts.length===2)return value.length>0&&value.length<=80;
- if(parts[0]==='shiftPlan'&&parts.length===3)return /^\d{4}-(0[1-9]|1[0-2])(-[0-3]\d)?$/.test(parts[2])&&['','morning','evening','both'].includes(value);
+ if(parts[0]==='shiftPlan'&&parts.length===3)return /^[0-9]{4}-(0[1-9]|1[0-2])(-[0-3][0-9])?$/.test(parts[2])&&['','morning','evening','both'].includes(value);
  if((parts[0]==='day'&&parts.length===3)||(parts[0]==='shift'&&parts.length===4&&['morning','evening'].includes(parts[3])&&['present','absent'].includes(value))){
   const day=parts[2];
   return /^\d{4}-\d{2}-\d{2}$/.test(day)&&!Number.isNaN(Date.parse(day+'T12:00:00Z'))&&new Date(day+'T12:00:00Z').toISOString().slice(0,10)===day&&(value===''||Object.hasOwn(attendanceStatus,value));
