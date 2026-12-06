@@ -1914,9 +1914,14 @@ function watchAttendanceRequests(){
    card.append(attendanceElement('p',row.date+' · '+(accessRows.find(account=>account.id===row.uid)?.email||row.uid)+' · '+t(attendanceStatus[row.value]||'नोंद तपासा')));
    const select=attendanceElement('select');
    select.setAttribute('aria-label','हजेरी कोणत्या कर्मचाऱ्याची');
-   select.add(new Option('कर्मचारी निवडा',''));
-   const people=attendanceStaff();
-   for(const person of people)select.add(new Option(person.name,person.id));
+   const refreshPeople=()=>{
+    const selected=select.value;
+    const people=attendanceStaff();
+    select.replaceChildren(new Option('कर्मचारी निवडा',''),...people.map(person=>new Option(person.name,person.id)));
+    if(people.some(person=>person.id===selected))select.value=selected;
+   };
+   refreshPeople();
+   select.onfocus=refreshPeople;
    const approve=attendanceElement('button','मंजूर करा','secondary');
    approve.type='button';
    approve.onclick=async()=>{
