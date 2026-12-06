@@ -1900,7 +1900,20 @@ el('self-attendance-share').onclick=async()=>{
   else el('self-attendance-link').select();
  }catch(error){if(error.name!=='AbortError')el('self-attendance-link').select();}
 };
-async function attendancePhoto(file){
+const attendancePhotoInput=el('self-attendance-photo');
+let timestampedPhotoFile=null, attendancePhotoTime=null;
+attendancePhotoInput.addEventListener('change',()=>{
+ timestampedPhotoFile=attendancePhotoInput.files[0]||null;
+ attendancePhotoTime=timestampedPhotoFile?new Date():null;
+});
+const attendancePhotoFormat=new Intl.DateTimeFormat('en-GB',{
+ timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit',
+ hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'
+});
+function attendancePhotoStamp(date){
+ return attendancePhotoFormat.format(date)+' IST';
+}
+async function attendancePhoto(file,time){
  if(!file||!file.type.startsWith('image/')||file.size>15*1024*1024)throw new Error('१५ MB पर्यंतचा फोटो निवडा.');
  const image=await createImageBitmap(file);
  try{
@@ -1908,7 +1921,14 @@ async function attendancePhoto(file){
   const canvas=document.createElement('canvas');
   canvas.width=Math.max(1,Math.round(image.width*scale));
   canvas.height=Math.max(1,Math.round(image.height*scale));
-  canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+  const context=canvas.getContext('2d');
+  context.drawImage(image,0,0,canvas.width,canvas.height);
+  context.font='bold '+Math.max(9,Math.min(16,Math.floor(canvas.width/28)))+'px sans-serif';
+  context.textBaseline='middle';
+  context.fillStyle='rgba(0,0,0,0.82)';
+  context.fillRect(0,Math.max(0,canvas.height-26),canvas.width,26);
+  context.fillStyle='#fff';
+  context.fillText(attendancePhotoStamp(time),4,Math.max(6,canvas.height-13),Math.max(1,canvas.width-8));
   const photo=canvas.toDataURL('image/jpeg',0.6);
   if(!photo.startsWith('data:image/jpeg;base64,')||photo.length>140000)throw new Error('फोटो लहान करून पुन्हा निवडा.');
   return photo;
@@ -1923,7 +1943,9 @@ el('self-attendance-form').onsubmit=async event=>{
  attendanceRequestBusy=true;
  el('self-attendance-send').disabled=true;
  try{
-  const photo=await attendancePhoto(el('self-attendance-photo').files[0]);
+  const file=attendancePhotoInput.files[0];
+  if(file!==timestampedPhotoFile||!attendancePhotoTime)throw new Error('फोटो पुन्हा निवडा.');
+  const photo=await attendancePhoto(file,attendancePhotoTime);
   if(user?.uid!==uid||owner||date!==todayInWardha())return;
   await setDoc(requestRef(uid,date),{uid,date,value,photo,review:'pending',submittedAt:serverTimestamp()});
   if(user?.uid===uid)el('self-attendance-photo').value='';
@@ -1944,6 +1966,8 @@ function watchAttendanceRequests(){
    const row=request.data();
    const card=attendanceElement('div','','attendance-row');
    card.append(attendanceElement('p',row.date+' · '+(accessRows.find(account=>account.id===row.uid)?.email||row.uid)+' · '+t(attendanceStatus[row.value]||'नोंद तपासा')));
+   const received=row.submittedAt?.toDate?.();
+   if(received)card.append(attendanceElement('p','सर्व्हरला मिळालेली वेळ · '+attendancePhotoStamp(received),'muted'));
    if(typeof row.photo==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(row.photo)&&row.photo.length<=140000){
     const preview=attendanceElement('details');
     preview.append(attendanceElement('summary','कर्मचाऱ्याचा फोटो पहा'));
