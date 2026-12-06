@@ -635,6 +635,10 @@ body[data-signed-in=true] #view-fab{display:grid}
 #stock-monthly-payment[hidden]{display:none}
 #stock-monthly-payment{margin-top:14px;padding:12px;border:1px solid #36506a;border-radius:12px}
 #stock-monthly-payment h4,#stock-pay-status{margin:0}
+</style><style>
+#attendance-panel h3{margin-top:16px}
+.attendance-tools{margin:8px 0 16px}
+#attendance-pay-month{display:block;width:min(100%,16rem);margin-bottom:12px}
 </style></head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
@@ -908,7 +912,9 @@ body[data-signed-in=true] #view-fab{display:grid}
 </section><section id="attendance-panel" class="hidden" aria-labelledby="attendance-title">
   <details id="attendance-details">
     <summary id="attendance-title" class="section-title">स्टाफ हजेरी व पगार</summary>
-    <p class="muted">हजेरी व पगार त्याच Firebase खात्याशी जोडले आहेत. फक्त मालकाला प्रवेश. इंटरनेट नसताना पूर्वी लोड झालेल्या अॅपमध्ये नोंदी करून नंतर सिंक करता येतात.</p><p id="attendance-sync" class="muted" role="status">हजेरी क्लाउड कनेक्शन तपासत आहे…</p><div class="demo-actions"><button type="button" class="secondary" id="attendance-migrate" disabled>जुन्या स्थानिक नोंदी क्लाउडवर कॉपी करा</button><button type="button" class="secondary" id="attendance-backup">हजेरी व पगार JSON बॅकअप</button></div><p class="muted">कॉपी करण्याआधी JSON बॅकअप डाउनलोड होईल. क्लाउडवरील विद्यमान नोंदी बदलल्या जाणार नाहीत; जुन्या स्थानिक नोंदी पुसल्या जाणार नाहीत.</p>
+    <p class="muted">हजेरी व पगार त्याच Firebase खात्याशी जोडले आहेत. फक्त मालकाला प्रवेश. इंटरनेट नसताना पूर्वी लोड झालेल्या अॅपमध्ये नोंदी करून नंतर सिंक करता येतात.</p><p id="attendance-sync" class="muted" role="status">हजेरी क्लाउड कनेक्शन तपासत आहे…</p><details class="attendance-tools"><summary>बॅकअप आणि जुनी नोंद</summary><div class="demo-actions"><button type="button" class="secondary" id="attendance-migrate" disabled>जुन्या स्थानिक नोंदी क्लाउडवर कॉपी करा</button><button type="button" class="secondary" id="attendance-backup">हजेरी व पगार JSON बॅकअप</button></div><p class="muted">कॉपी करण्याआधी JSON बॅकअप डाउनलोड होईल. क्लाउडवरील विद्यमान नोंदी बदलल्या जाणार नाहीत; जुन्या स्थानिक नोंदी पुसल्या जाणार नाहीत.</p>
+    </details>
+    <h3>रोजची हजेरी</h3>
     <div class="attendance-date">
       <button id="attendance-prev" type="button" class="secondary" aria-label="मागचा दिवस">‹</button>
       <label>हजेरीची तारीख<input id="attendance-date" type="date" required></label>
@@ -922,7 +928,8 @@ body[data-signed-in=true] #view-fab{display:grid}
       <button type="submit" class="secondary">कर्मचारी जोडा</button>
     </form>
     <details id="attendance-payroll">
-      <summary class="section-title">निवडलेल्या महिन्याचा पगार</summary>
+      <summary class="section-title">महिन्याचा हजेरी व पगार हिशोब</summary>
+      <label>महिना निवडा <input id="attendance-pay-month" type="month" required></label>
       <p class="muted">गैरहजर, विनापगारी रजा आणि विनापगारी सुट्टीसाठी कपात होते. रविवार आपोआप सुट्टी.</p>
       <div id="attendance-salaries"></div>
     </details><details id="salary-payments-panel"><summary class="section-title">प्रत्यक्ष दिलेला पगार</summary><p class="muted">हे बटण पैसे ट्रान्सफर करत नाही. आधी दिलेल्या पगाराची नोंद ठेवते; कपातीनंतरचा देय पगार आपोआप दिला असे धरत नाही.</p><p id="salary-payment-state" class="muted" role="status"></p>
@@ -1490,9 +1497,11 @@ const attendanceDateFormat = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
 });
 const attendanceDate = el('attendance-date');
+const attendancePayMonth = el('attendance-pay-month');
 const todayInWardha = () => attendanceDateFormat.format(new Date()).split('/').reverse().join('-');
 const isAttendanceSunday = date => new Date(date + 'T12:00:00Z').getUTCDay() === 0;
 attendanceDate.value = todayInWardha();
+attendancePayMonth.value = todayInWardha().slice(0,7);
 
 function attendanceKey(kind, ...parts) {
   return ['vighnaharta-attendance-v1', user.uid, kind, ...parts].join(':');
@@ -1732,7 +1741,7 @@ function renderAttendance() {
       ? [...counts].map(([status, count]) => (t(attendanceStatus[status]) ?? t('नोंद बाकी')) + ' ' + count).join(' · ')
       : t('हजेरी सुरू करण्यासाठी पहिले कर्मचारी नाव जोडा.');
     el('attendance-list').replaceChildren(...staff.map(person => attendanceRow(person, date)));
-    el('attendance-salaries').replaceChildren(...staff.map(person => attendanceSalaryRow(person, date.slice(0, 7))));
+    el('attendance-salaries').replaceChildren(...staff.map(person => attendanceSalaryRow(person, attendancePayMonth.value || todayInWardha().slice(0,7))));
   } catch {
     attendanceMessage('या ब्राउझरमधल्या हजेरीच्या नोंदी वाचता आल्या नाहीत.');
   }
@@ -1746,6 +1755,13 @@ function changeAttendanceDate(days) {
   renderAttendance();
 }
 
+attendancePayMonth.onchange = () => {
+ if(!attendancePayMonth.value)attendancePayMonth.value=todayInWardha().slice(0,7);
+ if(!salaryPaymentEdit)el('salary-pay-month').value=attendancePayMonth.value;
+ salaryPaymentPage=0;
+ renderAttendance();
+ renderSalaryPaymentHistory();
+};
 el('attendance-prev').onclick = () => changeAttendanceDate(-1);
 el('attendance-next').onclick = () => changeAttendanceDate(1);
 attendanceDate.onchange = () => {
@@ -2533,7 +2549,7 @@ function salaryPaymentPeople(){
 function renderSalaryPaymentHistory(){
  if(!owner)return;
  const box=el('salary-payment-history');box.replaceChildren();
- const list=[...salaryPayments].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+ const list=salaryPayments.filter(row=>row.salaryMonth===(attendancePayMonth.value||todayInWardha().slice(0,7))).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
  const pages=Math.max(1,Math.ceil(list.length/5));salaryPaymentPage=Math.min(salaryPaymentPage,pages-1);
  for(const row of list.slice(salaryPaymentPage*5,(salaryPaymentPage+1)*5)){
   const line=document.createElement('div');line.className='line';const text=document.createElement('p');text.textContent=row.date+' · '+row.staffName+' · पगार महिना '+row.salaryMonth+' · '+row.mode+' · '+financeMoney(financePaise(row.amount));line.append(text);
@@ -2554,7 +2570,7 @@ function watchSalaryPayments(){
   salaryPaymentPeople();renderSalaryPaymentHistory();financePaymentChoices();renderFinanceSummary();
  },error=>{if(user?.uid!==uid)return;salaryPaymentsError=error.code||error.message;salaryPaymentsMeta=null;el('salary-payment-state').textContent='पगार पेमेंट वाचता आले नाही: '+salaryPaymentsError;renderFinanceSummary()}));
 }
-function resetSalaryPaymentForm(){salaryPaymentEdit=null;el('salary-payment-form').reset();el('salary-pay-date').value=todayInWardha();el('salary-pay-month').value=attendanceDate.value.slice(0,7);el('salary-payment-cancel').hidden=true;el('salary-pay-submit').textContent='दिलेल्या पगाराची नोंद करा'}
+function resetSalaryPaymentForm(){salaryPaymentEdit=null;el('salary-payment-form').reset();el('salary-pay-date').value=todayInWardha();el('salary-pay-month').value=attendancePayMonth.value || todayInWardha().slice(0,7);el('salary-payment-cancel').hidden=true;el('salary-pay-submit').textContent='दिलेल्या पगाराची नोंद करा'}
 el('salary-payment-cancel').onclick=resetSalaryPaymentForm;
 el('salary-payment-form').onsubmit=async event=>{
  event.preventDefault();if(!owner||!user||salaryPaymentSaving)return;
