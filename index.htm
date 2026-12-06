@@ -971,6 +971,10 @@ body[data-signed-in=true] #view-fab{display:grid}
     <p id="attendance-message" class="muted" role="status"></p>
     <p id="attendance-summary" class="muted" aria-live="polite"></p>
     <div id="attendance-list"></div>
+    <details id="attendance-removed" hidden>
+      <summary>यादीतून काढलेले कर्मचारी</summary>
+      <div id="attendance-removed-list"></div>
+    </details>
     <form id="attendance-add" class="attendance-form">
       <label>नवीन कर्मचाऱ्याचे नाव<input id="attendance-name" required maxlength="80" autocomplete="off"></label>
       <button type="submit" class="secondary">कर्मचारी जोडा</button>
@@ -1584,6 +1588,7 @@ function validAttendanceEntry(key,value,uid=user?.uid){
  if(!key.startsWith(prefix))return false;
  const parts=key.slice(prefix.length).split(':');
  if(!/^[a-zA-Z0-9_-]{1,100}$/.test(parts[1]||''))return false;
+ if(parts[0]==='staffRemoved'&&parts.length===2)return value==='yes'||value==='no';
  if(parts[0]==='staff'&&parts.length===2)return value.length>0&&value.length<=80;
  if(parts[0]==='shiftPlan'&&parts.length===3)return /^[0-9]{4}-(0[1-9]|1[0-2])(-[0-3][0-9])?$/.test(parts[2])&&['','morning','evening','both'].includes(value);
  if((parts[0]==='day'&&parts.length===3)||(parts[0]==='shift'&&parts.length===4&&['morning','evening'].includes(parts[3])&&['present','absent'].includes(value))){
@@ -1723,10 +1728,21 @@ function attendanceShiftSettings(person,date){
  return details;
 }
 
+function attendanceRosterButton(person, restore) {
+ const button=attendanceElement('button',restore?'यादीत परत आणा':'कर्मचारी काढा','secondary');
+ button.type='button';
+ button.onclick=()=>{
+  if(!restore&&!confirm(person.name+' यांना रोजच्या हजेरीच्या यादीतून काढायचे? जुन्या नोंदी सुरक्षित राहतील.'))return;
+  if(saveAttendanceValue(attendanceKey('staffRemoved',person.id),restore?'no':'yes'))button.disabled=true;
+ };
+ return button;
+}
+
 function attendanceRow(person, date) {
   const row = attendanceElement('div', '', 'attendance-row');
   if (isAttendanceSunday(date)) {
     row.textContent = person.name + t(' · रविवार सुट्टी');
+    row.append(attendanceRosterButton(person,false));
     return row;
   }
   const key = attendanceKey('day', person.id, date);
@@ -1744,7 +1760,7 @@ function attendanceRow(person, date) {
   if(shifts.length){
    row.append(attendanceElement('p',shifts.map(shift=>shiftTitles[shift]+' · '+(attendanceStatus[readAttendanceValue(attendanceKey('shift',person.id,date,shift))]||'हजेरी बाकी')).join(' | '),'muted'));
   }
-  row.append(attendanceShiftSettings(person,date));
+  row.append(attendanceShiftSettings(person,date),attendanceRosterButton(person,false));
   return row;
 }
 
@@ -1862,7 +1878,15 @@ function renderAttendance() {
   const date = attendanceDate.value;
   if (!date) return;
   try {
-    const staff = attendanceStaff();
+    const people = attendanceStaff();
+    const removed = people.filter(person=>readAttendanceValue(attendanceKey('staffRemoved',person.id))==='yes');
+    const staff = people.filter(person=>!removed.includes(person));
+    el('attendance-removed').hidden=!removed.length;
+    el('attendance-removed-list').replaceChildren(...removed.map(person=>{
+      const row=attendanceElement('div',person.name,'attendance-row');
+      row.append(attendanceRosterButton(person,true));
+      return row;
+    }));
     const sunday = isAttendanceSunday(date);
     const counts = new Map();
     for (const person of staff) {
@@ -1873,7 +1897,7 @@ function renderAttendance() {
       ? [...counts].map(([status, count]) => (t(attendanceStatus[status]) ?? t('नोंद बाकी')) + ' ' + count).join(' · ')
       : t('हजेरी सुरू करण्यासाठी पहिले कर्मचारी नाव जोडा.');
     el('attendance-list').replaceChildren(...staff.map(person => attendanceRow(person, date)));
-    el('attendance-salaries').replaceChildren(...staff.map(person => attendanceSalaryRow(person, attendancePayMonth.value || todayInWardha().slice(0,7))));
+    el('attendance-salaries').replaceChildren(...people.map(person => attendanceSalaryRow(person, attendancePayMonth.value || todayInWardha().slice(0,7))));
     renderAttendancePaySummary();
   } catch {
     attendanceMessage('या ब्राउझरमधल्या हजेरीच्या नोंदी वाचता आल्या नाहीत.');
