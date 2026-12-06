@@ -667,6 +667,7 @@ body[data-signed-in=true] #view-fab{display:grid}
   <a id="nav-finance" class="hidden" href="#combined-finance"><span class="nav-icon" aria-hidden="true">▥</span>एकत्र मासिक हिशोब</a>
   <a href="#ledger-panel"><span class="nav-icon" aria-hidden="true">⇄</span>जमा–खर्च</a>
   <a href="#stock-summary"><span class="nav-icon" aria-hidden="true">▦</span>स्टॉकिस्ट</a>
+  <a id="nav-self-attendance" class="hidden" href="#self-attendance">माझी हजेरी</a>
   <a id="nav-attendance" class="hidden" href="#attendance-panel"><span class="nav-icon" aria-hidden="true">◷</span>हजेरी व पगार</a>
   <a href="#period-report"><span class="nav-icon" aria-hidden="true">▤</span>मासिक व वार्षिक रिपोर्ट</a>
   <a id="nav-staff-access" class="hidden" href="#staff-access-panel"><span class="nav-icon" aria-hidden="true">♙</span>स्टाफ प्रवेश</a>
@@ -918,7 +919,16 @@ body[data-signed-in=true] #view-fab{display:grid}
       <button id="export-stock" type="button" class="secondary">CSV बॅकअप डाउनलोड</button><div class="search-filters"><label>नाव / तपशील शोधा<input id="cs-search" type="search" placeholder="शोधा…"></label><label>तारीख<input id="cs-filter-date" type="date"></label><button type="button" class="secondary filter-clear" id="cs-clear">फिल्टर साफ करा</button></div><div id="cs-list"></div>
     </div>
   </div>
-</section><section id="attendance-panel" class="hidden" aria-labelledby="attendance-title">
+</section><section id="self-attendance" class="hidden" aria-labelledby="self-attendance-title">
+ <h2 id="self-attendance-title">माझी हजेरी</h2>
+ <p id="self-attendance-date"></p>
+ <form id="self-attendance-form" class="ledger-form">
+  <label>आजची हजेरी<select id="self-attendance-value" required><option value="">निवडा</option><option value="present">हजर</option><option value="absent">गैरहजर</option></select></label>
+  <button id="self-attendance-send" type="submit" disabled>हजेरी पाठवा</button>
+ </form>
+ <p id="self-attendance-state" role="status"></p>
+</section>
+<section id="attendance-panel" class="hidden" aria-labelledby="attendance-title">
   <details id="attendance-details">
     <summary id="attendance-title" class="section-title">स्टाफ हजेरी व पगार</summary>
     <p class="muted">हजेरी व पगार त्याच Firebase खात्याशी जोडले आहेत. फक्त मालकाला प्रवेश. इंटरनेट नसताना पूर्वी लोड झालेल्या अॅपमध्ये नोंदी करून नंतर सिंक करता येतात.</p><p id="attendance-sync" class="muted" role="status">हजेरी क्लाउड कनेक्शन तपासत आहे…</p><details class="attendance-tools"><summary>बॅकअप आणि जुनी नोंद</summary><div class="demo-actions"><button type="button" class="secondary" id="attendance-migrate" disabled>जुन्या स्थानिक नोंदी क्लाउडवर कॉपी करा</button><button type="button" class="secondary" id="attendance-backup">हजेरी व पगार JSON बॅकअप</button></div><p class="muted">कॉपी करण्याआधी JSON बॅकअप डाउनलोड होईल. क्लाउडवरील विद्यमान नोंदी बदलल्या जाणार नाहीत; जुन्या स्थानिक नोंदी पुसल्या जाणार नाहीत.</p>
@@ -929,6 +939,7 @@ body[data-signed-in=true] #view-fab{display:grid}
 </div>
 <div id="attendance-daily-view">
 <h3>रोजची हजेरी</h3>
+<details><summary>कर्मचाऱ्यांची हजेरी मंजूर करा</summary><p id="attendance-request-state" role="status"></p><div id="attendance-request-list"></div></details>
     <div class="attendance-date">
       <button id="attendance-prev" type="button" class="secondary" aria-label="मागचा दिवस">‹</button>
       <label>हजेरीची तारीख<input id="attendance-date" type="date" required></label>
@@ -1253,7 +1264,7 @@ window.setTimeout(()=>{const msg=document.getElementById('login-error');if(!wind
 </script><script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,getDoc,getDocsFromServer,serverTimestamp,runTransaction} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,getDoc,getDocsFromServer,serverTimestamp,runTransaction,query,where} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const {t,locale} = window.ledgerLanguage;
 const localizedMessages = new Map();
 const localizedSnapshots = new Map();
@@ -1846,6 +1857,90 @@ window.addEventListener('storage', event => {
     renderReport();
   }
 });
+
+let attendanceRequestDate='', attendanceRequestReady=false, attendanceRequestBusy=false;
+const requestRef=(uid,date)=>doc(db,'attendanceRequests',uid+'_'+date);
+function openSelfAttendance(){
+ const uid=user.uid;
+ attendanceRequestDate=todayInWardha();
+ const date=attendanceRequestDate;
+ el('self-attendance-date').textContent=date;
+ el('self-attendance').classList.remove('hidden');
+ el('nav-self-attendance').classList.remove('hidden');
+ if(isAttendanceSunday(date)){
+  el('self-attendance-state').textContent='रविवार · साप्ताहिक सुट्टी';
+  return;
+ }
+ unsubs.push(onSnapshot(requestRef(uid,date),{includeMetadataChanges:true},snapshot=>{
+  if(user?.uid!==uid)return;
+  attendanceRequestReady=!snapshot.exists()&&!snapshot.metadata.fromCache&&!snapshot.metadata.hasPendingWrites;
+  el('self-attendance-send').disabled=!attendanceRequestReady||attendanceRequestBusy;
+  el('self-attendance-state').textContent=snapshot.exists()
+   ? (snapshot.metadata.hasPendingWrites?'सिंक बाकी…':snapshot.data().review==='approved'?'हजेरी मंजूर झाली.':'मालकाची मंजुरी बाकी.')
+   : snapshot.metadata.fromCache?'Cloud कनेक्शन तपासत आहे…':'';
+ },error=>{
+  if(user?.uid!==uid)return;
+  attendanceRequestReady=false;
+  el('self-attendance-send').disabled=true;
+  el('self-attendance-state').textContent='हजेरी पाठवण्याची सुविधा उपलब्ध नाही: '+(error.code||error.message);
+ }));
+}
+el('self-attendance-form').onsubmit=async event=>{
+ event.preventDefault();
+ if(!user||owner||attendanceRequestBusy||!attendanceRequestReady)return;
+ const uid=user.uid,date=attendanceRequestDate,value=el('self-attendance-value').value;
+ if(date!==todayInWardha()){el('self-attendance-state').textContent='तारीख बदलली आहे. पेज पुन्हा उघडा.';return;}
+ if(!['present','absent'].includes(value))return;
+ attendanceRequestBusy=true;
+ el('self-attendance-send').disabled=true;
+ try{
+  await setDoc(requestRef(uid,date),{uid,date,value,review:'pending',submittedAt:serverTimestamp()});
+ }catch(error){
+  if(user?.uid===uid)el('self-attendance-state').textContent='हजेरी पाठवता आली नाही: '+(error.code||error.message);
+ }finally{
+  attendanceRequestBusy=false;
+  if(user?.uid===uid)el('self-attendance-send').disabled=!attendanceRequestReady;
+ }
+};
+function watchAttendanceRequests(){
+ const uid=user.uid, box=el('attendance-request-list'), status=el('attendance-request-state');
+ unsubs.push(onSnapshot(query(collection(db,'attendanceRequests'),where('review','==','pending')),snapshot=>{
+  if(!owner||user?.uid!==uid)return;
+  box.replaceChildren();
+  status.textContent=snapshot.empty?'मंजुरीसाठी हजेरी बाकी नाही.':'';
+  for(const request of snapshot.docs){
+   const row=request.data();
+   const card=attendanceElement('div','','attendance-row');
+   card.append(attendanceElement('p',row.date+' · '+(accessRows.find(account=>account.id===row.uid)?.email||row.uid)+' · '+t(attendanceStatus[row.value]||'नोंद तपासा')));
+   const select=attendanceElement('select');
+   select.setAttribute('aria-label','हजेरी कोणत्या कर्मचाऱ्याची');
+   select.add(new Option('कर्मचारी निवडा',''));
+   const people=attendanceStaff();
+   for(const person of people)select.add(new Option(person.name,person.id));
+   const approve=attendanceElement('button','मंजूर करा','secondary');
+   approve.type='button';
+   approve.onclick=async()=>{
+    if(!owner||user?.uid!==uid||!attendanceLoaded||attendanceCloudError||!select.value)return;
+    const key=attendanceKey('day',select.value,row.date);
+    if(!['present','absent'].includes(row.value)||!validAttendanceEntry(key,row.value)||isAttendanceSunday(row.date)){status.textContent='ही हजेरी मंजूर करता येत नाही.';return;}
+    const ref=attendanceRecordRef(key,uid);
+    approve.disabled=true;
+    try{
+     await runTransaction(db,async transaction=>{
+      const [latest,existing]=await Promise.all([transaction.get(request.ref),transaction.get(ref)]);
+      if(!owner||user?.uid!==uid||!latest.exists()||latest.data().review!=='pending'||latest.data().value!==row.value)throw new Error('हजेरीची विनंती बदलली आहे.');
+      if(existing.exists()&&existing.data().value!==row.value)throw new Error('या दिवशी वेगळी हजेरी आधीच नोंदलेली आहे.');
+      if(!existing.exists())transaction.set(ref,{key,value:row.value,updatedBy:uid,updatedAt:serverTimestamp()});
+      transaction.update(request.ref,{review:'approved',reviewedAt:serverTimestamp()});
+     });
+     if(user?.uid===uid)status.textContent='हजेरी मंजूर झाली.';
+    }catch(error){if(user?.uid===uid)status.textContent=error.message||String(error);}
+    finally{approve.disabled=false;}
+   };
+   card.append(select,approve);box.append(card);
+  }
+ },error=>{if(user?.uid===uid)status.textContent='हजेरी विनंत्या उपलब्ध नाहीत: '+(error.code||error.message);}));
+}
 
 function showAttendance(enabled) {
   const panel = el('attendance-panel');
@@ -3411,7 +3506,7 @@ scanEl('scan-register-link').addEventListener('click',event=>{
 });
 
 
-onAuthStateChanged(auth,async u=>{clearSubs();resetStaffAccess();document.body.dataset.signedIn='false';historyPages.clear();resetAttendanceCloud();financeReset();user=null;owner=false;showAttendance(false);reportSources.clear();currentReport=null;reportPanel.open=false;el('report-content').replaceChildren();el('report-state').textContent='';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');cloudMain=[];cloudStock=[];renamePanel.open=false;el('stock-rename-form').reset();renameStatus.textContent='';localizedSnapshots.clear();localizedMessages.delete('cm-list');localizedMessages.delete('cs-list');localMessage('sync-state','Cloud कनेक्शन तपासत आहे…');updateDashboard();el('cm-list').replaceChildren();el('cs-list').replaceChildren();drawWorkspaceTrend('loading');if(!u)return;try{owner=u.uid===ownerUID;const staff=owner|| (await getDoc(doc(db,'authorizedStaff',u.uid))).exists();if(!staff){localMessage('login-error','या खात्याला प्रवेश परवानगी नाही.');await signOut(auth);return}user=u;renderStockRename();document.body.dataset.signedIn='true';el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');renderCloudIdentity();showAttendance(owner);if(owner){watchAttendance();watchSalaryPayments();watchStaffAccess();}watch('transactions');watch('stockistTransactions');navigateWorkspace(true)}catch(e){localMessage('login-error','परवानगी तपासता आली नाही: ',e.code||e.message)}});
+onAuthStateChanged(auth,async u=>{clearSubs();resetStaffAccess();document.body.dataset.signedIn='false';historyPages.clear();resetAttendanceCloud();financeReset();user=null;owner=false;attendanceRequestReady=false;el('self-attendance-send').disabled=true;el('self-attendance-form').reset();el('self-attendance-state').textContent='';el('self-attendance').classList.add('hidden');el('nav-self-attendance').classList.add('hidden');el('attendance-request-list').replaceChildren();el('attendance-request-state').textContent='';showAttendance(false);reportSources.clear();currentReport=null;reportPanel.open=false;el('report-content').replaceChildren();el('report-state').textContent='';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');cloudMain=[];cloudStock=[];renamePanel.open=false;el('stock-rename-form').reset();renameStatus.textContent='';localizedSnapshots.clear();localizedMessages.delete('cm-list');localizedMessages.delete('cs-list');localMessage('sync-state','Cloud कनेक्शन तपासत आहे…');updateDashboard();el('cm-list').replaceChildren();el('cs-list').replaceChildren();drawWorkspaceTrend('loading');if(!u)return;try{owner=u.uid===ownerUID;const staff=owner|| (await getDoc(doc(db,'authorizedStaff',u.uid))).exists();if(!staff){localMessage('login-error','या खात्याला प्रवेश परवानगी नाही.');await signOut(auth);return}user=u;renderStockRename();document.body.dataset.signedIn='true';el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');renderCloudIdentity();showAttendance(owner);if(owner){watchAttendance();watchSalaryPayments();watchStaffAccess();watchAttendanceRequests();}else openSelfAttendance();watch('transactions');watch('stockistTransactions');navigateWorkspace(true)}catch(e){localMessage('login-error','परवानगी तपासता आली नाही: ',e.code||e.message)}});
 function saveLedgerEntry(collectionName,edit,data,uid){
  const ref=edit?doc(db,collectionName,edit):doc(collection(db,collectionName));
  return setDoc(ref,{...data,...(edit?{}:{createdBy:uid}),updatedBy:uid,updatedAt:serverTimestamp()},{merge:!!edit});
