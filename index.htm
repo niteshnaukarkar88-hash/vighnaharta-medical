@@ -639,6 +639,15 @@ body[data-signed-in=true] #view-fab{display:grid}
 #attendance-panel h3{margin-top:16px}
 .attendance-tools{margin:8px 0 16px}
 #attendance-pay-month{display:block;width:min(100%,16rem);margin-bottom:12px}
+</style><style>
+.attendance-view-tabs{display:flex;gap:8px;margin:12px 0}
+.attendance-view-tabs button{flex:1;margin:0;min-width:0}
+.attendance-view-tabs button[aria-pressed=true]{background:#65e9b9;color:#072b22}
+#attendance-daily-view[hidden],#attendance-payment-view[hidden]{display:none}
+.attendance-pay-card{margin:10px 0;padding:12px;border:1px solid #36506a;border-radius:12px}
+.attendance-pay-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.attendance-pay-stats .tile{padding:8px;overflow-wrap:anywhere}
+.attendance-pay-stats strong{display:block}
 </style></head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
@@ -914,7 +923,12 @@ body[data-signed-in=true] #view-fab{display:grid}
     <summary id="attendance-title" class="section-title">स्टाफ हजेरी व पगार</summary>
     <p class="muted">हजेरी व पगार त्याच Firebase खात्याशी जोडले आहेत. फक्त मालकाला प्रवेश. इंटरनेट नसताना पूर्वी लोड झालेल्या अॅपमध्ये नोंदी करून नंतर सिंक करता येतात.</p><p id="attendance-sync" class="muted" role="status">हजेरी क्लाउड कनेक्शन तपासत आहे…</p><details class="attendance-tools"><summary>बॅकअप आणि जुनी नोंद</summary><div class="demo-actions"><button type="button" class="secondary" id="attendance-migrate" disabled>जुन्या स्थानिक नोंदी क्लाउडवर कॉपी करा</button><button type="button" class="secondary" id="attendance-backup">हजेरी व पगार JSON बॅकअप</button></div><p class="muted">कॉपी करण्याआधी JSON बॅकअप डाउनलोड होईल. क्लाउडवरील विद्यमान नोंदी बदलल्या जाणार नाहीत; जुन्या स्थानिक नोंदी पुसल्या जाणार नाहीत.</p>
     </details>
-    <h3>रोजची हजेरी</h3>
+    <div class="attendance-view-tabs" role="group" aria-label="हजेरी व पगार">
+<button id="attendance-daily-tab" class="secondary" type="button" aria-pressed="true">रोजची हजेरी</button>
+<button id="attendance-payment-tab" class="secondary" type="button" aria-pressed="false">पगार व पेमेंट</button>
+</div>
+<div id="attendance-daily-view">
+<h3>रोजची हजेरी</h3>
     <div class="attendance-date">
       <button id="attendance-prev" type="button" class="secondary" aria-label="मागचा दिवस">‹</button>
       <label>हजेरीची तारीख<input id="attendance-date" type="date" required></label>
@@ -927,9 +941,12 @@ body[data-signed-in=true] #view-fab{display:grid}
       <label>नवीन कर्मचाऱ्याचे नाव<input id="attendance-name" required maxlength="80" autocomplete="off"></label>
       <button type="submit" class="secondary">कर्मचारी जोडा</button>
     </form>
-    <details id="attendance-payroll">
-      <summary class="section-title">महिन्याचा हजेरी व पगार हिशोब</summary>
-      <label>महिना निवडा <input id="attendance-pay-month" type="month" required></label>
+    </div>
+<div id="attendance-payment-view" hidden>
+<label>पगार महिना <input id="attendance-pay-month" type="month" required></label>
+<div id="attendance-pay-summary" aria-live="polite"></div>
+<details id="attendance-payroll">
+<summary class="section-title">पगाराची सेटिंग</summary>
       <p class="muted">गैरहजर, विनापगारी रजा आणि विनापगारी सुट्टीसाठी कपात होते. रविवार आपोआप सुट्टी.</p>
       <div id="attendance-salaries"></div>
     </details><details id="salary-payments-panel"><summary class="section-title">प्रत्यक्ष दिलेला पगार</summary><p class="muted">हे बटण पैसे ट्रान्सफर करत नाही. आधी दिलेल्या पगाराची नोंद ठेवते; कपातीनंतरचा देय पगार आपोआप दिला असे धरत नाही.</p><p id="salary-payment-state" class="muted" role="status"></p>
@@ -942,6 +959,7 @@ body[data-signed-in=true] #view-fab{display:grid}
  <label>तपशील<input id="salary-pay-note" maxlength="200"></label>
  <button id="salary-pay-submit" type="submit">दिलेल्या पगाराची नोंद करा</button><button id="salary-payment-cancel" class="secondary" type="button" hidden>दुरुस्ती रद्द</button>
 </form><button id="salary-payment-export" type="button" class="secondary">पगार पेमेंट CSV बॅकअप</button><div id="salary-payment-history"></div></details>
+</div>
   </details>
 </section>
 <section id="period-report" aria-labelledby="report-title">
@@ -1725,6 +1743,42 @@ function attendanceSalaryRow(person, month) {
   return row;
 }
 
+function setAttendanceView(payment){
+ el('attendance-daily-tab').setAttribute('aria-pressed',String(!payment));
+ el('attendance-payment-tab').setAttribute('aria-pressed',String(payment));
+ el('attendance-daily-view').hidden=payment;
+ el('attendance-payment-view').hidden=!payment;
+ if(payment)renderAttendancePaySummary();
+}
+el('attendance-daily-tab').onclick=()=>setAttendanceView(false);
+el('attendance-payment-tab').onclick=()=>setAttendanceView(true);
+function renderAttendancePaySummary(){
+ const target=el('attendance-pay-summary');
+ if(!owner||!user||el('attendance-payment-view').hidden){target.replaceChildren();return;}
+ const month=attendancePayMonth.value||todayInWardha().slice(0,7);
+ const paidByPerson=new Map();
+ for(const payment of salaryPayments){
+  if(payment.salaryMonth===month)paidByPerson.set(payment.staffId,(paidByPerson.get(payment.staffId)||0)+financePaise(payment.amount));
+ }
+ target.replaceChildren();
+ for(const person of attendanceStaff()){
+  const {due,deductionPaise}=attendanceMonthDetails(person,month);
+  const paid=paidByPerson.get(person.id)||0;
+  const row=attendanceElement('article','','attendance-pay-card');
+  row.append(attendanceElement('h3',person.name));
+  const grid=attendanceElement('div','','attendance-pay-stats');
+  for(const [label,value] of [['देय पगार',due],['दिला',salaryPaymentsMeta?paid:null],['बाकी',due===null||!salaryPaymentsMeta?null:Math.max(0,due-paid)]]){
+   const cell=attendanceElement('div',t(label),'tile');
+   cell.append(attendanceElement('strong',value===null?'—':financeMoney(value)));
+   grid.append(cell);
+  }
+  row.append(grid);
+  if(due!==null)row.append(attendanceElement('p',t('कपात ')+financeMoney(deductionPaise),'muted'));
+  if(salaryPaymentsMeta&&due!==null&&paid>due)row.append(attendanceElement('p',t('जास्त दिला ')+financeMoney(paid-due),'muted'));
+  target.append(row);
+ }
+}
+
 function renderAttendance() {
   if (!owner || !user) return;
   const date = attendanceDate.value;
@@ -1742,6 +1796,7 @@ function renderAttendance() {
       : t('हजेरी सुरू करण्यासाठी पहिले कर्मचारी नाव जोडा.');
     el('attendance-list').replaceChildren(...staff.map(person => attendanceRow(person, date)));
     el('attendance-salaries').replaceChildren(...staff.map(person => attendanceSalaryRow(person, attendancePayMonth.value || todayInWardha().slice(0,7))));
+    renderAttendancePaySummary();
   } catch {
     attendanceMessage('या ब्राउझरमधल्या हजेरीच्या नोंदी वाचता आल्या नाहीत.');
   }
@@ -1800,6 +1855,7 @@ function showAttendance(enabled) {
     renderAttendance();
     return;
   }
+  setAttendanceView(false);
   el('attendance-list').replaceChildren();
   el('attendance-salaries').replaceChildren();
   el('attendance-add').reset();
@@ -2567,8 +2623,8 @@ function watchSalaryPayments(){
   if(user?.uid!==uid||!owner)return;
   const allPayments=snap.docs.map(d=>({...d.data(),id:d.id}));salaryPayments=allPayments.filter(validSalaryPayment);salaryPaymentsInvalid=allPayments.length-salaryPayments.length;salaryPaymentsMeta=snap.metadata;salaryPaymentsError='';
   el('salary-payment-state').textContent=snap.metadata.hasPendingWrites?'पगार पेमेंट: सिंक बाकी.':snap.metadata.fromCache?'पगार पेमेंट: स्थानिक कॅश; सर्व्हर पडताळणी बाकी.':'पगार पेमेंट: सर्व्हरशी सिंक झाले.';
-  salaryPaymentPeople();renderSalaryPaymentHistory();financePaymentChoices();renderFinanceSummary();
- },error=>{if(user?.uid!==uid)return;salaryPaymentsError=error.code||error.message;salaryPaymentsMeta=null;el('salary-payment-state').textContent='पगार पेमेंट वाचता आले नाही: '+salaryPaymentsError;renderFinanceSummary()}));
+  salaryPaymentPeople();renderSalaryPaymentHistory();renderAttendancePaySummary();financePaymentChoices();renderFinanceSummary();
+ },error=>{if(user?.uid!==uid)return;salaryPaymentsError=error.code||error.message;salaryPaymentsMeta=null;renderAttendancePaySummary();el('salary-payment-state').textContent='पगार पेमेंट वाचता आले नाही: '+salaryPaymentsError;renderFinanceSummary()}));
 }
 function resetSalaryPaymentForm(){salaryPaymentEdit=null;el('salary-payment-form').reset();el('salary-pay-date').value=todayInWardha();el('salary-pay-month').value=attendancePayMonth.value || todayInWardha().slice(0,7);el('salary-payment-cancel').hidden=true;el('salary-pay-submit').textContent='दिलेल्या पगाराची नोंद करा'}
 el('salary-payment-cancel').onclick=resetSalaryPaymentForm;
