@@ -921,8 +921,8 @@ body[data-signed-in=true] #view-fab{display:grid}
   </div>
 </section><section id="self-attendance" class="hidden" aria-labelledby="self-attendance-title">
  <h2 id="self-attendance-title">माझी हजेरी</h2>
- <p id="self-attendance-date"></p>
- <p id="self-shift-label">आधी शिफ्ट निवडा</p>
+ <p><strong>१. तारीख</strong> · <time id="self-attendance-date"></time></p>
+ <p id="self-shift-label"><strong>२. शिफ्टची वेळ निवडा</strong></p>
  <div id="self-shift-buttons" class="self-attendance-options" role="group" aria-labelledby="self-shift-label">
   <button type="button" class="secondary" data-shift="morning" aria-pressed="false" aria-controls="self-attendance-form">सकाळ · ९:४५ ते २:००</button>
   <button type="button" class="secondary" data-shift="evening" aria-pressed="false" aria-controls="self-attendance-form">संध्याकाळ · ५:४५ ते १०:००</button>
@@ -930,7 +930,8 @@ body[data-signed-in=true] #view-fab{display:grid}
  <form id="self-attendance-form" class="ledger-form" hidden>
   <input id="self-attendance-shift" type="hidden" value="">
   <input id="self-attendance-value" type="hidden" value="">
-  <div class="ledger-wide self-attendance-options" role="group" aria-label="आजची हजेरी">
+  <strong class="ledger-wide" id="self-attendance-status-label">३. हजेरी निवडा</strong>
+  <div class="ledger-wide self-attendance-options" role="group" aria-labelledby="self-attendance-status-label">
    <button type="button" class="secondary" data-attendance-value="present" aria-pressed="false">हजर</button>
    <button type="button" class="secondary" data-attendance-value="absent" aria-pressed="false">गैरहजर</button>
   </div>
@@ -940,9 +941,12 @@ body[data-signed-in=true] #view-fab{display:grid}
    <button id="self-attendance-capture" type="button" hidden>फोटो घ्या</button>
    <img id="self-attendance-preview" alt="काढलेला हजेरीचा फोटो" hidden style="width:min(100%,240px)">
   </div>
-  <button id="self-attendance-send" type="submit" disabled>हजेरी पाठवा</button>
+  <div id="self-attendance-save" class="ledger-wide" hidden>
+   <button id="self-attendance-send" type="submit" disabled>४. हजेरी सेव्ह करा</button>
+  </div>
  </form>
  <p id="self-attendance-state" role="status"></p>
+ <p id="self-attendance-saved" hidden></p>
 </section>
 <section id="attendance-panel" class="hidden" aria-labelledby="attendance-title">
   <details id="attendance-details">
@@ -1934,6 +1938,7 @@ const selfShiftButtons = [...el('self-shift-buttons').querySelectorAll('button')
 const selfStatusButtons = [...el('self-attendance-form').querySelectorAll('[data-attendance-value]')];
 function setSelfAttendanceStatus(value) {
  el('self-attendance-value').value=value;
+ el('self-attendance-save').hidden=!value;
  el('self-attendance-photo').hidden=value!=='present';
  selfStatusButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.attendanceValue===value)));
  if(value!=='present')stopAttendanceCamera(true);
@@ -1955,7 +1960,12 @@ function openSelfAttendance(){
  const uid=user.uid, shift=el('self-attendance-shift').value;
  attendanceRequestDate=todayInWardha();
  const date=attendanceRequestDate;
- el('self-attendance-date').textContent=date;
+ const dateLabel=el('self-attendance-date');
+ dateLabel.dateTime=date;
+ dateLabel.textContent=new Intl.DateTimeFormat('mr-IN',{dateStyle:'long',timeZone:'Asia/Kolkata'}).format(new Date(date+'T00:00:00+05:30'));
+ const savedLabel=el('self-attendance-saved');
+ savedLabel.hidden=true;
+ savedLabel.textContent='';
  el('self-attendance').classList.remove('hidden');
  el('nav-self-attendance').classList.remove('hidden');
  const sunday=isAttendanceSunday(date);
@@ -1970,7 +1980,15 @@ function openSelfAttendance(){
  }
  if(!shift)return;
  stopShiftRequest=onSnapshot(requestRef(uid,date,shift),{includeMetadataChanges:true},snapshot=>{
-  if(user?.uid!==uid)return;
+  if(user?.uid!==uid||el('self-attendance-shift').value!==shift)return;
+  const entry=snapshot.data();
+  el('self-attendance-form').hidden=Boolean(entry);
+  const submittedAt=entry?.submittedAt?.toDate();
+  savedLabel.hidden=!submittedAt;
+  if(submittedAt){
+   const when=new Intl.DateTimeFormat('mr-IN',{dateStyle:'short',timeStyle:'medium',timeZone:'Asia/Kolkata'}).format(submittedAt);
+   savedLabel.textContent=(entry.value==='present'?'हजर':'गैरहजर')+' · सेव्ह केल्याची वेळ '+when;
+  }
   attendanceRequestReady=!snapshot.exists()&&!snapshot.metadata.fromCache&&!snapshot.metadata.hasPendingWrites;
   el('self-attendance-send').disabled=!attendanceRequestReady||attendanceRequestBusy;
   el('self-attendance-state').textContent=snapshot.exists()
