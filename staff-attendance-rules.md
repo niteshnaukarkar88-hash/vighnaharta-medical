@@ -19,7 +19,10 @@ match /attendanceRequests/{requestId} {
     && request.resource.data.value in ['present', 'absent']
     && request.resource.data.photo is string
     && request.resource.data.photo.size() <= 140000
-    && request.resource.data.photo.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+
+    && ((request.resource.data.value == 'present'
+        && request.resource.data.photo.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$'))
+      || (request.resource.data.value == 'absent' && request.resource.data.photo == ''))
+    && request.resource.data.review == 'pending'
     && request.resource.data.submittedAt == request.time;
   allow update: if isOwner()
     && resource.data.review == 'pending'
@@ -49,4 +52,6 @@ After rules and the web branch are deployed, the employee entry point is `index.
 
 Photo rollout check: submit a test photo from a staff account, check that a different staff account cannot read it, and confirm it opens in the owner's approval card. For a present request the photo is captured using the browser camera, stamped with the device time displayed in IST, resized as JPEG, and saved on the request document. An absent request carries an empty photo field. The sharing control sends only the entry URL. Confirm the intended photo retention and access policy before collecting real photos.
 
-The staged shift records are independent of payroll. Launch remains pending until scheduling, pay calculation, and signed-in checks are finished.
+Staged payroll uses the configured monthly salary and paid days to calculate additional approved shift pay. Launch remains pending until deployment of the reviewed rules and signed-in checks.
+
+Local emulator validation: staff submission for both shifts, photo requirement, blocked guest and cross-staff access, blocked staff approvals and owner-record writes, and owner review were checked with synthetic accounts. Repeat the checks with the complete project rules before publishing.
