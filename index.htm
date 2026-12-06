@@ -603,7 +603,24 @@ body[data-signed-in=true] #view-fab{display:grid}
 }
 #bill-scanner-panel .scan-item-review { padding-inline-start: 20px; overflow-wrap: anywhere; }
 #bill-scanner-panel .scan-item-review li + li { margin-top: 6px; }
-</style></head><body><header class="app-header">
+</style><style>
+#compact-nav{display:none}
+@media screen and (max-width:849px), screen and (pointer:coarse) and (max-width:1100px){
+  body[data-signed-in=true] main{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+  #cloud-panel:not(.hidden){grid-template-columns:minmax(0,1fr);gap:12px}
+  #app-nav{display:none}
+  #app-nav.compact-open{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:fixed;z-index:39;inset:auto 10px calc(72px + env(safe-area-inset-bottom));max-height:58vh;overflow:auto;margin:0}
+  #app-nav.compact-open a{white-space:normal}
+  #compact-nav{position:fixed;inset:auto 0 0;z-index:40;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:3px;padding:7px 6px calc(7px + env(safe-area-inset-bottom));background:#0d1d30;border-top:1px solid #253b50;border-radius:18px 18px 0 0}
+  #compact-nav a,#compact-nav button{display:grid;place-items:center;gap:2px;min-width:0;min-height:48px;padding:3px 1px;margin:0;border:0;border-radius:10px;text-align:center;background:transparent;box-shadow:none;color:#d6e7f3;text-decoration:none;font-size:clamp(10px,2.9vw,13px);line-height:1.1}
+  #compact-nav [aria-hidden]{font-size:20px}
+  #compact-nav a[aria-current],#compact-more.current,#compact-more[aria-expanded=true]{background:#173c3a;color:#72edc5}
+  #compact-nav #compact-add{justify-self:center;width:48px;border-radius:15px;background:#45e7ad;color:#073125;font-size:27px}
+  body[data-signed-in=true] #view-fab{display:none}
+  .dashboard-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
       <span class="brand-mark" aria-hidden="true"></span>
@@ -626,6 +643,13 @@ body[data-signed-in=true] #view-fab{display:grid}
   <a id="nav-attendance" class="hidden" href="#attendance-panel"><span class="nav-icon" aria-hidden="true">◷</span>हजेरी व पगार</a>
   <a href="#period-report"><span class="nav-icon" aria-hidden="true">▤</span>मासिक व वार्षिक रिपोर्ट</a>
   <a id="nav-staff-access" class="hidden" href="#staff-access-panel"><span class="nav-icon" aria-hidden="true">♙</span>स्टाफ प्रवेश</a>
+</nav>
+<nav id="compact-nav" aria-label="अॅपचे विभाग">
+  <a href="#dashboard-panel"><span aria-hidden="true">⌂</span><span data-compact-label="home">होम</span></a>
+  <a href="#ledger-panel"><span aria-hidden="true">⇄</span><span data-compact-label="ledger">व्यवहार</span></a>
+  <button type="button" id="compact-add" aria-label="नवीन व्यवहार">＋</button>
+  <a href="#stock-summary"><span aria-hidden="true">▦</span><span data-compact-label="stock">स्टॉकिस्ट</span></a>
+  <button type="button" id="compact-more" aria-controls="app-nav" aria-expanded="false"><span aria-hidden="true">⋯</span><span data-compact-label="more">अधिक</span></button>
 </nav>
 <div class="workspace">
 <section id="account-panel" aria-label="खाते आणि सिंक">
@@ -1234,7 +1258,12 @@ function refreshPayment(){document.querySelectorAll('.payment-pills button').for
 document.querySelector('.payment-pills').onclick=event=>{const b=event.target.closest('button[data-mode]');if(b){el('cm-mode').value=b.dataset.mode;refreshPayment()}};
 el('cm-mode').onchange=refreshPayment;
 el('cloud-main-form').addEventListener('reset',()=>queueMicrotask(refreshPayment));refreshPayment();
-el('view-fab').onclick=()=>{location.hash='ledger-panel';navigateWorkspace(false);el('cm-note').focus()};
+el('compact-add').onclick = el('view-fab').onclick = () => {
+  if (location.hash !== '#ledger-panel') history.pushState(null, '', '#ledger-panel');
+  navigateWorkspace(false);
+  el('cloud-main-form').scrollIntoView({block:'start'});
+  el('cm-note').focus({preventScroll:true});
+};
 const syncObserver=new MutationObserver(()=>{
  const message=el('sync-state').textContent;
  el('sync-state').dataset.state=/⚠|अयशस्वी|failed/i.test(message)?'error':/⏳|बाकी|pending/i.test(message)?'pending':/✅|connected/i.test(message)?'online':'cache';
@@ -1973,6 +2002,37 @@ function renderWorkspaceDate() {
 renderWorkspaceDate();
 
 const workspaceNavLinks = [...el('app-nav').querySelectorAll('a')];
+const compactLinks = [...el('compact-nav').querySelectorAll('a')];
+const compactMore = el('compact-more');
+function setCompactMenu(open) {
+  el('app-nav').classList.toggle('compact-open', open);
+  compactMore.setAttribute('aria-expanded', String(open));
+}
+compactMore.onclick = () => {
+  const open = compactMore.getAttribute('aria-expanded') !== 'true';
+  setCompactMenu(open);
+  if (open) workspaceNavLinks.find(link => !link.classList.contains('hidden'))?.focus();
+};
+el('app-nav').addEventListener('keydown', event => {
+  if (event.key === 'Escape' && el('app-nav').classList.contains('compact-open')) {
+    setCompactMenu(false);
+    compactMore.focus();
+  }
+});
+function labelCompactNav() {
+  const lang = document.documentElement.lang.slice(0, 2);
+  const labels = {
+    mr: ['होम', 'व्यवहार', 'स्टॉकिस्ट', 'अधिक', 'नवीन व्यवहार'],
+    hi: ['होम', 'लेनदेन', 'स्टॉकिस्ट', 'और', 'नया लेनदेन'],
+    en: ['Home', 'Transactions', 'Stockists', 'More', 'New transaction'],
+  }[lang] || ['होम', 'व्यवहार', 'स्टॉकिस्ट', 'अधिक', 'नवीन व्यवहार'];
+  ['home', 'ledger', 'stock', 'more'].forEach((key, index) => {
+    el('compact-nav').querySelector('[data-compact-label="' + key + '"]').textContent = labels[index];
+  });
+  el('compact-add').setAttribute('aria-label', labels[4]);
+}
+labelCompactNav();
+window.addEventListener('ledger-language-change', labelCompactNav);
 function navigateWorkspace(scroll = false) {
   if (!user) return;
   const fragment = location.hash.slice(1);
@@ -1991,6 +2051,12 @@ function navigateWorkspace(scroll = false) {
       }
     } else link.removeAttribute('aria-current');
   }
+  for (const link of compactLinks) {
+    if (link.hash === '#' + selected) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+  compactMore.classList.toggle('current', !compactLinks.some(link => link.hasAttribute('aria-current')));
+  setCompactMenu(false);
   const visibleIds=selected==='stock-summary'?['stock-summary','stock-panel']:[selected];
   for(const block of document.querySelectorAll('.workspace>section')){
     if(block.id!=='account-panel')block.hidden=!visibleIds.includes(block.id);
@@ -2001,7 +2067,7 @@ function navigateWorkspace(scroll = false) {
   if (scroll) requestAnimationFrame(() => { if(user) window.scrollTo({top:0,behavior:'smooth'}); });
 }
 window.addEventListener('hashchange', () => navigateWorkspace(true));
-for (const link of workspaceNavLinks) {
+for (const link of [...workspaceNavLinks, ...compactLinks]) {
   link.addEventListener('click', () => { if (location.hash === link.hash) navigateWorkspace(true); });
 }
 for (const link of document.querySelectorAll('.hero-actions a,.brand')) {
