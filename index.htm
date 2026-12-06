@@ -626,6 +626,11 @@ body[data-signed-in=true] #view-fab{display:grid}
 #cs-suppliers[open] #cs-supplier-list{margin-top:8px}
 #cs-supplier-list button{text-align:start;white-space:normal;overflow-wrap:anywhere}
 #cs-supplier-balance{font-size:.93rem;line-height:1.6}
+</style><style>
+#stock-monthly-account{margin-top:18px;padding-top:14px;border-top:1px solid #36506a}
+#stock-monthly-account select{display:block;width:min(100%,25rem)}
+#stock-monthly-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:10px}
+#stock-monthly-values strong{display:block;overflow-wrap:anywhere}
 </style></head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
@@ -854,7 +859,15 @@ body[data-signed-in=true] #view-fab{display:grid}
     </div>
   </div>
 </section>
-<section id="stock-summary"><h2 class="section-title">स्टॉकिस्ट महिन्याचा सारांश</h2><label>महिना</label><input id="month-filter" type="month"><div class="cards"><div class="tile">महिन्याची खरेदी<strong id="sum-purchase">₹0</strong></div><div class="tile">महिन्याचे पेमेंट<strong id="sum-payment">₹0</strong></div><div class="tile">महिनाअखेर बाकी<strong id="sum-stockdue">₹0</strong></div></div></section>
+<section id="stock-summary"><h2 class="section-title">स्टॉकिस्ट महिन्याचा सारांश</h2><label>महिना</label><input id="month-filter" type="month"><div class="cards"><div class="tile">महिन्याची खरेदी<strong id="sum-purchase">₹0</strong></div><div class="tile">महिन्याचे पेमेंट<strong id="sum-payment">₹0</strong></div><div class="tile">महिनाअखेर बाकी<strong id="sum-stockdue">₹0</strong></div></div>
+<div id="stock-monthly-account">
+  <h3>स्टॉकिस्टनुसार मासिक हिशोब</h3>
+  <label for="stock-monthly-name">स्टॉकिस्ट निवडा</label>
+  <select id="stock-monthly-name"></select>
+  <p id="stock-monthly-status" class="muted" role="status"></p>
+  <div id="stock-monthly-values" class="cards" aria-live="polite"></div>
+</div>
+</section>
 <section id="stock-panel" aria-labelledby="stock-panel-title">
   <h2 class="section-title" id="stock-panel-title">स्टॉकिस्ट व्यवहार</h2>
 <details id="stock-rename" hidden>
@@ -1373,6 +1386,7 @@ el('stock-rename-form').onsubmit = async event => {
 function updateDashboard(){
  renderStockistPicker();
  renderStockRename();
+ renderStockMonthly();
  let income=0,expense=0,cash=0,credit=0,repay=0;
  for(const r of cloudMain){let n=Number(r.amount)||0;if(r.type==='income'||r.type==='repayment')income+=n;if(r.type==='saleReturn')income-=n;if(r.type==='expense')expense+=n;if(r.type==='credit')credit+=n;if(r.type==='repayment')repay+=n;if(r.mode==='Cash'){if(['income','repayment','opening'].includes(r.type))cash+=n;if(['expense','saleReturn','cashHandoff'].includes(r.type))cash-=n}}
  const fmt=n=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2});
@@ -2133,8 +2147,45 @@ function renderReport() {
   el('report-print').disabled = el('report-export').disabled = false;
 }
 
+function renderStockMonthly(){
+ const select=el('stock-monthly-name'), values=el('stock-monthly-values'), status=el('stock-monthly-status');
+ const selected=select.value;
+ const names=new Map(defaultStockists.map(name=>[stockNameKey(name),name]));
+ for(const row of cloudStock){
+  const key=stockNameKey(row.name);
+  if(key&&!names.has(key))names.set(key,row.name.trim());
+ }
+ select.replaceChildren(new Option(t('स्टॉकिस्ट निवडा'),''),...[...names].sort((a,b)=>a[1].localeCompare(b[1])).map(([key,name])=>new Option(name,key)));
+ select.value=names.has(selected)?selected:'';
+ values.replaceChildren();
+ const source=reportSources.get('stockistTransactions');
+ const month=el('month-filter').value;
+ if(!user||!source||!select.value||!month){
+  status.textContent=t(!select.value?'वरचा महिना आणि स्टॉकिस्ट निवडा.':!month?'महिना निवडा.':'Cloud नोंदी उपलब्ध झाल्यावर हिशोब दिसेल.');
+  return;
+ }
+ const rows=cloudStock.filter(row=>stockNameKey(row.name)===select.value);
+ const next=reportMonthAt(month,1);
+ const {total}=reportLedger(month,next,[],rows);
+ status.textContent=source.fromCache||source.hasPendingWrites?t('या उपकरणावरील नोंदी · Cloud सिंक बाकी असू शकतो.'): '';
+ const cards=[
+  ['मागील महिनाअखेरची बाकी',total.stockPrior],
+  ['महिन्याची खरेदी',total.purchases],
+  ['महिन्याचे पेमेंट',total.payments],
+  ['महिनाअखेर बाकी',total.stockBalance]
+ ];
+ if(total.stockOpening)cards.splice(1,0,['या महिन्यात नोंदवलेली सुरुवातीची बाकी',total.stockOpening]);
+ for(const [label,amount] of cards){
+  const tile=document.createElement('div'), value=document.createElement('strong');
+  tile.className='tile';value.textContent=reportMoney(amount);tile.append(t(label),value);values.append(tile);
+ }
+}
+el('stock-monthly-name').onchange=renderStockMonthly;
+window.addEventListener('ledger-language-change',renderStockMonthly);
+
 function setReportSource(collectionName, metadata) {
   reportSources.set(collectionName, metadata);
+  if(collectionName==='stockistTransactions')renderStockMonthly();
   renderReport();financePaymentChoices();renderFinanceSummary();
 }
 
