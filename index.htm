@@ -951,10 +951,11 @@ body[data-signed-in=true] #view-fab{display:grid}
 </div>
 <div id="attendance-daily-view">
 <h3>रोजची हजेरी</h3>
-<details><summary>कर्मचाऱ्यांची हजेरी मंजूर करा</summary>
+<button id="self-attendance-share" type="button" class="secondary">कर्मचाऱ्याला हजेरी लिंक पाठवा</button>
 <label>कर्मचाऱ्यांची हजेरी लिंक<input id="self-attendance-link" type="url" readonly></label>
-<button id="self-attendance-share" type="button" class="secondary">हजेरी लिंक शेअर करा</button>
-<p id="self-attendance-share-state" role="status"></p><p id="attendance-request-state" role="status"></p><div id="attendance-request-list"></div></details>
+<p id="self-attendance-share-state" role="status"></p>
+<details><summary>कर्मचाऱ्यांची हजेरी मंजूर करा</summary>
+<p id="attendance-request-state" role="status"></p><div id="attendance-request-list"></div></details>
     <div class="attendance-date">
       <button id="attendance-prev" type="button" class="secondary" aria-label="मागचा दिवस">‹</button>
       <label>हजेरीची तारीख<input id="attendance-date" type="date" required></label>
