@@ -808,6 +808,7 @@ body[data-signed-in=true] #view-fab{display:grid}
     <div class="hero-actions">
       <a class="primary-link" href="#ledger-panel"><span aria-hidden="true">+</span> नवीन व्यवहार</a>
       <a class="quiet-link" href="#period-report">सारांश पहा</a>
+      <button type="button" class="secondary" id="attendance-pending" hidden></button>
     </div>
   </div>
 <p class="muted">खालील चार कार्ड्स: जमा–खर्च विभागाचे सर्वकालीन आकडे.</p>  <div class="cards dashboard-cards">
@@ -954,7 +955,7 @@ body[data-signed-in=true] #view-fab{display:grid}
 <button id="self-attendance-share" type="button" class="secondary">कर्मचाऱ्याला हजेरी लिंक पाठवा</button>
 <label>कर्मचाऱ्यांची हजेरी लिंक<input id="self-attendance-link" type="url" readonly></label>
 <p id="self-attendance-share-state" role="status"></p>
-<details><summary>कर्मचाऱ्यांची हजेरी मंजूर करा</summary>
+<details id="attendance-approvals"><summary>कर्मचाऱ्यांची हजेरी मंजूर करा <span id="attendance-pending-count" role="status"></span></summary>
 <p id="attendance-request-state" role="status"></p><div id="attendance-request-list"></div></details>
     <div class="attendance-date">
       <button id="attendance-prev" type="button" class="secondary" aria-label="मागचा दिवस">‹</button>
@@ -2112,11 +2113,27 @@ el('self-attendance-form').onsubmit=async event=>{
   if(user?.uid===uid)el('self-attendance-send').disabled=!attendanceRequestReady;
  }
 };
+function showAttendancePending(count) {
+ const button=el('attendance-pending');
+ button.hidden=!(count>0);
+ button.textContent=count>0?'हजेरी मंजुरी बाकी · '+count:'';
+ el('attendance-pending-count').textContent=count>0?'('+count+')':'';
+}
+el('attendance-pending').onclick=()=>{
+ if(!owner||!user)return;
+ setAttendanceView(false);
+ location.hash='attendance-panel';
+ navigateWorkspace(false);
+ el('attendance-approvals').open=true;
+ el('attendance-approvals').querySelector('summary').focus();
+};
+
 function watchAttendanceRequests(){
  const uid=user.uid, box=el('attendance-request-list'), status=el('attendance-request-state');
  unsubs.push(onSnapshot(query(collection(db,'attendanceRequests'),where('review','==','pending')),snapshot=>{
   if(!owner||user?.uid!==uid)return;
   box.replaceChildren();
+  showAttendancePending(snapshot.size);
   status.textContent=snapshot.empty?'मंजुरीसाठी हजेरी बाकी नाही.':'';
   for(const request of snapshot.docs){
    const row=request.data();
@@ -2175,7 +2192,7 @@ function watchAttendanceRequests(){
    };
    card.append(select,approve);box.append(card);
   }
- },error=>{if(user?.uid===uid)status.textContent='हजेरी विनंत्या उपलब्ध नाहीत: '+(error.code||error.message);}));
+ },error=>{if(user?.uid===uid){showAttendancePending(0);status.textContent='हजेरी विनंत्या उपलब्ध नाहीत: '+(error.code||error.message);}}));
 }
 
 function showAttendance(enabled) {
@@ -2186,6 +2203,7 @@ function showAttendance(enabled) {
     renderAttendance();
     return;
   }
+  showAttendancePending(0);
   setAttendanceView(false);
   el('attendance-list').replaceChildren();
   el('attendance-salaries').replaceChildren();
