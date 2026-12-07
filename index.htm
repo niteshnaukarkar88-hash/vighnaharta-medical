@@ -675,7 +675,7 @@ body[data-signed-in=true] #view-fab{display:grid}
 <nav id="compact-nav" aria-label="अॅपचे विभाग">
   <a href="#dashboard-panel"><span aria-hidden="true">⌂</span><span data-compact-label="home">होम</span></a>
   <a href="#ledger-panel"><span aria-hidden="true">⇄</span><span data-compact-label="ledger">व्यवहार</span></a>
-  <button type="button" id="compact-add" aria-label="नवीन व्यवहार">＋</button>
+  <a id="compact-add" href="#cloud-main-form" aria-label="नवीन व्यवहार">＋</a>
   <a href="#stock-summary"><span aria-hidden="true">▦</span><span data-compact-label="stock">स्टॉकिस्ट</span></a>
   <button type="button" id="compact-more" aria-controls="app-nav" aria-expanded="false"><span aria-hidden="true">⋯</span><span data-compact-label="more">अधिक</span></button>
 </nav>
@@ -1519,11 +1519,9 @@ function refreshPayment(){
 document.querySelector('.payment-pills').onclick=event=>{const b=event.target.closest('button[data-mode]');if(b){el('cm-mode').value=b.dataset.mode;refreshPayment()}};
 el('cm-mode').onchange=refreshPayment;
 el('cloud-main-form').addEventListener('reset',()=>queueMicrotask(refreshPayment));refreshPayment();
-el('compact-add').onclick = el('view-fab').onclick = () => {
-  if (location.hash !== '#ledger-panel') history.pushState(null, '', '#ledger-panel');
-  navigateWorkspace(false);
-  el('cloud-main-form').scrollIntoView({block:'start'});
-  el('cm-note').focus({preventScroll:true});
+el('view-fab').onclick = () => {
+  if (location.hash === '#cloud-main-form') navigateWorkspace(true);
+  else location.hash = 'cloud-main-form';
 };
 const syncObserver=new MutationObserver(()=>{
  const message=el('sync-state').textContent;
