@@ -4162,6 +4162,49 @@ body[data-attendance-only="true"] #cloud-panel { grid-template-columns:minmax(0,
  }
 }
 </style>
+<style id="medical-module-depth">
+@media screen {
+  .workspace>section:not(#account-panel,#dashboard-panel), #login-panel {
+    --module-tint:#355c79;
+    background:linear-gradient(150deg,var(--module-tint),transparent 170px),var(--medical-panel);
+    border:1px solid var(--medical-edge);
+    border-radius:20px;
+    box-shadow:0 5px 0 var(--medical-shadow),0 12px 24px var(--medical-shadow);
+  }
+  #ledger-panel,#combined-finance {--module-tint:#245b58}
+  #stock-summary,#stock-panel {--module-tint:#315b7a}
+  #attendance-panel,#self-attendance {--module-tint:#464e82}
+  #period-report {--module-tint:#4e5775}
+  :root[data-medical-theme="light"] .workspace>section:not(#account-panel,#dashboard-panel),
+  :root[data-medical-theme="light"] #login-panel {--module-tint:#daeffa}
+  :root[data-medical-theme="light"] :is(#ledger-panel,#combined-finance) {--module-tint:#dbf4ec}
+  :root[data-medical-theme="light"] :is(#attendance-panel,#self-attendance) {--module-tint:#e8e7fb}
+  .workspace>section:not(#account-panel,#dashboard-panel) :is(.section-title,h2:first-child,summary.section-title),
+  #login-panel .section-title {
+    padding:12px 16px;margin-block:0 14px;background:var(--medical-panel);color:var(--medical-text);
+    border:1px solid var(--medical-edge);border-inline-start:4px solid var(--medical-action);
+    border-radius:14px;box-shadow:0 3px 0 var(--medical-shadow);overflow-wrap:anywhere;
+  }
+  .workspace>section:not(#account-panel,#dashboard-panel) :is(.tile,.line,.attendance-row,.attendance-pay-card,.ledger-form,.finance-card,.report-table) {
+    background:linear-gradient(145deg,var(--medical-card),var(--medical-field));
+    color:var(--medical-text);border:1px solid var(--medical-edge);
+    border-radius:14px;box-shadow:inset 0 1px #ffffff18,0 3px 0 var(--medical-shadow);min-width:0;
+  }
+  .workspace>section:not(#dashboard-panel) .tile strong {overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  .workspace>section:not(#dashboard-panel) .line {overflow-wrap:anywhere}
+  .workspace>section:not(#account-panel,#dashboard-panel) button:not([hidden]), #login-btn {
+    border-radius:11px;box-shadow:inset 0 1px #ffffff24,0 3px 0 var(--medical-shadow);
+  }
+  .workspace>section:not(#account-panel,#dashboard-panel) button:active:not(:disabled) {transform:translateY(2px)}
+  #self-attendance button[data-shift="morning"] {border-top:3px solid var(--medical-alert)}
+  #self-attendance button[data-shift="evening"] {border-top:3px solid var(--medical-blue)}
+  #attendance-approvals {border:1px solid var(--medical-edge);border-radius:14px;padding:12px;background:var(--medical-field)}
+  @media(max-width:550px){
+    .workspace>section:not(#account-panel,#dashboard-panel) :is(.section-title,h2:first-child,summary.section-title){padding:10px 12px}
+    .workspace>section:not(#dashboard-panel) .report-table{max-width:100%;overflow:auto}
+  }
+}
+</style>
 </body></html>
 
 
