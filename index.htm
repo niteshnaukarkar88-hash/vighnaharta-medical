@@ -2018,7 +2018,9 @@ function openSelfAttendance(){
   el('self-attendance-state').textContent='हजेरी पाठवण्याची सुविधा उपलब्ध नाही: '+(error.code||error.message);
  });
 }
-const staffAttendanceLink=new URL('index.htm#self-attendance',location.href).href;
+const staffAttendanceLink=new URL('index.htm?mode=attendance#self-attendance',location.href).href;
+const attendanceOnlyLink=new URLSearchParams(location.search).get('mode')==='attendance';
+if(attendanceOnlyLink)document.body.dataset.attendanceOnly='true';
 el('self-attendance-link').value=staffAttendanceLink;
 el('self-attendance-share').onclick=async()=>{
  if(!owner||!user)return;
@@ -2119,7 +2121,7 @@ function watchAttendanceRequests(){
   for(const request of snapshot.docs){
    const row=request.data();
    const card=attendanceElement('div','','attendance-row');
-   card.append(attendanceElement('p',row.date+' · '+(accessRows.find(account=>account.id===row.uid)?.email||row.uid)+' · '+t(attendanceStatus[row.value]||'नोंद तपासा')));
+   card.append(attendanceElement('p',row.date+' · '+row.uid+' · '+t(attendanceStatus[row.value]||'नोंद तपासा')));
    card.append(attendanceElement('p',shiftTitles[row.shift]||'शिफ्ट नोंदलेली नाही'));
    const received=row.submittedAt?.toDate?.();
    if(received)card.append(attendanceElement('p','सर्व्हरला मिळालेली वेळ · '+attendancePhotoStamp(received),'muted'));
@@ -2716,7 +2718,7 @@ function navigateWorkspace(scroll = false) {
   const target = el(fragment);
   let section = target?.closest('.workspace>section');
   if (section?.classList.contains('hidden')) section = null;
-  const selected = section?.id === 'stock-panel' ? 'stock-summary' : section?.id ?? 'dashboard-panel';
+  const selected = !owner || attendanceOnlyLink ? 'self-attendance' : section?.id === 'stock-panel' ? 'stock-summary' : section?.id ?? 'dashboard-panel';
   for (const link of workspaceNavLinks) {
     if (link.hash === '#' + selected) {
       link.setAttribute('aria-current', 'location');
@@ -3684,7 +3686,7 @@ scanEl('scan-register-link').addEventListener('click',event=>{
 });
 
 
-onAuthStateChanged(auth,async u=>{clearSubs();document.body.dataset.signedIn='false';historyPages.clear();resetAttendanceCloud();financeReset();user=null;owner=false;clearShiftRequest();stopAttendanceCamera(true);el('self-attendance-send').disabled=true;el('self-attendance-shift').value='';setSelfAttendanceStatus('');el('self-attendance-form').reset();el('self-attendance-form').hidden=true;el('self-attendance-state').textContent='';el('self-attendance').classList.add('hidden');el('nav-self-attendance').classList.add('hidden');el('attendance-request-list').replaceChildren();el('attendance-request-state').textContent='';showAttendance(false);reportSources.clear();currentReport=null;reportPanel.open=false;el('report-content').replaceChildren();el('report-state').textContent='';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');cloudMain=[];cloudStock=[];renamePanel.open=false;el('stock-rename-form').reset();renameStatus.textContent='';localizedSnapshots.clear();localizedMessages.delete('cm-list');localizedMessages.delete('cs-list');localMessage('sync-state','Cloud कनेक्शन तपासत आहे…');updateDashboard();el('cm-list').replaceChildren();el('cs-list').replaceChildren();drawWorkspaceTrend('loading');if(!u)return;try{owner=u.uid===ownerUID;const staff=owner|| (await getDoc(doc(db,'authorizedStaff',u.uid))).exists();if(!staff){localMessage('login-error','या खात्याला प्रवेश परवानगी नाही.');await signOut(auth);return}user=u;renderStockRename();document.body.dataset.signedIn='true';el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');renderCloudIdentity();showAttendance(owner);if(owner){watchAttendance();watchSalaryPayments();watchAttendanceRequests();}else openSelfAttendance();watch('transactions');watch('stockistTransactions');navigateWorkspace(true)}catch(e){localMessage('login-error','परवानगी तपासता आली नाही: ',e.code||e.message)}});
+onAuthStateChanged(auth,async u=>{clearSubs();document.body.dataset.signedIn='false';historyPages.clear();resetAttendanceCloud();financeReset();user=null;owner=false;document.body.dataset.attendanceOnly=String(attendanceOnlyLink);clearShiftRequest();stopAttendanceCamera(true);el('self-attendance-send').disabled=true;el('self-attendance-shift').value='';setSelfAttendanceStatus('');el('self-attendance-form').reset();el('self-attendance-form').hidden=true;el('self-attendance-state').textContent='';el('self-attendance').classList.add('hidden');el('nav-self-attendance').classList.add('hidden');el('attendance-request-list').replaceChildren();el('attendance-request-state').textContent='';showAttendance(false);reportSources.clear();currentReport=null;reportPanel.open=false;el('report-content').replaceChildren();el('report-state').textContent='';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');cloudMain=[];cloudStock=[];renamePanel.open=false;el('stock-rename-form').reset();renameStatus.textContent='';localizedSnapshots.clear();localizedMessages.delete('cm-list');localizedMessages.delete('cs-list');localMessage('sync-state','Cloud कनेक्शन तपासत आहे…');updateDashboard();el('cm-list').replaceChildren();el('cs-list').replaceChildren();drawWorkspaceTrend('loading');if(!u)return;try{owner=u.uid===ownerUID;const staff=owner|| (await getDoc(doc(db,'authorizedStaff',u.uid))).exists();if(!staff){localMessage('login-error','या खात्याला प्रवेश परवानगी नाही.');await signOut(auth);return}if(owner&&attendanceOnlyLink){localMessage('login-error','या लिंकवर कर्मचाऱ्याच्या खात्याने लॉगिन करा.');await signOut(auth);return}user=u;document.body.dataset.attendanceOnly=String(!owner);renderStockRename();document.body.dataset.signedIn='true';el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');renderCloudIdentity();showAttendance(owner);if(owner){watchAttendance();watchSalaryPayments();watchAttendanceRequests();watch('transactions');watch('stockistTransactions');}else openSelfAttendance();navigateWorkspace(true)}catch(e){localMessage('login-error','परवानगी तपासता आली नाही: ',e.code||e.message)}});
 function saveLedgerEntry(collectionName,edit,data,uid){
  const ref=edit?doc(db,collectionName,edit):doc(collection(db,collectionName));
  return setDoc(ref,{...data,...(edit?{}:{createdBy:uid}),updatedBy:uid,updatedAt:serverTimestamp()},{merge:!!edit});
@@ -4041,6 +4043,10 @@ $('vh-code-clear').onclick=()=>{$('vh-code-value').value='';setStatus('साफ
 .self-attendance-options button { min-height: 44px; margin: 0; }
 .self-attendance-options button[aria-pressed="true"] { background: #dac0ff; color: #24143d; }
 #self-attendance-form { margin-top: 14px; }
+</style>
+<style>
+body[data-attendance-only="true"] :is(#app-nav,#compact-nav,#view-fab,.sync-details,#vh-advanced-open,#vh-multi-launch,#vh-code-launch) { display:none!important; }
+body[data-attendance-only="true"] #cloud-panel { grid-template-columns:minmax(0,1fr); max-width:640px; margin-inline:auto; }
 </style>
 </body></html>
 
