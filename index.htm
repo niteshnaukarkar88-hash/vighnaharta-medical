@@ -805,6 +805,7 @@ body[data-signed-in=true] #view-fab{display:grid}
 </section>
 <section id="dashboard-panel" class="dashboard-panel" aria-labelledby="dashboard-heading">
   <div class="dashboard-hero">
+    <div class="dashboard-medical-mark" aria-hidden="true">✚</div>
     <h2 id="dashboard-heading">मुख्य डॅशबोर्ड</h2>
     <div class="hero-actions">
       <a class="primary-link" href="#ledger-panel"><span aria-hidden="true">+</span> नवीन व्यवहार</a>
@@ -4138,6 +4139,29 @@ body[data-attendance-only="true"] #cloud-panel { grid-template-columns:minmax(0,
  });
 })();
 </script>
+<style>
+@media screen {
+ #dashboard-panel .dashboard-hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:13px;background:linear-gradient(145deg,#354f69,#182d43);border:1px solid #63849f;color:#f5fbff;box-shadow:0 5px 0 #0b192c,0 12px 24px #08182a44}
+ #dashboard-panel .dashboard-hero h2{color:inherit}
+ .dashboard-medical-mark{display:grid;place-items:center;width:clamp(44px,12vw,68px);aspect-ratio:1;border-radius:17px;background:linear-gradient(135deg,#d2fbef,#58c9bd);color:#103d45;font-size:clamp(24px,7vw,39px);box-shadow:inset 0 2px 1px #ffffffaa,0 4px 0 #277f82}
+ #dashboard-panel .hero-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+ #dashboard-panel .dashboard-cards .metric{--card-ink:#112840;--card-from:#d9f3ff;--card-to:#9dc5e1;background:linear-gradient(145deg,var(--card-from),var(--card-to));color:var(--card-ink);border:1px solid var(--card-from);box-shadow:inset 0 1px 2px #fffc,0 4px 0 #05112145,0 8px 15px #05112138}
+ #dashboard-panel .metric.income{--card-from:#d4f8ec;--card-to:#8ad7c1;--card-ink:#07352f}
+ #dashboard-panel .metric.expense{--card-from:#ffe2df;--card-to:#f3aeb2;--card-ink:#482037}
+ #dashboard-panel .metric.due{--card-from:#fff0c6;--card-to:#f5ce79;--card-ink:#442a06}
+ #dashboard-panel .dashboard-cards .metric :is(span,strong){color:var(--card-ink)}
+ #dashboard-panel .dashboard-cards strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ #dashboard-panel .dashboard-stockist-summary{border-top:2px solid var(--medical-action)}
+ #dashboard-panel #attendance-pending:not([hidden]){flex-basis:100%;background:var(--medical-action);color:var(--medical-action-text);border-color:var(--medical-action);font-weight:800;min-height:44px}
+ :root[data-medical-theme="light"] #dashboard-panel .dashboard-hero{background:linear-gradient(145deg,#eefaff,#bedbe9);color:#17334a;border-color:#9abccc;box-shadow:0 5px 0 #9fbecb66,0 9px 16px #18395522}
+ @media(max-width:550px){
+  #dashboard-panel .dashboard-cards{gap:10px}
+  #dashboard-panel .dashboard-cards .metric{padding:13px 10px!important}
+  #dashboard-panel .dashboard-cards .metric span{padding-right:0;padding-top:28px}
+  #dashboard-panel .dashboard-cards .metric::before{top:8px;right:10px;width:23px;height:23px;font-size:17px}
+ }
+}
+</style>
 </body></html>
 
 
