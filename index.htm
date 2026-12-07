@@ -827,7 +827,7 @@ body[data-signed-in=true] #view-fab{display:grid}
   <div class="tile"><span>महिनाअखेर बाकी</span><strong id="dashboard-stock-due">₹0</strong></div>
  </div>
  <p class="muted">बाकीमध्ये निवडलेल्या महिन्यापर्यंतची मागील बाकी, खरेदी व पेमेंट समाविष्ट आहेत.</p>
- <a href="#stock-summary" class="stockist-detail-link">स्टॉकिस्ट व्यवहार पहा</a>
+ <a href="#stock-records-page" class="stockist-detail-link">स्टॉकिस्ट व्यवहार पहा</a>
 </section>
   <section class="trend-panel" aria-labelledby="trend-title">
     <div class="trend-heading">
@@ -863,9 +863,10 @@ body[data-signed-in=true] #view-fab{display:grid}
 </section>
 <section id="ledger-panel" aria-labelledby="ledger-panel-title">
   <h2 class="section-title" id="ledger-panel-title">जमा-खर्च व्यवहार</h2>
+<nav class="ledger-page-nav" aria-label="व्यवहाराची पाने"><a href="#ledger-panel">नोंद फॉर्म</a><a href="#main-records-page">व्यवहार यादी</a></nav>
   <div class="ledger-layout">
     <form id="cloud-main-form" class="ledger-form"><label>तारीख<input id="cm-date" type="date" required></label><label>व्यवहार<select id="cm-type"><option value="income">जमा / विक्री</option><option value="saleReturn">विक्री परतावा</option><option value="cashHandoff">रोख हस्तांतरण</option><option value="expense">खर्च</option><option value="credit">उधारी</option><option value="repayment">उधारी वसुली</option><option value="opening">सुरुवातीची रोख</option></select></label><label class="ledger-wide"><span id="cm-note-label">तपशील</span><input id="cm-note" required></label><label>पेमेंट माध्यम<select id="cm-mode"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Bank">Bank</option></select><div class="payment-pills" role="group" aria-label="पेमेंट माध्यम"><button type="button" data-mode="Cash"><span aria-hidden="true">₹</span> Cash</button><button type="button" data-mode="UPI">UPI</button><button type="button" data-mode="Bank">Bank</button></div></label><label>रक्कम ₹<input id="cm-amount" type="number" min="0.01" step="0.01" required></label><div id="cm-expense-fields" class="ledger-wide" hidden><label>खर्चाचा प्रकार<select id="cm-expense-category"><option value="unclassified">न वर्गीकृत — जुना खर्च तपासा</option><option value="shop">दुकानखर्च</option><option value="stockist">स्टॉकिस्ट पेमेंटची दुहेरी नोंद जोडणे</option><option value="salary">पगार पेमेंटची दुहेरी नोंद जोडणे</option></select></label><label id="cm-linked-label" hidden>मूळ पेमेंट<select id="cm-linked-payment"><option value="">पेमेंट निवडा</option></select></label><p class="muted">नवीन पगार हजेरी व पगारातून, स्टॉकिस्ट पेमेंट स्टॉकिस्ट विभागातून नोंदवा. इथले जोडणे आधीपासून असलेल्या त्याच खर्चाची दुहेरी मोजणी टाळण्यासाठी आहे. तारीख व रक्कम जुळणे आवश्यक.</p></div><button id="cm-submit" type="submit">Cloud मध्ये नोंद सेव्ह करा</button><button id="cm-cancel" class="secondary hidden" type="button">दुरुस्ती रद्द</button></form>
-    <div class="ledger-records">
+    <div class="ledger-records" id="main-records-page" hidden>
       <h3>व्यवहार नोंदी</h3>
       <button id="export-main" type="button" class="secondary">CSV बॅकअप डाउनलोड</button><div class="search-filters"><label>नाव / तपशील शोधा<input id="cm-search" type="search" placeholder="शोधा…"></label><label>तारीख<input id="cm-filter-date" type="date"></label><button type="button" class="secondary filter-clear" id="cm-clear">फिल्टर साफ करा</button></div><div id="cm-list"></div>
     </div>
@@ -888,9 +889,11 @@ body[data-signed-in=true] #view-fab{display:grid}
   <p class="ledger-wide" id="stock-pay-status" role="status"></p>
 </form>
 </div>
+<nav class="ledger-page-nav" aria-label="स्टॉकिस्टची पाने"><a href="#stock-panel">स्टॉकिस्ट नोंद फॉर्म</a><a href="#stock-records-page">स्टॉकिस्ट व्यवहार यादी</a></nav>
 </section>
 <section id="stock-panel" aria-labelledby="stock-panel-title">
   <h2 class="section-title" id="stock-panel-title">स्टॉकिस्ट व्यवहार</h2>
+<nav class="ledger-page-nav" aria-label="व्यवहाराची पाने"><a href="#stock-summary">स्टॉकिस्ट सारांश</a><a href="#stock-panel">नोंद फॉर्म</a><a href="#stock-records-page">व्यवहार यादी</a></nav>
 <details id="stock-rename" hidden>
   <summary>स्टॉकिस्टचं नाव दुरुस्त करा</summary>
   <form id="stock-rename-form" class="ledger-form">
@@ -909,7 +912,7 @@ body[data-signed-in=true] #view-fab{display:grid}
   <div id="cs-supplier-list"></div><button id="cs-new-supplier" type="button" class="secondary">इतर / नवीन स्टॉकिस्ट</button>
 </details>
 <div class="ledger-wide" id="cs-supplier-balance" aria-live="polite" hidden></div><label>व्यवहार<select id="cs-type"><option value="purchase">माल खरेदी</option><option value="payment">पेमेंट</option><option value="opening">मागील बाकी</option></select></label><label class="ledger-wide">बिल / तपशील<input id="cs-note"></label><label>रक्कम ₹<input id="cs-amount" type="number" min="0.01" step="0.01" required></label><button id="cs-submit" type="submit">Cloud मध्ये नोंद सेव्ह करा</button><button id="cs-cancel" class="secondary hidden" type="button">दुरुस्ती रद्द</button></form>
-    <div class="ledger-records">
+    <div class="ledger-records" id="stock-records-page" hidden>
       <h3>व्यवहार नोंदी</h3>
       <button id="export-stock" type="button" class="secondary">CSV बॅकअप डाउनलोड</button><div class="search-filters"><label>नाव / तपशील शोधा<input id="cs-search" type="search" placeholder="शोधा…"></label><label>तारीख<input id="cs-filter-date" type="date"></label><button type="button" class="secondary filter-clear" id="cs-clear">फिल्टर साफ करा</button></div><div id="cs-list"></div>
     </div>
@@ -1475,7 +1478,7 @@ el('export-main').onclick=()=>downloadCSV([['Date','Type','Description','Mode','
 el('export-stock').onclick=()=>downloadCSV([['Date','Stockist','Type','Bill/Details','Amount','ID'],...cloudStock.map(r=>[r.date,r.name,r.type,r.note,r.amount,r.id])],'Vighnaharta_Stockist_Cloud.csv');
 function ledgerRow(coll,d){
  const main=coll==='transactions',prefix=main?'cm':'cs';
- const r=d.data(),line=document.createElement('div');line.className='line';const txt=document.createElement('div');txt.textContent=main?`${r.date} · ${t(reportLedgerTypes[r.type] ?? r.type)} · ${r.note} · ${t(reportModes[r.mode] ?? r.mode)} · ₹${r.amount}`:`${r.date} · ${r.name} · ${t(reportStockTypes[r.type] ?? r.type)} · ${r.note||''} · ₹${r.amount}`;line.append(txt);if(owner){const bar=document.createElement('div');bar.className='buttons';const edit=document.createElement('button');edit.type='button';edit.textContent=t('Edit');edit.onclick=()=>{if(main){editMain=d.id;for(const k of ['date','type','note','mode','amount'])el('cm-'+k).value=r[k]}else{editStock=d.id;for(const k of ['date','name','type','note','amount'])el('cs-'+k).value=r[k]||'';renderStockistPicker()}if(main){refreshPayment();financeExpenseFields(r)}el(prefix+'-submit').textContent=t('बदल सेव्ह करा');el(prefix+'-cancel').classList.remove('hidden');el('cloud-'+(main?'main':'stock')+'-form').scrollIntoView({behavior:'smooth'})};const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent=t('काढा');del.onclick=async()=>{if(confirm(t('ही Cloud नोंद कायमची काढायची?')))try{await deleteDoc(doc(db,coll,d.id))}catch(e){safeError(e)}};bar.append(edit,del);line.append(bar)}
+ const r=d.data(),line=document.createElement('div');line.className='line';const txt=document.createElement('div');txt.textContent=main?`${r.date} · ${t(reportLedgerTypes[r.type] ?? r.type)} · ${r.note} · ${t(reportModes[r.mode] ?? r.mode)} · ₹${r.amount}`:`${r.date} · ${r.name} · ${t(reportStockTypes[r.type] ?? r.type)} · ${r.note||''} · ₹${r.amount}`;line.append(txt);if(owner){const bar=document.createElement('div');bar.className='buttons';const edit=document.createElement('button');edit.type='button';edit.textContent=t('Edit');edit.onclick=()=>{if(main){editMain=d.id;for(const k of ['date','type','note','mode','amount'])el('cm-'+k).value=r[k]}else{editStock=d.id;for(const k of ['date','name','type','note','amount'])el('cs-'+k).value=r[k]||'';renderStockistPicker()}if(main){refreshPayment();financeExpenseFields(r)}el(prefix+'-submit').textContent=t('बदल सेव्ह करा');el(prefix+'-cancel').classList.remove('hidden');history.pushState(null,'',main?'#ledger-panel':'#stock-panel');navigateWorkspace(false);el('cloud-'+(main?'main':'stock')+'-form').scrollIntoView({behavior:'smooth'})};const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent=t('काढा');del.onclick=async()=>{if(confirm(t('ही Cloud नोंद कायमची काढायची?')))try{await deleteDoc(doc(db,coll,d.id))}catch(e){safeError(e)}};bar.append(edit,del);line.append(bar)}
  return line;
 }
 const historyPages = new Map();
@@ -2738,9 +2741,10 @@ function navigateWorkspace(scroll = false) {
   const target = el(fragment);
   let section = target?.closest('.workspace>section');
   if (section?.classList.contains('hidden')) section = null;
-  const selected = !owner || attendanceOnlyLink ? 'self-attendance' : section?.id === 'stock-panel' ? 'stock-summary' : section?.id ?? 'dashboard-panel';
+  const selected = !owner || attendanceOnlyLink ? 'self-attendance' : section?.id ?? 'dashboard-panel';
+  const activePage=selected==='stock-panel'?'stock-summary':selected;
   for (const link of workspaceNavLinks) {
-    if (link.hash === '#' + selected) {
+    if (link.hash === '#' + activePage) {
       link.setAttribute('aria-current', 'location');
       if (getComputedStyle(el('app-nav')).display === 'flex') {
         const nav = el('app-nav');
@@ -2751,12 +2755,21 @@ function navigateWorkspace(scroll = false) {
     } else link.removeAttribute('aria-current');
   }
   for (const link of compactLinks) {
-    if (link.hash === '#' + selected) link.setAttribute('aria-current', 'location');
+    if (link.hash === '#' + activePage) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   }
   compactMore.classList.toggle('current', !compactLinks.some(link => link.hasAttribute('aria-current')));
   setCompactMenu(false);
-  const visibleIds=selected==='stock-summary'?['stock-summary','stock-panel']:[selected];
+  const visibleIds=[selected];
+  for(const [panel,form,list] of [['ledger-panel','cloud-main-form','main-records-page'],['stock-panel','cloud-stock-form','stock-records-page']]){
+    const showingList=selected===panel&&fragment===list;
+    el(form).hidden=showingList;
+    el(list).hidden=!showingList;
+    for(const link of el(panel).querySelectorAll('.ledger-page-nav a')){
+      if(link.hash==='#'+(showingList?list:panel))link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    }
+  }
   for(const block of document.querySelectorAll('.workspace>section')){
     if(block.id!=='account-panel')block.hidden=!visibleIds.includes(block.id);
   }
@@ -4203,6 +4216,18 @@ body[data-attendance-only="true"] #cloud-panel { grid-template-columns:minmax(0,
     .workspace>section:not(#account-panel,#dashboard-panel) :is(.section-title,h2:first-child,summary.section-title){padding:10px 12px}
     .workspace>section:not(#dashboard-panel) .report-table{max-width:100%;overflow:auto}
   }
+}
+</style>
+<style>
+@media screen{
+ .ledger-page-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+ .ledger-page-nav a{display:inline-flex;align-items:center;min-height:44px;padding:7px 12px;border:1px solid var(--medical-edge);border-radius:10px;background:var(--medical-card);color:var(--medical-link);font-weight:700}
+ .ledger-page-nav a[aria-current]{background:var(--medical-glow);box-shadow:inset 0 -2px var(--medical-action)}
+ #ledger-panel .ledger-layout,#stock-panel .ledger-layout{grid-template-columns:minmax(0,1fr)}
+ .ledger-layout>[hidden]{display:none!important}
+ :root[data-medical-theme="light"] :is(.brand strong,#cloud-identity,.workspace label,.workspace .muted,.finance-grid .tile span,.standalone-eyebrow){color:#31495f}
+ :root[data-medical-theme="light"] :is(.ledger-records,.finance-quick-links a){background:var(--medical-card);color:var(--medical-text);border-color:var(--medical-edge)}
+ :root[data-medical-theme="light"] #combined-finance :is(strong,#finance-formula){color:#174d46}
 }
 </style>
 </body></html>
