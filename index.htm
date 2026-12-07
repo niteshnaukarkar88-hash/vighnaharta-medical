@@ -658,6 +658,7 @@ body[data-signed-in=true] #view-fab{display:grid}
       <label class="language-control"><span>भाषा</span>
         <select id="app-language" aria-label="भाषा"><option value="mr">मराठी</option><option value="en">English</option></select>
       </label>
+      <button id="medical-theme-toggle" type="button" aria-label="लाईट मोड" title="लाईट मोड">☀</button>
     </div>
   </div>
 </header><main><section id="login-panel"><h2 class="section-title">🔐 लॉगिन</h2><label for="login-email">ईमेल</label><input id="login-email" type="email" autocomplete="username"><label for="login-password">पासवर्ड</label><input id="login-password" type="password" autocomplete="current-password"><button id="login-btn" type="button">लॉगिन करा</button><p id="login-error" class="muted" role="status" aria-live="polite"></p></section>
@@ -4066,6 +4067,77 @@ $('vh-code-clear').onclick=()=>{$('vh-code-value').value='';setStatus('साफ
 body[data-attendance-only="true"] :is(#app-nav,#compact-nav,#view-fab,.sync-details,#vh-advanced-open,#vh-multi-launch,#vh-code-launch) { display:none!important; }
 body[data-attendance-only="true"] #cloud-panel { grid-template-columns:minmax(0,1fr); max-width:640px; margin-inline:auto; }
 </style>
+<style id="medical-color-themes">
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap");
+@media screen {
+  :root {
+    --medical-bg:#0F172A;--medical-panel:rgba(27,43,64,.88);--medical-card:#1a2a40;
+    --medical-field:#142339;--medical-text:#f1f5f9;--medical-muted:#b6c7db;
+    --medical-edge:#40546d;--medical-action:#10B981;--medical-action-text:#05251c;
+    --medical-link:#8df0cc;--medical-alert:#F59E0B;--medical-red:#ffb4be;--medical-blue:#a8daff;
+    --medical-glow:#15413d;--medical-shadow:#02061746;
+  }
+  :root[data-medical-theme="light"] {
+    --medical-bg:#F8FAFC;--medical-panel:rgba(255,255,255,.92);--medical-card:#eff8f7;
+    --medical-field:#fff;--medical-text:#172338;--medical-muted:#455a70;
+    --medical-edge:#a8c2c4;--medical-action:#0D9488;--medical-action-text:#051e1d;
+    --medical-link:#09685f;--medical-alert:#8c5000;--medical-red:#9e3149;--medical-blue:#13598b;
+    --medical-glow:#d5f2ec;--medical-shadow:#162c391c;
+  }
+  body{font-family:"Noto Sans Devanagari",system-ui,sans-serif;color:var(--medical-text);background:radial-gradient(ellipse at 85% 0,var(--medical-glow),transparent 55%),var(--medical-bg)}
+  :root[data-medical-theme="light"] body{color-scheme:light}
+  :is(.app-header,#app-nav,#compact-nav,#account-panel,#login-panel,.workspace>section:not(#dashboard-panel),.dashboard-hero,.dashboard-stockist-summary,.trend-panel,.report-table) {
+    color:var(--medical-text);background:var(--medical-panel);border-color:var(--medical-edge);box-shadow:0 4px 14px var(--medical-shadow);
+  }
+  :is(.dashboard-hero,.dashboard-stockist-summary,.trend-panel,.dashboard-cards .metric){backdrop-filter:blur(9px)}
+  .workspace :is(.tile,.line,.attendance-pay-card,.report-table thead th,.report-table td,.report-table th,.ledger-form) {
+    color:var(--medical-text);background:var(--medical-card);border-color:var(--medical-edge);
+  }
+  .workspace .dashboard-cards .metric{background:var(--medical-panel);border-color:var(--medical-edge);box-shadow:0 4px 14px var(--medical-shadow)}
+  :is(.brand,.dashboard-hero h2,.section-title,#app-nav a,#compact-nav a,#compact-nav button){color:var(--medical-text)}
+  :is(.muted,.brand small,.header-date,.dashboard-cards .metric span){color:var(--medical-muted)}
+  :is(.app-header,main) :is(input,select,textarea){background:var(--medical-field);color:var(--medical-text);border-color:var(--medical-edge)}
+  :is(.app-header,main) button:not(.secondary),.primary-link,#compact-nav #compact-add,#medical-theme-toggle {
+    background:var(--medical-action);color:var(--medical-action-text);border-color:var(--medical-action);
+  }
+  :is(main button.secondary,#logout-btn,.quiet-link){background:var(--medical-card);color:var(--medical-text);border-color:var(--medical-edge)}
+  #app-nav a[aria-current],#compact-nav a[aria-current],.attendance-view-tabs button[aria-pressed=true],#self-attendance button[aria-pressed=true]{
+    background:var(--medical-glow);color:var(--medical-link);box-shadow:inset 0 -2px var(--medical-action);
+  }
+  :is(.stockist-detail-link,.finance-quick-links a,.report-month-link){color:var(--medical-link)}
+  .dashboard-cards .metric.income strong{color:var(--medical-link)}
+  .dashboard-cards .metric.expense strong{color:var(--medical-red)}
+  .dashboard-cards .metric.cash strong{color:var(--medical-blue)}
+  .dashboard-cards .metric.due strong,#attendance-pending{color:var(--medical-alert)}
+  :root[data-medical-theme="light"] #stock-summary .tile strong{color:var(--medical-blue)}
+  .workspace .tile strong{font-weight:800}
+  #medical-theme-toggle{width:44px;min-height:44px;margin:0;padding:0;flex:none;border-radius:10px;font-size:20px}
+  :is(a,button,input,select,textarea,summary):focus-visible{outline-color:var(--medical-link)}
+}
+</style>
+<script>
+(() => {
+ const root=document.documentElement;
+ const toggle=document.getElementById('medical-theme-toggle');
+ const key='vighnaharta-medical-theme';
+ function apply(theme){
+  root.dataset.medicalTheme=theme;
+  const light=theme==='light';
+  const label=light?'डार्क मोड':'लाईट मोड';
+  toggle.textContent=light?'☾':'☀';
+  toggle.title=label;
+  toggle.setAttribute('aria-label',label);
+ }
+ let saved;
+ try{saved=localStorage.getItem(key)}catch{}
+ apply(saved==='light'?'light':'dark');
+ toggle.addEventListener('click',()=>{
+  const theme=root.dataset.medicalTheme==='light'?'dark':'light';
+  apply(theme);
+  try{localStorage.setItem(key,theme)}catch{}
+ });
+})();
+</script>
 </body></html>
 
 
