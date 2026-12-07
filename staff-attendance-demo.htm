@@ -1,0 +1,38 @@
+<!doctype html><html lang="mr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>विघ्नहर्ता मेडिकल · स्टाफ हजेरी डेमो</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;color:#eef7ff;background:#070e1c}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 8% 0,#203061 0,transparent 42%),radial-gradient(ellipse at 100% 65%,#07392f 0,transparent 41%),#070e1c;min-height:100vh}main{max-width:520px;margin:auto;padding:24px 16px 42px}header{display:flex;align-items:center;gap:12px;margin-bottom:24px}.logo{border-radius:15px;background:linear-gradient(150deg,#9af9d3,#23cc9c);color:#0a352d;box-shadow:0 5px 0 #15826b,0 10px 24px #17d8a344;display:grid;place-items:center;width:50px;height:47px;font-size:27px}header strong{font-size:20px}small,p{color:#bacbe0}small{display:block;font-size:14px}h1{font-size:27px;margin:0 0 8px}h2{font-size:18px;margin:0 0 12px}p{margin:5px 0 12px}button{font:inherit;cursor:pointer;min-height:46px;border:1px solid #394d69;border-radius:12px;color:#eff8ff;background:#192c48;padding:9px 11px}button:focus-visible,input:focus-visible{outline:2px solid #8ef9db;outline-offset:3px}button[aria-pressed=true]{border-color:#76f6cf;box-shadow:inset 0 0 0 1px #76f6cf;color:#c8ffeb}.tabs,.grid,.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tabs{margin-bottom:15px}.tabs button[aria-pressed=true],button.primary{background:linear-gradient(145deg,#86f2cd,#35ccaa);color:#042922;border-color:#86f2cd;font-weight:750}.hero,article{padding:15px;border:1px solid #384c69;border-radius:19px;background:linear-gradient(145deg,#1b2e4a,#101b30);box-shadow:inset 0 1px 0 #ffffff18,0 7px 18px #0004;margin-bottom:14px}.hero{background:linear-gradient(145deg,#263967,#123b43)}.shift{text-align:left;min-height:76px;background:linear-gradient(145deg,#503721,#282438);box-shadow:0 4px 0 #1c1827}.shift.evening{background:linear-gradient(145deg,#403672,#162b53)}.shift small{margin-top:5px;color:#e1d3ef}.shift.morning small{color:#ffe0af}.full{width:100%;margin-top:10px}.feedback{color:#9af5d4;margin:11px 0 0}.photo{padding:26px 12px 9px;margin-top:12px;text-align:center;border-radius:12px;background:#203b58;border:1px solid #5a7191}.stamp{margin:14px 0 0;background:#0a192b;padding:5px;color:#fff;border-radius:6px}.badge{padding:4px 8px;border-radius:8px;background:#493b24;color:#ffe0a1;display:inline-block}.entry{margin-top:10px;padding:12px;border:1px solid #3b4e67;border-radius:12px}.entry strong{display:block}.entry button{margin:5px 6px 0 0}.status{font-weight:700;color:#a9ffe0}[hidden]{display:none!important}button:disabled{opacity:.55;cursor:default}
+</style></head>
+<body><main>
+<header><div class="logo" aria-hidden="true">✚</div><div><strong>विघ्नहर्ता मेडिकल</strong><small>स्टाफ हजेरी · फक्त सरावासाठी</small></div></header>
+<section id="staff">
+<div class="hero"><h1>माझी हजेरी</h1><strong>नमुना कर्मचारी</strong><p>सोमवार, ७ डिसेंबर २०२६</p></div>
+<article><h2>१. शिफ्ट निवडा</h2><div class="grid"><button class="shift morning" data-shift="morning" aria-pressed="true"><span aria-hidden="true">☀ </span>सकाळ<small>९:४५ ते २:००</small></button><button class="shift evening" data-shift="evening" aria-pressed="false"><span aria-hidden="true">☾ </span>संध्याकाळ<small>५:४५ ते १०:००</small></button></div></article>
+<article><h2>२. हजेरी निवडा</h2><div class="actions"><button id="present" aria-pressed="false">हजर</button><button id="absent" aria-pressed="false">गैरहजर</button></div>
+<button id="capture" class="full" hidden>नमुना फोटो घ्या</button><div id="preview" class="photo" hidden><strong>नमुना फोटो</strong><p class="stamp" id="stamp"></p></div>
+<button class="primary full" id="send" disabled>हजेरी पाठवा</button><p id="staff-status" class="feedback" role="status"></p></article>
+</section>
+</main><script>
+const el=id=>document.getElementById(id);
+const names={morning:'सकाळ',evening:'संध्याकाळ'}, times={morning:'09:45:12',evening:'17:45:12'};
+const records=new Map();
+let shift='morning', choice='', photo=false;
+const stamp=key=>'07/12/2026 · '+times[key]+' IST';
+function renderStaff(){
+ const entry=records.get(shift);
+ for(const button of document.querySelectorAll('[data-shift]'))button.setAttribute('aria-pressed',String(button.dataset.shift===shift));
+ for(const value of ['present','absent']){
+  el(value).setAttribute('aria-pressed',String(choice===value));
+  el(value).disabled=!!entry;
+ }
+ el('capture').hidden=choice!=='present'||!!entry;
+ el('preview').hidden=!(photo||entry?.photo);
+ el('stamp').textContent=stamp(shift);
+ el('send').disabled=!!entry||!(choice==='absent'||choice==='present'&&photo);
+ el('staff-status').textContent=entry?'डेमो हजेरी नोंदली · प्रत्यक्ष अॅपला पाठवलेली नाही':'';
+}
+for(const button of document.querySelectorAll('[data-shift]'))button.onclick=()=>{shift=button.dataset.shift;choice='';photo=false;renderStaff()};
+for(const value of ['present','absent'])el(value).onclick=()=>{choice=value;photo=false;renderStaff()};
+el('capture').onclick=()=>{photo=true;renderStaff()};
+el('send').onclick=()=>{if(el('send').disabled)return;records.set(shift,{choice,photo});renderStaff()};
+renderStaff();
+</script></body></html>
