@@ -931,7 +931,7 @@ body[data-signed-in=true] #view-fab{display:grid}
   </div>
 </section><section id="self-attendance" class="hidden" aria-labelledby="self-attendance-title">
  <h2 id="self-attendance-title"><span aria-hidden="true" class="screen-emblem">📷</span><span>माझी हजेरी</span></h2>
- <p><strong>१. तारीख</strong> · <time id="self-attendance-date"></time></p>
+ <p class="self-date-strip"><strong>▣ तारीख</strong> · <time id="self-attendance-date"></time></p>
  <p id="self-shift-label"><strong>२. शिफ्टची वेळ निवडा</strong></p>
  <div id="self-shift-buttons" class="self-attendance-options" role="group" aria-labelledby="self-shift-label">
   <button type="button" class="secondary" data-shift="morning" aria-pressed="false" aria-controls="self-attendance-form">सकाळ · ९:४५ ते २:००</button>
@@ -940,16 +940,16 @@ body[data-signed-in=true] #view-fab{display:grid}
  <form id="self-attendance-form" class="ledger-form" hidden>
   <input id="self-attendance-shift" type="hidden" value="">
   <input id="self-attendance-value" type="hidden" value="">
-  <strong class="ledger-wide" id="self-attendance-status-label">३. हजेरी निवडा</strong>
-  <div class="ledger-wide self-attendance-options" role="group" aria-labelledby="self-attendance-status-label">
-   <button type="button" class="secondary" data-attendance-value="present" aria-pressed="false">हजर</button>
-   <button type="button" class="secondary" data-attendance-value="absent" aria-pressed="false">गैरहजर</button>
-  </div>
   <div id="self-attendance-photo" class="ledger-wide" hidden>
    <button id="self-attendance-camera-start" class="secondary" type="button">कॅमेरा उघडा</button>
    <video id="self-attendance-camera" autoplay playsinline muted hidden style="width:min(100%,300px)"></video>
    <button id="self-attendance-capture" type="button" hidden>फोटो घ्या</button>
    <img id="self-attendance-preview" alt="काढलेला हजेरीचा फोटो" hidden style="width:min(100%,240px)">
+  </div>
+  <strong class="ledger-wide" id="self-attendance-status-label">हजेरी निवडा</strong>
+  <div class="ledger-wide self-attendance-options" role="group" aria-labelledby="self-attendance-status-label">
+   <button type="button" class="secondary" data-attendance-value="present" aria-pressed="false">हजर</button>
+   <button type="button" class="secondary" data-attendance-value="absent" aria-pressed="false">गैरहजर</button>
   </div>
   <div id="self-attendance-save" class="ledger-wide" hidden>
    <button id="self-attendance-send" type="submit" disabled>४. हजेरी सेव्ह करा</button>
@@ -960,7 +960,7 @@ body[data-signed-in=true] #view-fab{display:grid}
 </section>
 <section id="attendance-panel" class="hidden" aria-labelledby="attendance-title">
   <details id="attendance-details">
-    <summary id="attendance-title" class="section-title"><span aria-hidden="true" class="screen-emblem">📋</span><span>स्टाफ हजेरी व पगार</span></summary>
+    <summary id="attendance-title" class="section-title"><span aria-hidden="true" class="screen-emblem">📋</span><span id="attendance-screen-name">रोजची हजेरी</span></summary>
     <p class="muted">हजेरी व पगार त्याच Firebase खात्याशी जोडले आहेत. फक्त मालकाला प्रवेश. इंटरनेट नसताना पूर्वी लोड झालेल्या अॅपमध्ये नोंदी करून नंतर सिंक करता येतात.</p><p id="attendance-sync" class="muted" role="status">हजेरी क्लाउड कनेक्शन तपासत आहे…</p><details class="attendance-tools"><summary>बॅकअप आणि जुनी नोंद</summary><div class="demo-actions"><button type="button" class="secondary" id="attendance-migrate" disabled>जुन्या स्थानिक नोंदी क्लाउडवर कॉपी करा</button><button type="button" class="secondary" id="attendance-backup">हजेरी व पगार JSON बॅकअप</button></div><p class="muted">कॉपी करण्याआधी JSON बॅकअप डाउनलोड होईल. क्लाउडवरील विद्यमान नोंदी बदलल्या जाणार नाहीत; जुन्या स्थानिक नोंदी पुसल्या जाणार नाहीत.</p>
     </details>
     <div class="attendance-view-tabs" role="group" aria-label="हजेरी व पगार">
@@ -968,15 +968,15 @@ body[data-signed-in=true] #view-fab{display:grid}
 <button id="attendance-payment-tab" class="secondary" type="button" aria-pressed="false">पगार व पेमेंट</button>
 </div>
 <div id="attendance-daily-view">
-<h3>रोजची हजेरी</h3>
-    <div class="attendance-date">
+<div class="attendance-date">
       <button id="attendance-prev" type="button" class="secondary" aria-label="मागचा दिवस">‹</button>
       <label>हजेरीची तारीख<input id="attendance-date" type="date" required></label>
       <button id="attendance-next" type="button" class="secondary" aria-label="पुढचा दिवस">›</button>
     </div>
     <p id="attendance-message" class="muted" role="status"></p>
     <p id="attendance-summary" class="muted" aria-live="polite"></p>
-    <div id="attendance-list"></div>
+    <div class="owner-shift-strip" aria-label="शिफ्टच्या वेळा"><span>☀ सकाळ <small>९:४५–२:००</small></span><span>☾ संध्याकाळ <small>५:४५–१०:००</small></span></div>
+    <div class="roster-heading"><span>कर्मचारी</span><span>स्थिती</span></div><div id="attendance-list"></div>
 <details id="attendance-approvals"><summary>कर्मचाऱ्यांची हजेरी मंजूर करा <span id="attendance-pending-count" role="status"></span></summary>
 <p id="attendance-request-state" role="status"></p><div id="attendance-request-list"></div></details>
 <details class="staff-link-tools"><summary>कर्मचारी लॉगिन आणि हजेरी लिंक</summary>
@@ -1005,6 +1005,7 @@ body[data-signed-in=true] #view-fab{display:grid}
 <div id="attendance-payment-view" hidden>
 <label>पगार महिना <input id="attendance-pay-month" type="month" required></label>
 <div id="attendance-pay-summary" aria-live="polite"></div>
+<button type="button" id="payroll-open-entry">₹ पगार पेमेंटची नोंद</button>
 <details id="attendance-payroll">
 <summary class="section-title">पगाराची सेटिंग</summary>
       <p class="muted">गैरहजर, विनापगारी रजा आणि विनापगारी सुट्टीसाठी कपात होते. रविवार आपोआप सुट्टी.</p>
@@ -1026,7 +1027,11 @@ body[data-signed-in=true] #view-fab{display:grid}
   <details id="report-panel">
     <summary id="report-title" class="section-title"><span aria-hidden="true" class="screen-emblem">📊</span><span>मासिक व वार्षिक सारांश</span></summary>
     <div class="report-controls">
-      <label>रिपोर्ट
+      <div class="report-mode-tabs" role="group" aria-label="रिपोर्ट प्रकार">
+       <button type="button" class="secondary" data-report-mode="month">मासिक रिपोर्ट</button>
+       <button type="button" class="secondary" data-report-mode="year">वार्षिक रिपोर्ट</button>
+      </div>
+      <label class="report-mode-native">रिपोर्ट
         <select id="report-mode"><option value="month">मासिक</option><option value="year">वार्षिक</option></select>
       </label>
       <label id="report-month-label">महिना
@@ -1045,7 +1050,7 @@ body[data-signed-in=true] #view-fab{display:grid}
         <input id="report-year" type="number" min="1900" max="9998" step="1" inputmode="numeric" required>
       </label>
     </div>
-    <div class="report-actions">
+    <div class="report-actions" id="report-actions">
       <button id="report-back" type="button" class="secondary hidden">वार्षिक सारांशाकडे परत</button>
       <button id="report-print" type="button" class="secondary" disabled>रिपोर्ट प्रिंट करा</button>
       <button id="report-export" type="button" class="secondary" disabled>रिपोर्ट CSV डाउनलोड</button>
@@ -1795,7 +1800,11 @@ function attendanceRow(person, date) {
   if(shifts.length){
    row.append(attendanceElement('p',shifts.map(shift=>shiftTitles[shift]+' · '+(attendanceStatus[readAttendanceValue(attendanceKey('shift',person.id,date,shift))]||'हजेरी बाकी')).join(' | '),'muted'));
   }
-  row.append(attendanceShiftSettings(person,date),attendanceRosterButton(person,false));
+  const tools=attendanceElement('details','','roster-row-tools');
+  tools.append(attendanceElement('summary','⋯'));
+  tools.firstElementChild.setAttribute('aria-label',t('शिफ्ट सेटिंग')+' · '+person.name);
+  tools.append(attendanceShiftSettings(person,date),attendanceRosterButton(person,false));
+  row.append(tools);
   return row;
 }
 
@@ -1872,6 +1881,7 @@ function attendanceSalaryRow(person, month) {
 }
 
 function setAttendanceView(payment){
+ el('attendance-screen-name').textContent=t(payment?'पगार व पेमेंट':'रोजची हजेरी');
  el('attendance-daily-tab').setAttribute('aria-pressed',String(!payment));
  el('attendance-payment-tab').setAttribute('aria-pressed',String(payment));
  el('attendance-daily-view').hidden=payment;
@@ -1880,6 +1890,10 @@ function setAttendanceView(payment){
 }
 el('attendance-daily-tab').onclick=()=>setAttendanceView(false);
 el('attendance-payment-tab').onclick=()=>setAttendanceView(true);
+el('payroll-open-entry').onclick=()=>{
+ el('salary-payments-panel').open=true;
+ el('salary-pay-person').focus();
+};
 function renderAttendancePaySummary(){
  const target=el('attendance-pay-summary');
  if(!owner||!user||el('attendance-payment-view').hidden){target.replaceChildren();return;}
@@ -1888,24 +1902,38 @@ function renderAttendancePaySummary(){
  for(const payment of salaryPayments){
   if(payment.salaryMonth===month)paidByPerson.set(payment.staffId,(paidByPerson.get(payment.staffId)||0)+financePaise(payment.amount));
  }
- target.replaceChildren();
+ const table=attendanceElement('table','','payroll-table');
+ const header=table.createTHead().insertRow();
+ for(const label of ['कर्मचारी','देय पगार','स्थिती']){
+  const cell=attendanceElement('th',t(label));cell.scope='col';header.append(cell);
+ }
+ const body=table.createTBody();
+ let totalDue=0,totalBalance=0,complete=true;
  for(const person of attendanceStaff()){
   const {due,deductionPaise,extraShiftPaise}=attendanceMonthDetails(person,month);
   const paid=paidByPerson.get(person.id)||0;
-  const row=attendanceElement('article','','attendance-pay-card');
-  row.append(attendanceElement('h3',person.name,'pay-person'));
-  const grid=attendanceElement('div','','attendance-pay-stats');
-  for(const [label,value] of [['देय पगार',due],['दिला',salaryPaymentsMeta?paid:null],['बाकी',due===null||!salaryPaymentsMeta?null:Math.max(0,due-paid)]]){
-   const cell=attendanceElement('div',t(label),'tile');
-   cell.append(attendanceElement('strong',value===null?'—':financeMoney(value)));
-   grid.append(cell);
-  }
-  row.append(grid);
-  if(due!==null)row.append(attendanceElement('p',t('कपात ')+financeMoney(deductionPaise),'muted'));
-  if(extraShiftPaise)row.append(attendanceElement('p','अतिरिक्त शिफ्ट · '+financeMoney(extraShiftPaise),'muted'));
-  if(salaryPaymentsMeta&&due!==null&&paid>due)row.append(attendanceElement('p',t('जास्त दिला ')+financeMoney(paid-due),'muted'));
-  target.append(row);
+  const balance=due===null||!salaryPaymentsMeta?null:Math.max(0,due-paid);
+  if(balance===null)complete=false;
+  totalDue+=due??0;totalBalance+=balance??0;
+  const row=body.insertRow();
+  const name=row.insertCell();
+  const more=attendanceElement('details','','payroll-person-info');
+  more.append(attendanceElement('summary',person.name),attendanceElement('small',t('दिला')+' '+(salaryPaymentsMeta?financeMoney(paid):'—')));
+  if(due!==null)more.append(attendanceElement('small',t('कपात ')+financeMoney(deductionPaise)));
+  if(extraShiftPaise)more.append(attendanceElement('small','अतिरिक्त शिफ्ट · '+financeMoney(extraShiftPaise)));
+  if(salaryPaymentsMeta&&due!==null&&paid>due)more.append(attendanceElement('small',t('जास्त दिला ')+financeMoney(paid-due)));
+  name.append(more);
+  row.insertCell().textContent=due===null?'—':financeMoney(due);
+  const status=attendanceElement('span',balance===null?'—':balance===0?t('पूर्ण दिला'):t('बाकी')+' '+financeMoney(balance),'payroll-status');
+  status.dataset.state=balance===null?'unknown':balance===0?'paid':'due';
+  row.insertCell().append(status);
  }
+ const totals=attendanceElement('div','','payroll-totals');
+ for(const [label,value] of [['एकूण पगार',totalDue],['एकूण बाकी',totalBalance]]){
+  const item=attendanceElement('div',t(label),'tile');
+  item.append(attendanceElement('strong',complete?financeMoney(value):'—'));totals.append(item);
+ }
+ target.replaceChildren(table,totals);
 }
 
 function renderAttendance() {
@@ -1998,7 +2026,8 @@ const selfStatusButtons = [...el('self-attendance-form').querySelectorAll('[data
 function setSelfAttendanceStatus(value) {
  el('self-attendance-value').value=value;
  el('self-attendance-save').hidden=!value;
- el('self-attendance-photo').hidden=value!=='present';
+ el('self-attendance-photo').hidden=value==='absent';
+ el('self-attendance-camera-start').disabled=value!=='present';
  selfStatusButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.attendanceValue===value)));
  if(value!=='present')stopAttendanceCamera(true);
 }
@@ -2606,11 +2635,14 @@ function renderReport() {
   el('report-year-caption').textContent = financial ? t('सुरुवातीचे वर्ष') : t('वर्ष');
   el('report-back').classList.toggle('hidden', annual || !reportFromYear);
   if (!reportPanel.open) return;
+  for(const button of document.querySelectorAll('[data-report-mode]'))button.setAttribute('aria-pressed',String(button.dataset.reportMode===(annual?'year':'month')));
   const target = el('report-content');
   const state = el('report-state');
   const picker = annual ? reportYear : reportMonthYear;
   const first = String(picker.valueAsNumber) + (annual ? (financial ? '-04' : '-01') : '-' + reportMonth.value);
   currentReport = null;
+  const actions=el('report-actions');
+  target.before(actions);
   target.replaceChildren();
   el('report-print').disabled = el('report-export').disabled = true;
   if (!user || !picker.validity.valid) {
@@ -2656,6 +2688,7 @@ function renderReport() {
   }
   target.append(cards);
   if(!annual)renderDailyReceiptChart(target,first,end,data.ledgerRows);
+  target.append(actions);
   const tables = reportTables(data, payroll, annual);
   if (annual) {
     const monthly = reportAnnualRows(first, data.monthlyTotals, payroll);
@@ -4672,6 +4705,15 @@ body[data-attendance-only="true"] #cloud-panel { grid-template-columns:minmax(0,
   }
 }
 </style>
+<script>
+document.querySelectorAll('[data-report-mode]').forEach(button=>{
+ button.addEventListener('click',()=>{
+  const mode=document.getElementById('report-mode');
+  mode.value=button.dataset.reportMode;
+  mode.dispatchEvent(new Event('change',{bubbles:true}));
+ });
+});
+</script>
 <style id="medical-reference-art">
 @media screen {
 [data-medical-theme=dark] .dashboard-medical-mark{--reference-art:url("data:image/webp;base64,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")}
@@ -4721,6 +4763,50 @@ body[data-attendance-only="true"] #cloud-panel { grid-template-columns:minmax(0,
  [data-medical-theme=dark] #stock-summary>.cards .tile:nth-child(3) {--tile-icon:url("data:image/webp;base64,UklGRiYEAABXRUJQVlA4IBoEAAAQEwCdASo2ADgAPjkci0SiIaERBEQgA4SzAFYZgl3n4bzXqz/cfxLwfB/uU/3Adsfb0aDl1Om85ftVQzcqHKj/nJpVTUPQD/zvsr94Wap/ueAAQyu24zb6u18gQhKM5pLVafufuMDTiHQusedESYIR+7IOOqoy20lgaCiK+iOFBERiqGBeBwNka7pmrXZ6dqG8+sdtjM101n3OOPkSjqfLAAD+/1bFNAGcYCd+iSrq971IkUi5/HNurTunm6Hxxwlv5xSuI04iYuYLyE+y5J5vpJeFPOA/P7782wXXd3jc+9PvmEi/57zWA/ShlwPUnECoPdl2++D0KHk4/fB/ddw5+kvAATh1+D46twbmWJiEG3Gxe/OzCfagd4EWm7z3v7Pbb/k4wYQEwa1sdQISaCzaD5GgeLxxkHt/npx6as/9vhBMS43pPS2gY92Edn89ZWNq/ZSLLkjxe2p4f9//oQV+33gP6nKJFWyHg1a4fuxHHG4Ku5h/S3uQ1408cfuaNA3+yQGeIPyVaP3WRdHSi/KMCmse5IuIJ5ykCQA6Yl6OFIAu8WSoLQPMKnGBOzrclQYvEYnh6M/v/c4RxMr9JS0oZ9RgGtD9DocM6kau1GUOVEI4/X975rdinxa5lMVplV7V6as2UyOKD/6adcAjXvtn1gP8qffnpwaaGA/SNo1SdcJJBoiFW4uwMGTWyq3yh7Vw0fDF7nhdbSmfyGY6tz8LXI6cIf8BowqPwwumO0QkDnhXOzCMS7GuL5NJ4TGAnba4aCF0regS5+sTGDfWRLus7nPf9lMUCcUJO1QfLtThXguJkLdf1+Bu1+7/QIwV5Eq/UXjXCKGFB7OelNZ2EzElu5Qys9iPbT54kynha95ylTFSwaTVCBR991QvD+v9gRL486DqsU0anD92KmDqF01xTwCrM+A0fI2u1h/9/abluAw1FaLFMq/7+WV/5MFy4e6lrsoZpEeNMkRAS/8X3g8gNAeq257wSrw+C+9naEVn38TQzzOWOfl//ly4n195Mdd2RRuQhP0Znh3ys8Ki3NtIiw7jupUdEbTvvUzg8scvM0L9fNECmVVdirbS9nirbtGsNhtsjYEkDgMF0a09UFvXuPRJ5z3AD0cpHs6YLopKsWOEJAxCj3AQ1ZopeY6zIcr3ctXhfqAF/6xaMhn1rMOzIJUHHh/rlDlxXs6ucYFpSRuKFOZi/VGO02k8H3+f/+CM9wgA5KEmGkl4nbdCbhIP18Sp/htPmDXClW08xvsAIUy6garNoh4i4nLeZ3N6dTd3Qt9THRqr/5HfxZ3Ou+Pttu5Zlc4nspnPMFmTBHEiqG2p35uES6y0/zsqJeR1gJiwQ17KVNdk32lXtz/jpj9gJh7+snPuf/PujdOhd8ki8fxx60xr442AAAA=");--tile-bg:#16476b;--tile-ink:#a6e6ff}
  [data-medical-theme=dark] #stock-summary>.cards strong {font-size:clamp(15px,4.5vw,22px);text-align:end;overflow-wrap:anywhere}
 }
+}
+</style>
+<style id="medical-four-screen-layout">
+@media screen {
+.owner-shift-strip,.roster-heading,.payroll-totals,.report-mode-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.owner-shift-strip {margin:8px 0 10px}
+.owner-shift-strip span,.self-date-strip {border:1px solid var(--relief-edge);border-radius:10px;padding:8px 10px;background:var(--relief-blue);color:var(--relief-ink);font-weight:800}
+.owner-shift-strip span:first-child {background:var(--relief-mint)}
+.owner-shift-strip small {display:block;font-weight:600}
+.roster-heading {background:var(--relief-surface);border:1px solid var(--relief-edge);border-bottom:0;border-radius:12px 12px 0 0;padding:8px 10px;color:var(--relief-label);font-weight:700}
+.roster-heading span:last-child {text-align:end}
+#attendance-list {border:1px solid var(--relief-edge);border-radius:0 0 12px 12px;margin-bottom:12px}
+#attendance-list .attendance-row {border:0;border-radius:0;box-shadow:none;margin:0;background:var(--relief-inset);padding:6px 8px}
+#attendance-list .attendance-row+.attendance-row {border-top:1px solid var(--relief-edge)}
+#attendance-list .attendance-row>label {display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0;font-weight:700}
+#attendance-list .attendance-row>label select {width:auto;max-width:58%;margin:0;min-height:34px;padding:2px 6px;border-radius:18px}
+.roster-row-tools summary {width:max-content;margin-inline-start:auto;cursor:pointer;list-style:none;padding:1px 7px;border-radius:6px;color:var(--relief-label)}
+.roster-row-tools summary::-webkit-details-marker {display:none}
+.payroll-table {width:100%;border:1px solid var(--relief-edge);border-radius:12px;border-spacing:0;table-layout:fixed;margin:8px 0;color:var(--relief-ink);background:var(--relief-inset)}
+.payroll-table :is(th,td) {text-align:start;padding:7px 5px;overflow-wrap:anywhere;font-size:clamp(11px,3.25vw,15px)}
+.payroll-table td {border-top:1px solid var(--relief-edge)}
+.payroll-table th:first-child {width:36%}
+.payroll-table th:nth-child(2) {width:29%}
+.payroll-person-info summary {cursor:pointer;font-weight:700}
+.payroll-person-info small {display:block;color:var(--relief-label)}
+.payroll-status {display:inline-block;padding:4px 6px;border-radius:12px;background:var(--relief-surface)}
+.payroll-status[data-state=paid] {background:#a3f0d8;color:#113c2f}
+.payroll-status[data-state=due] {background:#ffc0b5;color:#58292d}
+.payroll-totals .tile {padding:8px;background:var(--relief-mint);color:var(--relief-ink)}
+.payroll-totals .tile:last-child {background:var(--relief-coral)}
+.payroll-totals strong {display:block;margin-top:4px}
+#payroll-open-entry,#self-attendance-send {width:100%;margin:10px 0}
+[data-medical-theme=dark] #payroll-open-entry,[data-medical-theme=dark] #attendance-approvals>summary {background:linear-gradient(165deg,#119b96,#066172);color:white;border-radius:9px;padding:9px}
+#self-attendance .self-date-strip {margin-block:8px}
+#self-attendance #self-attendance-photo:not([hidden]) {min-height:104px;align-content:center}
+#self-attendance-camera-start:disabled {opacity:.72}
+.report-mode-tabs {grid-column:1/-1}
+.report-mode-tabs button {margin:0;min-width:0;border-radius:18px}
+[data-medical-theme=dark] .report-mode-tabs button[aria-pressed=true] {background:linear-gradient(150deg,#95f0d3,#26ab90);color:#0b362f}
+.report-mode-native {display:none}
+#report-content .report-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#report-back:not(.hidden) {grid-column:1/-1}
+#report-export {grid-column:1;grid-row:2}
+#report-print {grid-column:2;grid-row:2}
 }
 </style>
 </body></html>
