@@ -677,6 +677,7 @@ body[data-signed-in=true] #view-fab{display:grid}
   <a href="#ledger-panel"><span aria-hidden="true">⇄</span><span data-compact-label="ledger">व्यवहार</span></a>
   <a id="compact-add" href="#cloud-main-form" aria-label="नवीन व्यवहार">＋</a>
   <a href="#stock-summary"><span aria-hidden="true">▦</span><span data-compact-label="stock">स्टॉकिस्ट</span></a>
+  <a id="compact-attendance" href="#attendance-panel"><span aria-hidden="true">▣</span><span data-compact-label="attendance">हजेरी</span></a>
   <button type="button" id="compact-more" aria-controls="app-nav" aria-expanded="false"><span aria-hidden="true">⋯</span><span data-compact-label="more">अधिक</span></button>
 </nav>
 <div class="workspace">
@@ -810,15 +811,22 @@ body[data-signed-in=true] #view-fab{display:grid}
     <div class="hero-actions">
       <a class="primary-link" href="#ledger-panel"><span aria-hidden="true">+</span> नवीन व्यवहार</a>
       <a class="quiet-link" href="#period-report">सारांश पहा</a>
-      <button type="button" class="secondary" id="attendance-pending" hidden></button>
     </div>
   </div>
 <p class="muted">खालील चार कार्ड्स: जमा–खर्च विभागाचे सर्वकालीन आकडे.</p>  <div class="cards dashboard-cards">
-    <div class="tile metric income"><span>एकूण जमा</span><strong id="sum-income">₹0</strong></div>
-    <div class="tile metric expense"><span>एकूण खर्च</span><strong id="sum-expense">₹0</strong></div>
-    <div class="tile metric cash"><span>काउंटरची रोख</span><strong id="sum-cash">₹0</strong></div>
-    <div class="tile metric due"><span>उधारी बाकी</span><strong id="sum-due">₹0</strong></div>
+    <div class="tile metric income"><i class="relief-icon" aria-hidden="true">🪙</i><span>एकूण जमा</span><strong id="sum-income">₹0</strong></div>
+    <div class="tile metric expense"><i class="relief-icon" aria-hidden="true">👛</i><span>एकूण खर्च</span><strong id="sum-expense">₹0</strong></div>
+    <div class="tile metric cash"><i class="relief-icon" aria-hidden="true">🧾</i><span>काउंटरची रोख</span><strong id="sum-cash">₹0</strong></div>
+    <div class="tile metric due"><i class="relief-icon" aria-hidden="true">📄</i><span>उधारी बाकी</span><strong id="sum-due">₹0</strong></div>
   </div>
+<div class="dashboard-quick-actions">
+ <button type="button" class="secondary dashboard-quick-row" id="attendance-pending">
+  <span class="relief-icon" aria-hidden="true">📋</span><span id="dashboard-approval-label">हजेरी मंजुरी</span><span aria-hidden="true">›</span>
+ </button>
+ <a class="dashboard-quick-row" href="#stock-summary">
+  <span class="relief-icon" aria-hidden="true">📦</span><span id="dashboard-stock-link-label">स्टॉकिस्ट बाकी</span><strong id="dashboard-stock-link-due">—</strong><span aria-hidden="true">›</span>
+ </a>
+</div>
 <section id="dashboard-stockist-summary" class="dashboard-stockist-summary" aria-labelledby="dashboard-stockist-title">
  <div class="stockist-summary-heading"><h3 id="dashboard-stockist-title">स्टॉकिस्ट महिन्याचा सारांश</h3><label>महिना<input id="dashboard-stock-month" type="month"></label></div>
  <div class="stockist-summary-cards">
@@ -1477,7 +1485,7 @@ function updateDashboard(){
  const month=el('month-filter').value;let buys=0,pays=0,owed=0;
  for(const r of cloudStock){let n=Number(r.amount)||0;if(r.date?.slice(0,7)===month){if(r.type==='purchase')buys+=n;if(r.type==='payment')pays+=n}if(r.date?.slice(0,7)<=month){if(['purchase','opening'].includes(r.type))owed+=n;if(r.type==='payment')owed-=n}}
  el('sum-purchase').textContent=fmt(buys);el('sum-payment').textContent=fmt(pays);el('sum-stockdue').textContent=fmt(owed);
- el('dashboard-stock-purchase').textContent=fmt(buys);el('dashboard-stock-payment').textContent=fmt(pays);el('dashboard-stock-due').textContent=fmt(owed);el('dashboard-stock-month').value=month;renderFinanceSummary();
+ el('dashboard-stock-purchase').textContent=fmt(buys);el('dashboard-stock-payment').textContent=fmt(pays);el('dashboard-stock-due').textContent=fmt(owed);el('dashboard-stock-link-due').textContent=el('dashboard-stock-due').textContent;el('dashboard-stock-month').value=month;renderFinanceSummary();
 }
 el('month-filter').value=new Date().toLocaleDateString('en-CA').slice(0,7);el('month-filter').onchange=updateDashboard;
 el('dashboard-stock-month').value=el('month-filter').value;
@@ -2180,8 +2188,8 @@ el('self-attendance-form').onsubmit=async event=>{
 };
 function showAttendancePending(count) {
  const button=el('attendance-pending');
- button.hidden=!(count>0);
- button.textContent=count>0?'हजेरी मंजुरी बाकी · '+count:'';
+ button.dataset.pendingCount=count>0?String(count):'';
+ labelDashboardActions();
  el('attendance-pending-count').textContent=count>0?'('+count+')':'';
 }
 el('attendance-pending').onclick=()=>{
@@ -2793,8 +2801,22 @@ function labelCompactNav() {
   });
   el('compact-add').setAttribute('aria-label', labels[4]);
 }
+function labelDashboardActions() {
+  const lang=document.documentElement.lang.slice(0,2);
+  const [approval,stock,attendance]={
+    mr:['हजेरी मंजुरी','स्टॉकिस्ट बाकी','हजेरी'],
+    hi:['हाज़िरी मंज़ूरी','स्टॉकिस्ट बकाया','हाज़िरी'],
+    en:['Attendance approval','Stockist balance','Attendance'],
+  }[lang] || ['हजेरी मंजुरी','स्टॉकिस्ट बाकी','हजेरी'];
+  const count=el('attendance-pending').dataset.pendingCount;
+  el('dashboard-approval-label').textContent=count?approval+' · '+count:approval;
+  el('dashboard-stock-link-label').textContent=stock;
+  el('compact-attendance').lastElementChild.textContent=attendance;
+}
 labelCompactNav();
+labelDashboardActions();
 window.addEventListener('ledger-language-change', labelCompactNav);
+window.addEventListener('ledger-language-change', labelDashboardActions);
 function navigateWorkspace(scroll = false) {
   if (!user) return;
   const fragment = location.hash.slice(1);
@@ -4433,6 +4455,71 @@ body[data-attendance-only="true"] #cloud-panel { grid-template-columns:minmax(0,
     background:linear-gradient(150deg,#13838b,#07505e);color:#fff;
     box-shadow:inset 0 2px #ffffff45,0 4px 0 #032b37,0 7px 13px #030a1555;
   }
+}
+</style>
+<style id="medical-dashboard-layout">
+@media screen {
+  #compact-nav #compact-attendance,.dashboard-cards .relief-icon {display:none}
+  .dashboard-quick-actions {display:grid;gap:10px;margin:16px 0}
+  #dashboard-panel .dashboard-quick-row {
+    display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:8px 12px;
+    border:1px solid var(--relief-edge);border-radius:15px;margin:0;
+    background:linear-gradient(145deg,var(--relief-blue),var(--relief-inset));
+    color:var(--relief-ink);box-shadow:inset 0 1px #ffffff30,0 4px 0 var(--relief-shadow);
+    font:inherit;font-weight:800;text-align:start;text-decoration:none;
+  }
+  .dashboard-quick-row span:last-child {margin-inline-start:auto;font-size:1.45em}
+  .dashboard-quick-row strong {
+    border:1px solid var(--relief-edge);border-radius:9px;padding:4px 8px;
+    background:var(--relief-gold);color:var(--relief-ink);font-variant-numeric:tabular-nums;
+  }
+  [data-medical-theme="dark"] .dashboard-quick-row strong {color:#ffda87}
+  .relief-icon {display:grid;place-items:center;flex:none;font-style:normal;line-height:1;filter:drop-shadow(0 3px 2px #07162694)}
+  .dashboard-quick-row .relief-icon {width:35px;font-size:26px;border-inline-end:1px solid var(--relief-edge);padding-inline-end:7px}
+  [data-medical-theme="dark"] #dashboard-panel .dashboard-hero {
+    grid-template-columns:clamp(56px,24%,150px) minmax(0,1fr);gap:8px 14px;
+  }
+  [data-medical-theme="dark"] .dashboard-medical-mark {
+    grid-row:1/3;align-self:center;justify-self:center;position:relative;
+    width:clamp(43px,11vw,73px);margin-inline-end:12px;
+  }
+  [data-medical-theme="dark"] .dashboard-medical-mark::after {
+    content:"";position:absolute;bottom:-6%;right:-30%;width:49%;height:57%;
+    border-radius:30% 30% 16% 16%;border-top:8px solid #4aafba;
+    background:linear-gradient(90deg,#7497af,#e7f6ff 35%,#9abbd1);
+    box-shadow:0 4px 7px #031222aa,inset 0 -6px #18627c;
+  }
+  [data-medical-theme="dark"] #dashboard-panel .hero-actions {grid-column:2}
+  [data-medical-theme="dark"] #dashboard-panel .dashboard-cards {gap:12px}
+  [data-medical-theme="dark"] #dashboard-panel .dashboard-cards .metric {
+    display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;column-gap:8px;
+    min-height:93px;padding:10px;
+  }
+  [data-medical-theme="dark"] #dashboard-panel .dashboard-cards .metric::before {content:none}
+  [data-medical-theme="dark"] #dashboard-panel .metric .relief-icon {
+    display:grid;grid-row:1/3;align-self:stretch;border-inline-end:1px solid var(--metric-edge);
+    padding-inline-end:6px;font-size:clamp(18px,5.5vw,31px);
+  }
+  [data-medical-theme="dark"] #dashboard-panel .dashboard-cards .metric span {padding:0;font-size:clamp(11px,2.9vw,15px)}
+  [data-medical-theme="dark"] #dashboard-panel .dashboard-cards .metric strong {
+    font-size:clamp(16px,4.2vw,27px);line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+  }
+  [data-medical-theme="dark"] .workspace :is(.ledger-page-nav,.finance-quick-links,.attendance-view-tabs,.report-controls) {gap:10px}
+  [data-medical-theme="dark"] .workspace :is(.ledger-form,.ledger-records,.report-controls,#attendance-approvals) {
+    box-shadow:var(--raised-edge);
+  }
+  [data-medical-theme="dark"] #self-attendance button[data-shift="morning"],
+  [data-medical-theme="dark"] #self-attendance button[data-attendance-value="present"] {
+    background:linear-gradient(150deg,#225c52,#112d30);color:#bcfbe8;
+  }
+  [data-medical-theme="dark"] #self-attendance button[data-attendance-value="absent"] {
+    background:linear-gradient(150deg,#5e363c,#2c1a27);color:#ffd1ca;
+  }
+  [data-medical-theme="dark"] #self-attendance button[aria-pressed="true"] {
+    outline:2px solid currentColor;outline-offset:-3px;
+  }
+  [data-medical-theme="dark"] #compact-nav #compact-add {display:none}
+  [data-medical-theme="dark"] #compact-nav #compact-attendance {display:grid}
 }
 </style>
 </body></html>
