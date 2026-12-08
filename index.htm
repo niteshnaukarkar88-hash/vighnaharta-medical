@@ -1507,7 +1507,7 @@ function ledgerRow(coll,d){
  details.textContent=[r.date,type,main?(r.mode?t(reportModes[r.mode]??r.mode):''):r.note].filter(Boolean).join(' · ');
  info.append(name,details);
  const amount=document.createElement('strong');amount.className='ledger-entry-amount';
- amount.textContent=r.amount==null?'—':fmt(Number(r.amount));
+ amount.textContent=r.amount==null?'—':'₹'+Number(r.amount).toLocaleString('en-IN',{maximumFractionDigits:2});
  line.append(icon,info,amount);
  if(owner){const bar=document.createElement('div');bar.className='buttons';const edit=document.createElement('button');edit.type='button';edit.textContent=t('Edit');edit.onclick=()=>{if(main){editMain=d.id;for(const k of ['date','type','note','mode','amount'])el('cm-'+k).value=r[k]}else{editStock=d.id;for(const k of ['date','name','type','note','amount'])el('cs-'+k).value=r[k]||'';renderStockistPicker()}if(main){refreshPayment();financeExpenseFields(r)}el(prefix+'-submit').textContent=t('बदल सेव्ह करा');el(prefix+'-cancel').classList.remove('hidden');history.pushState(null,'',main?'#ledger-panel':'#stock-panel');navigateWorkspace(false);el('cloud-'+(main?'main':'stock')+'-form').scrollIntoView({behavior:'smooth'})};const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent=t('काढा');del.onclick=async()=>{if(confirm(t('ही Cloud नोंद कायमची काढायची?')))try{await deleteDoc(doc(db,coll,d.id))}catch(e){safeError(e)}};bar.append(edit,del);line.append(bar)}
  return line;
