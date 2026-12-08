@@ -1073,6 +1073,44 @@ body[data-signed-in=true] #view-fab{display:grid}
 <section><button type="button" onclick="window.print()" class="secondary">खाता प्रिंट करा</button></section></div></div><button type="button" id="view-fab" aria-label="नवीन व्यवहार">+</button></main><script>
 (() => {
   const english = {
+  "तारीख बदलली आहे. पेज पुन्हा उघडा.": "The date changed. Reopen the page.",
+  "सर्व विभाग उपलब्ध. रक्कम नोंदींनुसार आहे.": "All sections are available. Amounts are based on recorded entries.",
+  "सर्व विभाग लोड झाल्यावर एकत्र हिशोब दिसेल.": "Combined accounts will appear when all sections finish loading.",
+  "पगार पेमेंट वाचता आले नाही:": "Could not read salary payments:",
+  "या महिन्यात नोंदवलेली सुरुवातीची बाकी": "Opening Balance Recorded This Month",
+  "आपले नाव": "Your Name",
+  "रिपोर्ट प्रकार": "Report Type",
+  "व्यवहाराची पाने": "Transaction Pages",
+  "✚ विघ्नहर्ता मेडिकल • Advanced Test": "✚ Vighnaharta Medical • Advanced Test",
+  "← जुने खाते": "← Previous Ledger",
+  "📷 विघ्नहर्ता • Smart Bill Scanner": "📷 Vighnaharta • Smart Bill Scanner",
+  "✕ बंद": "✕ Close",
+  "बिलाचा प्रकार": "Bill Type",
+  "🟡 खरेदी बिल (Purchase)": "🟡 Purchase Bill",
+  "🔵 विक्री बिल (Sales)": "🔵 Sales Bill",
+  "एकाच बिलाचे अनेक फोटो जोडा. OCR मजकूर तपासल्याशिवाय स्टॉकमध्ये कोणतीही नोंद होणार नाही.": "Add multiple photos of the same bill. Review the OCR text before recording stock.",
+  "📸 कॅमेरा": "📸 Camera",
+  "🖼️ गॅलरी (अनेक फोटो)": "🖼️ Gallery (Multiple Photos)",
+  "सर्व फोटो काढा": "Remove All Photos",
+  "0 फोटो निवडले": "0 Photos Selected",
+  "बिलाचे फोटो": "Bill Photos",
+  "🔎 सर्व पानांचे OCR करा": "🔎 Run OCR on All Pages",
+  "मजकूर कॉपी": "Copy Text",
+  "TXT डाउनलोड": "Download TXT",
+  "OCR साठी इंटरनेट आवश्यक आहे. फोटो या टेस्ट स्कॅनरमधून सर्व्हरवर सेव्ह केले जात नाहीत; OCR लायब्ररीच्या प्रक्रियेसाठी प्रतिमा वापरली जाऊ शकते.": "OCR needs internet access. This test scanner does not save photos to a server, but the OCR library may use images for processing.",
+  "ओळखलेला मजकूर (दुरुस्त करता येईल)": "Recognised Text (Editable)",
+  "⚠️ हा स्वतंत्र सुरक्षित स्कॅनर आहे. OCR थेट खरेदी/विक्री/पेमेंट नोंदी सेव्ह करत नाही. बिल नंबर, बॅच, प्रमाण, दर आणि GST स्वतः पडताळा.": "⚠️ This standalone scanner does not save purchases, sales or payments directly. Verify the invoice number, batch, quantity, rate and GST.",
+  "▣ QR / Barcode स्कॅन": "▣ QR / Barcode Scan",
+  "स्कॅनिंगचा प्रकार": "Scan Type",
+  "औषधांचा बारकोड, QR कोड किंवा बिलावरील कोड स्कॅन करा. कॅमेरा किंवा गॅलरी वापरू शकता.": "Scan a medicine barcode, QR code or bill code using the camera or gallery.",
+  "🖼️ गॅलरी फोटो": "🖼️ Gallery Photo",
+  "📸 फोटो काढा": "📸 Take Photo",
+  "स्कॅनिंग सुरू करण्यासाठी पर्याय निवडा.": "Choose an option to start scanning.",
+  "स्कॅन झालेला कोड / लिंक / मजकूर": "Scanned Code / Link / Text",
+  "कॉपी करा": "Copy",
+  "CSV डाउनलोड": "Download CSV",
+  "साफ करा": "Clear",
+  "सुरक्षेसाठी स्कॅन केलेली लिंक आपोआप उघडली जाणार नाही. हा कोड स्टॉकमध्ये थेट बदल करत नाही. BarcodeDetector उपलब्ध नसल्यास Chrome अपडेट करा किंवा बिलाचा OCR वापरा.": "For safety, scanned links do not open automatically. This code does not change stock directly. If BarcodeDetector is unavailable, update Chrome or use bill OCR.",
   "CSV बॅकअप डाउनलोड": "Download CSV Backup",
   "Cloud कनेक्शन तपासत आहे…": "Checking cloud connection…",
   "Cloud च्या स्थानिक कॅशवरून रिपोर्ट. ताज्या सर्व नोंदी उपलब्ध असतीलच असे नाही.": "This report uses cached cloud data. Some recent entries may be missing.",
@@ -1515,6 +1553,52 @@ body[data-signed-in=true] #view-fab{display:grid}
   "Owner": "Owner"
 };
   const hindi = {
+  "तारीख बदलली आहे. पेज पुन्हा उघडा.": "तारीख बदल गई है। पेज दोबारा खोलें।",
+  "सर्व विभाग उपलब्ध. रक्कम नोंदींनुसार आहे.": "सभी अनुभाग उपलब्ध हैं। राशियाँ दर्ज नोंदों पर आधारित हैं।",
+  "सर्व विभाग लोड झाल्यावर एकत्र हिशोब दिसेल.": "सभी अनुभाग लोड होने पर संयुक्त हिसाब दिखाई देगा।",
+  "पगार पेमेंट वाचता आले नाही:": "वेतन भुगतान की नोंदें पढ़ी नहीं जा सकीं:",
+  "या महिन्यात नोंदवलेली सुरुवातीची बाकी": "इस महीने दर्ज शुरुआती बकाया",
+  "आपले नाव": "आपका नाम",
+  "रिपोर्ट प्रकार": "रिपोर्ट का प्रकार",
+  "व्यवहाराची पाने": "लेनदेन के पेज",
+  "✚ विघ्नहर्ता मेडिकल • Advanced Test": "✚ विघ्नहर्ता मेडिकल • उन्नत परीक्षण",
+  "← जुने खाते": "← पिछला खाता",
+  "📷 विघ्नहर्ता • Smart Bill Scanner": "📷 विघ्नहर्ता • स्मार्ट बिल स्कैनर",
+  "✕ बंद": "✕ बंद करें",
+  "बिलाचा प्रकार": "बिल का प्रकार",
+  "🟡 खरेदी बिल (Purchase)": "🟡 खरीद बिल",
+  "🔵 विक्री बिल (Sales)": "🔵 बिक्री बिल",
+  "एकाच बिलाचे अनेक फोटो जोडा. OCR मजकूर तपासल्याशिवाय स्टॉकमध्ये कोणतीही नोंद होणार नाही.": "एक ही बिल की कई तस्वीरें जोड़ें। स्टॉक दर्ज करने से पहले OCR टेक्स्ट जाँचें।",
+  "📸 कॅमेरा": "📸 कैमरा",
+  "🖼️ गॅलरी (अनेक फोटो)": "🖼️ गैलरी (कई तस्वीरें)",
+  "सर्व फोटो काढा": "सभी तस्वीरें हटाएँ",
+  "0 फोटो निवडले": "0 तस्वीरें चुनी गईं",
+  "बिलाचे फोटो": "बिल की तस्वीरें",
+  "🔎 सर्व पानांचे OCR करा": "🔎 सभी पन्नों पर OCR चलाएँ",
+  "मजकूर कॉपी": "टेक्स्ट कॉपी करें",
+  "TXT डाउनलोड": "TXT डाउनलोड करें",
+  "OCR साठी इंटरनेट आवश्यक आहे. फोटो या टेस्ट स्कॅनरमधून सर्व्हरवर सेव्ह केले जात नाहीत; OCR लायब्ररीच्या प्रक्रियेसाठी प्रतिमा वापरली जाऊ शकते.": "OCR के लिए इंटरनेट चाहिए। यह परीक्षण स्कैनर तस्वीरें सर्वर पर नहीं सहेजता, लेकिन OCR लाइब्रेरी उन्हें प्रोसेस कर सकती है।",
+  "ओळखलेला मजकूर (दुरुस्त करता येईल)": "पहचाना गया टेक्स्ट (संपादन योग्य)",
+  "⚠️ हा स्वतंत्र सुरक्षित स्कॅनर आहे. OCR थेट खरेदी/विक्री/पेमेंट नोंदी सेव्ह करत नाही. बिल नंबर, बॅच, प्रमाण, दर आणि GST स्वतः पडताळा.": "⚠️ यह अलग स्कैनर सीधे खरीद, बिक्री या भुगतान दर्ज नहीं करता। बिल नंबर, बैच, मात्रा, दर और GST स्वयं जाँचें।",
+  "▣ QR / Barcode स्कॅन": "▣ QR / बारकोड स्कैन",
+  "स्कॅनिंगचा प्रकार": "स्कैन का प्रकार",
+  "औषधांचा बारकोड, QR कोड किंवा बिलावरील कोड स्कॅन करा. कॅमेरा किंवा गॅलरी वापरू शकता.": "कैमरे या गैलरी से दवा का बारकोड, QR कोड या बिल का कोड स्कैन करें।",
+  "🖼️ गॅलरी फोटो": "🖼️ गैलरी की तस्वीर",
+  "📸 फोटो काढा": "📸 तस्वीर लें",
+  "स्कॅनिंग सुरू करण्यासाठी पर्याय निवडा.": "स्कैन शुरू करने के लिए विकल्प चुनें।",
+  "स्कॅन झालेला कोड / लिंक / मजकूर": "स्कैन किया गया कोड / लिंक / टेक्स्ट",
+  "कॉपी करा": "कॉपी करें",
+  "CSV डाउनलोड": "CSV डाउनलोड करें",
+  "साफ करा": "साफ़ करें",
+  "सुरक्षेसाठी स्कॅन केलेली लिंक आपोआप उघडली जाणार नाही. हा कोड स्टॉकमध्ये थेट बदल करत नाही. BarcodeDetector उपलब्ध नसल्यास Chrome अपडेट करा किंवा बिलाचा OCR वापरा.": "सुरक्षा के लिए स्कैन किए गए लिंक अपने आप नहीं खुलेंगे। इस कोड से स्टॉक सीधे नहीं बदलता। BarcodeDetector उपलब्ध न हो तो Chrome अपडेट करें या बिल का OCR इस्तेमाल करें।",
+  "Cloud च्या स्थानिक कॅशवरून रिपोर्ट. ताज्या सर्व नोंदी उपलब्ध असतीलच असे नाही.": "रिपोर्ट स्थानीय कैश पर आधारित है। हाल की सभी नोंदें उपलब्ध हों, यह ज़रूरी नहीं।",
+  "ऑफलाइन असताना सिंक बाकी असू शकते. सर्व्हरशी सिंक झाल्याची खात्री होईपर्यंत ब्राउझर डेटा साफ करू नका. जुने CSV बॅकअप स्वतंत्र सुरक्षित ठिकाणी ठेवा.": "ऑफ़लाइन नोंदों का सिंक बाकी हो सकता है। सर्वर पर सिंक होने तक ब्राउज़र डेटा न हटाएँ। पुराने CSV बैकअप सुरक्षित जगह रखें।",
+  "निव्वळ जमा-खर्चासाठी जमा-खर्च खात्यातील प्राप्ती आणि खर्च वापरले आहेत. स्टॉकिस्ट पेमेंट स्वतंत्रपणे दाखवले आहे.": "शुद्ध जमा–खर्च खाते की प्राप्ति और खर्च से निकाला गया है। स्टॉकिस्ट भुगतान अलग दिखाया गया है।",
+  "नोंद जतन झाली नाही. ब्राउझरची स्टोरेज परवानगी आणि उपलब्ध जागा तपासा.": "नोंद सहेजी नहीं जा सकी। ब्राउज़र की अनुमति और उपलब्ध जगह जाँचें।",
+  "या ब्राउझरमधली हजेरी किंवा पगाराची माहिती वाचता आली नाही.": "इस ब्राउज़र की हाज़िरी या वेतन की जानकारी पढ़ी नहीं जा सकी।",
+  "या ब्राउझरमधल्या हजेरीच्या नोंदी वाचता आल्या नाहीत.": "इस ब्राउज़र की हाज़िरी की नोंदें पढ़ी नहीं जा सकीं।",
+  "आहे. ती पेमेंटच्या आकड्यांपासून स्वतंत्र आहे.": "यह भुगतान के आँकड़ों से अलग दिखाया गया है।",
+  "क्लाउड कॅश व कॉपी बाकी असलेल्या स्थानिक नोंदींवरून रिपोर्ट. रविवार सुट्टीत धरले आहेत. पगाराची माहिती पूर्ण असलेल्या महिन्यांचे आकडे दाखवले आहेत.": "रिपोर्ट क्लाउड कैश और कॉपी की प्रतीक्षा कर रही स्थानीय नोंदों पर आधारित है। रविवार अवकाश है। केवल पूर्ण वेतन जानकारी वाले महीनों के आँकड़े दिखाए गए हैं।",
   "CSV बॅकअप डाउनलोड": "CSV बैकअप डाउनलोड करें",
   "Cloud कनेक्शन तपासत आहे…": "क्लाउड कनेक्शन जाँचा जा रहा है…",
   "Cloud च्या स्थानिक कॅशवरून रिपोर्ट. ताज्या सर्व नोंदी उपलब्ध असतीलच असे नाही.": "रिपोर्ट स्थानीय कैश पर आधारित है। हाल की सभी नोंदें उपलब्ध हों, यह ज़रूरी नहीं।",
@@ -1995,7 +2079,7 @@ body[data-signed-in=true] #view-fab{display:grid}
 })();
 </script>
 <script>
-window.setTimeout(()=>{const msg=document.getElementById('login-error');if(!window.medicalAppReady&&!msg.textContent)msg.textContent='अॅप लोड झाले नाही. इंटरनेट तपासा आणि GitHub Pages वरील अॅपची लिंक Chrome मध्ये उघडा.'},15000);
+window.setTimeout(()=>{const msg=document.getElementById('login-error');if(!window.medicalAppReady&&!msg.textContent)msg.textContent=window.ledgerLanguage.t('अॅप लोड झाले नाही. इंटरनेट तपासा आणि GitHub Pages वरील अॅपची लिंक Chrome मध्ये उघडा.')},15000);
 </script><script type="module">
 import {initializeApp,deleteApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,initializeAuth,inMemoryPersistence,createUserWithEmailAndPassword,deleteUser,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
@@ -2929,7 +3013,7 @@ el('self-attendance-form').onsubmit=async event=>{
  event.preventDefault();
  if(!user||owner||attendanceRequestBusy||!attendanceRequestReady)return;
  const uid=user.uid,date=attendanceRequestDate,value=el('self-attendance-value').value,shift=el('self-attendance-shift').value;
- if(date!==todayInWardha()){el('self-attendance-state').textContent='तारीख बदलली आहे. पेज पुन्हा उघडा.';return;}
+ if(date!==todayInWardha()){el('self-attendance-state').textContent=t('तारीख बदलली आहे. पेज पुन्हा उघडा.');return;}
  if(!['present','absent'].includes(value)||!Object.hasOwn(shiftTitles,shift))return;
  attendanceRequestBusy=true;
  el('self-attendance-send').disabled=true;
@@ -3521,7 +3605,7 @@ function renderStockMonthly(){
   ['महिन्याचे पेमेंट',total.payments],
   ['महिनाअखेर बाकी',total.stockBalance]
  ];
- if(total.stockOpening)cards.splice(1,0,['या महिन्यात नोंदवलेली सुरुवातीची बाकी',total.stockOpening]);
+ if(total.stockOpening)cards.splice(1,0,[t('या महिन्यात नोंदवलेली सुरुवातीची बाकी'),total.stockOpening]);
  for(const [label,amount] of cards){
   const tile=document.createElement('div'), value=document.createElement('strong');
   tile.className='tile';value.textContent=reportMoney(amount);tile.append(t(label),value);values.append(tile);
@@ -3811,8 +3895,8 @@ function renderFinanceSummary(){
  for(const [id,value]of [['income',stats.income],['shop',stats.shop],['stock',stats.stockPaid],['salary',stats.salaryPaid],['expense',stats.expense],['net',stats.net]])el('finance-'+id).textContent=complete?financeMoney(value):'—';
  el('finance-stock-due').textContent=reportSources.get('stockistTransactions')?financeMoney(stats.stockDue):'—';
  el('finance-salary-due').textContent=complete&&!unknown?financeMoney(salaryDue):'—';
- el('finance-state').textContent=notes.length?notes.join(' '):'सर्व विभाग उपलब्ध. रक्कम नोंदींनुसार आहे.';
- el('finance-formula').textContent=complete?financeMoney(stats.income)+' − '+financeMoney(stats.expense)+' = '+financeMoney(stats.net):'सर्व विभाग लोड झाल्यावर एकत्र हिशोब दिसेल.';
+ el('finance-state').textContent=notes.length?notes.join(' '):t('सर्व विभाग उपलब्ध. रक्कम नोंदींनुसार आहे.');
+ el('finance-formula').textContent=complete?financeMoney(stats.income)+' − '+financeMoney(stats.expense)+' = '+financeMoney(stats.net):t('सर्व विभाग लोड झाल्यावर एकत्र हिशोब दिसेल.');
  el('finance-net').dataset.negative=String(stats.net<0);
  el('finance-payroll-details').replaceChildren();
  for(const row of rows){const p=document.createElement('p');p.className='muted';p.textContent=row.name+' · कपातीनंतर देय '+financeMoney(row.due)+' · दिला '+financeMoney(row.paid)+' · बाकी '+financeMoney(row.unpaid)+(row.excess?' · जास्त दिला '+financeMoney(row.excess):'');el('finance-payroll-details').append(p)}
@@ -3874,7 +3958,7 @@ function watchSalaryPayments(){
  unsubs.push(onSnapshot(collection(db,'attendanceAccounts',uid,'salaryPayments'),{includeMetadataChanges:true},snap=>{
   if(user?.uid!==uid||!owner)return;
   const allPayments=snap.docs.map(d=>({...d.data(),id:d.id}));salaryPayments=allPayments.filter(validSalaryPayment);salaryPaymentsInvalid=allPayments.length-salaryPayments.length;salaryPaymentsMeta=snap.metadata;salaryPaymentsError='';
-  el('salary-payment-state').textContent=snap.metadata.hasPendingWrites?'पगार पेमेंट: सिंक बाकी.':snap.metadata.fromCache?'पगार पेमेंट: स्थानिक कॅश; सर्व्हर पडताळणी बाकी.':'पगार पेमेंट: सर्व्हरशी सिंक झाले.';
+  el('salary-payment-state').textContent=snap.metadata.hasPendingWrites?t('पगार पेमेंट: सिंक बाकी.'):snap.metadata.fromCache?t('पगार पेमेंट: स्थानिक कॅश; सर्व्हर पडताळणी बाकी.'):t('पगार पेमेंट: सर्व्हरशी सिंक झाले.');
   salaryPaymentPeople();renderSalaryPaymentHistory();renderAttendancePaySummary();financePaymentChoices();renderFinanceSummary();
  },error=>{if(user?.uid!==uid)return;salaryPaymentsError=error.code||error.message;salaryPaymentsMeta=null;renderAttendancePaySummary();el('salary-payment-state').textContent='पगार पेमेंट वाचता आले नाही: '+salaryPaymentsError;renderFinanceSummary()}));
 }
@@ -4619,6 +4703,8 @@ window.addEventListener('ledger-language-change', () => {
   for (const [id, {key,suffix}] of localizedMessages) el(id).textContent = t(key) + suffix;
   if (!user) return;
   renderCloudIdentity();
+  renderAttendanceSync();
+  renderFinanceSummary();
   el('cm-submit').textContent = t(editMain ? 'बदल सेव्ह करा' : 'Cloud मध्ये नोंद सेव्ह करा');
   el('cs-submit').textContent = t(editStock ? 'बदल सेव्ह करा' : 'Cloud मध्ये नोंद सेव्ह करा');
   for (const [collectionName, {docs,metadata}] of localizedSnapshots) display(collectionName, docs, metadata);
