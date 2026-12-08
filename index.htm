@@ -658,6 +658,11 @@ body[data-signed-in=true] #view-fab{display:grid}
       <label class="language-control"><span>भाषा</span>
         <select id="app-language" aria-label="भाषा"><option value="mr">मराठी</option><option value="en">English</option></select>
       </label>
+      <label class="workspace-view-control"><span id="workspace-view-label">व्ह्यू</span>
+        <select id="workspace-view" aria-labelledby="workspace-view-label">
+          <option value="auto">ऑटो</option><option value="mobile">मोबाईल</option><option value="pc">PC</option>
+        </select>
+      </label>
       <button id="header-more" type="button" aria-label="अधिक" aria-controls="app-nav" aria-expanded="false">⋯</button>
       <button id="medical-account-toggle" class="secondary" type="button" aria-label="खाते आणि सिंक" aria-controls="account-panel" aria-expanded="false">●</button>
       <button id="medical-theme-toggle" type="button" aria-label="लाईट मोड" title="लाईट मोड">☀</button>
@@ -4974,6 +4979,73 @@ document.getElementById('medical-account-toggle').addEventListener('click',event
  }
 }
 </style>
+<style id="workspace-views">
+@media screen {
+.workspace-view-control {display:flex;align-items:center;gap:4px;margin:0;font-size:12px}
+.workspace-view-control select {width:auto;margin:0;padding:3px 5px;min-height:33px;font-size:12px}
+[data-workspace-view=mobile] .header-date,[data-workspace-view=mobile] .workspace-view-control>span {display:none}
+[data-workspace-view=mobile] main {max-width:620px;margin-inline:auto}
+[data-workspace-view=mobile] body[data-signed-in=true] main{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+[data-workspace-view=mobile] #cloud-panel:not(.hidden){grid-template-columns:minmax(0,1fr);gap:12px}
+[data-workspace-view=mobile] #app-nav:not(.compact-open){display:none}
+[data-workspace-view=mobile] #app-nav.compact-open{display:grid;position:fixed;grid-template-columns:repeat(2,minmax(0,1fr));z-index:39;inset:auto 8px calc(72px + env(safe-area-inset-bottom));min-height:0;max-height:58vh;overflow:auto;margin:0}
+[data-workspace-view=mobile] #compact-nav{position:fixed;inset:auto 0 0;z-index:40;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:4px;padding:5px 6px calc(5px + env(safe-area-inset-bottom));border-top:1px solid var(--relief-edge);border-radius:18px 18px 0 0}
+[data-workspace-view=mobile] #compact-nav :is(a,button){display:grid;place-items:center;min-width:0;min-height:46px;margin:0;padding:3px;background:transparent;color:var(--relief-ink);text-decoration:none;font-size:12px}
+[data-workspace-view=mobile] #compact-nav a[aria-current]{background:var(--relief-blue)}
+[data-workspace-view=mobile][data-medical-theme=dark] #compact-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+[data-workspace-view=mobile][data-medical-theme=dark] #compact-nav :is(#compact-more,#compact-add),[data-workspace-view=mobile][data-medical-theme=light] #compact-attendance{display:none}
+[data-workspace-view=mobile][data-medical-theme=dark] body[data-signed-in=true]:not([data-attendance-only=true]) #header-more{display:inline-grid;place-items:center;margin:0;min-height:33px;padding:3px 7px}
+[data-workspace-view=mobile][data-medical-theme=dark] #app-nav.compact-open{inset:calc(var(--header-height) + 6px) 8px auto}
+[data-workspace-view=mobile] #dashboard-panel .dashboard-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+[data-workspace-view=mobile] :is(#cloud-main-form,#cloud-stock-form,.finance-featured){grid-template-columns:minmax(0,1fr)}
+[data-workspace-view=pc] main{max-width:1500px}
+[data-workspace-view=pc] #cloud-panel:not(.hidden){display:grid;grid-template-columns:minmax(92px,17%) minmax(0,1fr);gap:clamp(8px,2vw,24px)}
+[data-workspace-view=pc] #app-nav:not(.compact-open){display:flex;position:sticky;top:calc(var(--header-height) + 8px);flex-direction:column;align-items:stretch;min-height:0;overflow:visible;margin:0;padding:5px}
+[data-workspace-view=pc] #app-nav a{white-space:normal;overflow-wrap:anywhere;padding:7px 5px}
+[data-workspace-view=pc] :is(#compact-nav,#header-more){display:none!important}
+[data-workspace-view=pc] :is(#ledger-panel,#stock-panel) .ledger-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+[data-workspace-view=pc] :is(#cloud-main-form,#cloud-stock-form,#main-records-page,#stock-records-page)[hidden]{display:block!important}
+[data-workspace-view=pc] :is(#cloud-main-form,#cloud-stock-form)[hidden]{display:grid!important}
+[data-workspace-view=pc] #recent-stock{display:none}
+[data-workspace-view=pc] body[data-attendance-only=true] #cloud-panel:not(.hidden){grid-template-columns:minmax(0,1fr)}
+@media(max-width:600px){
+ .header-preferences{flex-wrap:wrap;justify-content:flex-end}
+ [data-workspace-view=pc] :is(#ledger-panel,#stock-panel) .ledger-layout{grid-template-columns:minmax(0,1fr)}
+}
+}
+@media print{.workspace-view-control{display:none!important}}
+</style>
+<script>(() => {
+ const root=document.documentElement;
+ const picker=document.getElementById('workspace-view');
+ const key='vighnaharta-workspace-view';
+ const viewport=matchMedia('(max-width:849px), (pointer:coarse) and (max-width:1100px)');
+ try {
+  const saved=localStorage.getItem(key);
+  if(['auto','mobile','pc'].includes(saved))picker.value=saved;
+ } catch {}
+ function applyView(){
+  const choice=picker.value;
+  root.dataset.workspaceView=choice==='auto'?(viewport.matches?'mobile':'pc'):choice;
+  const nav=document.getElementById('app-nav');
+  nav.classList.remove('compact-open');
+  for(const id of ['compact-more','header-more'])document.getElementById(id).setAttribute('aria-expanded','false');
+ }
+ function labelView(){
+  const english=root.lang==='en';
+  document.getElementById('workspace-view-label').textContent=english?'Layout':'व्ह्यू';
+  picker.options[0].textContent=english?'Auto':'ऑटो';
+  picker.options[1].textContent=english?'Mobile':'मोबाईल';
+ }
+ picker.addEventListener('change',()=>{
+  applyView();
+  try{localStorage.setItem(key,picker.value)}catch{}
+ });
+ viewport.addEventListener('change',applyView);
+ window.addEventListener('ledger-language-change',labelView);
+ applyView();
+ labelView();
+})();</script>
 </body></html>
 
 
