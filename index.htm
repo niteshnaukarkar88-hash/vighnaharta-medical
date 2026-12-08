@@ -1073,6 +1073,10 @@ body[data-signed-in=true] #view-fab{display:grid}
 <section><button type="button" onclick="window.print()" class="secondary">खाता प्रिंट करा</button></section></div></div><button type="button" id="view-fab" aria-label="नवीन व्यवहार">+</button></main><script>
 (() => {
   const english = {
+    "फोटो लहान करून पुन्हा निवडा.": "Use a smaller photo and try again.",
+    "आधी कॅमेऱ्यातून फोटो घ्या.": "Take a photo with the camera first.",
+    "कॅमेरा उपलब्ध नाही.": "Camera is unavailable.",
+    "सेव्ह केल्याची वेळ": "Saved at",
   "तारीख बदलली आहे. पेज पुन्हा उघडा.": "The date changed. Reopen the page.",
   "सर्व विभाग उपलब्ध. रक्कम नोंदींनुसार आहे.": "All sections are available. Amounts are based on recorded entries.",
   "सर्व विभाग लोड झाल्यावर एकत्र हिशोब दिसेल.": "Combined accounts will appear when all sections finish loading.",
@@ -1553,6 +1557,10 @@ body[data-signed-in=true] #view-fab{display:grid}
   "Owner": "Owner"
 };
   const hindi = {
+    "फोटो लहान करून पुन्हा निवडा.": "छोटी तस्वीर से दोबारा कोशिश करें।",
+    "आधी कॅमेऱ्यातून फोटो घ्या.": "पहले कैमरे से तस्वीर लें।",
+    "कॅमेरा उपलब्ध नाही.": "कैमरा उपलब्ध नहीं है।",
+    "सेव्ह केल्याची वेळ": "सहेजने का समय",
   "तारीख बदलली आहे. पेज पुन्हा उघडा.": "तारीख बदल गई है। पेज दोबारा खोलें।",
   "सर्व विभाग उपलब्ध. रक्कम नोंदींनुसार आहे.": "सभी अनुभाग उपलब्ध हैं। राशियाँ दर्ज नोंदों पर आधारित हैं।",
   "सर्व विभाग लोड झाल्यावर एकत्र हिशोब दिसेल.": "सभी अनुभाग लोड होने पर संयुक्त हिसाब दिखाई देगा।",
@@ -2075,7 +2083,90 @@ body[data-signed-in=true] #view-fab{display:grid}
     updateStatic();
     window.dispatchEvent(new Event('ledger-language-change'));
   });
-  window.ledgerLanguage = {t, locale};
+  const csvColumns = {
+  "Date": [
+    "तारीख",
+    "तारीख"
+  ],
+  "Type": [
+    "प्रकार",
+    "प्रकार"
+  ],
+  "Description": [
+    "तपशील",
+    "विवरण"
+  ],
+  "Mode": [
+    "पेमेंट माध्यम",
+    "भुगतान का माध्यम"
+  ],
+  "Amount": [
+    "रक्कम",
+    "राशि"
+  ],
+  "ID": [
+    "नोंद क्रमांक",
+    "रिकॉर्ड आईडी"
+  ],
+  "Expense Category": [
+    "खर्चाचा प्रकार",
+    "खर्च की श्रेणी"
+  ],
+  "Linked Payment ID": [
+    "जोडलेल्या पेमेंटचा क्रमांक",
+    "जुड़े भुगतान की आईडी"
+  ],
+  "Stockist": [
+    "स्टॉकिस्ट",
+    "स्टॉकिस्ट"
+  ],
+  "Bill/Details": [
+    "बिल / तपशील",
+    "बिल / विवरण"
+  ],
+  "Staff ID": [
+    "कर्मचारी क्रमांक",
+    "कर्मचारी आईडी"
+  ],
+  "Staff": [
+    "कर्मचारी",
+    "कर्मचारी"
+  ],
+  "Salary Month": [
+    "पगार महिना",
+    "वेतन का महीना"
+  ],
+  "Note": [
+    "शेरा",
+    "टिप्पणी"
+  ],
+  "Invoice": [
+    "बिल क्रमांक",
+    "बिल नंबर"
+  ],
+  "Party": [
+    "पुरवठादार / ग्राहक",
+    "आपूर्तिकर्ता / ग्राहक"
+  ],
+  "Total": [
+    "एकूण",
+    "कुल"
+  ],
+  "Payment": [
+    "पेमेंट",
+    "भुगतान"
+  ],
+  "Ledger Linked": [
+    "हिशोबाशी जोडले",
+    "खाते से जुड़ा"
+  ],
+  "Items": [
+    "वस्तू",
+    "वस्तुएँ"
+  ]
+};
+  const csvHeaders = columns => columns.map(column => language === 'en' ? column : csvColumns[column]?.[language === 'hi' ? 1 : 0] ?? column);
+  window.ledgerLanguage = {t, locale, csvHeaders};
 })();
 </script>
 <script>
@@ -2268,8 +2359,8 @@ el('month-filter').value=new Date().toLocaleDateString('en-CA').slice(0,7);el('m
 el('dashboard-stock-month').value=el('month-filter').value;
 el('dashboard-stock-month').onchange=()=>{el('month-filter').value=el('dashboard-stock-month').value;updateDashboard()};
 function downloadCSV(rows,name){const csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(typeof x==='string'&&/^[\s]*[=+@-]/.test(x)?"'"+x:(x??'')).replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
-el('export-main').onclick=()=>downloadCSV([['Date','Type','Description','Mode','Amount','ID','Expense Category','Linked Payment ID'],...cloudMain.map(r=>[r.date,r.type,r.note,r.mode,r.amount,r.id,r.expenseCategory,r.linkedPaymentId])],'Vighnaharta_Khata_Cloud.csv');
-el('export-stock').onclick=()=>downloadCSV([['Date','Stockist','Type','Bill/Details','Amount','ID'],...cloudStock.map(r=>[r.date,r.name,r.type,r.note,r.amount,r.id])],'Vighnaharta_Stockist_Cloud.csv');
+el('export-main').onclick=()=>downloadCSV([window.ledgerLanguage.csvHeaders(['Date','Type','Description','Mode','Amount','ID','Expense Category','Linked Payment ID']),...cloudMain.map(r=>[r.date,r.type,r.note,r.mode,r.amount,r.id,r.expenseCategory,r.linkedPaymentId])],'Vighnaharta_Khata_Cloud.csv');
+el('export-stock').onclick=()=>downloadCSV([window.ledgerLanguage.csvHeaders(['Date','Stockist','Type','Bill/Details','Amount','ID']),...cloudStock.map(r=>[r.date,r.name,r.type,r.note,r.amount,r.id])],'Vighnaharta_Stockist_Cloud.csv');
 function ledgerRow(coll,d){
  const main=coll==='transactions',prefix=main?'cm':'cs';
  const r=d.data(),line=document.createElement('div');
@@ -2868,7 +2959,7 @@ function openSelfAttendance(){
   savedLabel.hidden=!submittedAt;
   if(submittedAt){
    const when=new Intl.DateTimeFormat(locale(),{dateStyle:'short',timeStyle:'medium',timeZone:'Asia/Kolkata'}).format(submittedAt);
-   savedLabel.textContent=(entry.value==='present'?'हजर':'गैरहजर')+' · सेव्ह केल्याची वेळ '+when;
+   savedLabel.textContent=t(entry.value==='present'?'हजर':'गैरहजर')+' · '+t('सेव्ह केल्याची वेळ')+' '+when;
   }
   attendanceRequestReady=!snapshot.exists()&&!snapshot.metadata.fromCache&&!snapshot.metadata.hasPendingWrites;
   el('self-attendance-send').disabled=!attendanceRequestReady||attendanceRequestBusy;
@@ -3005,7 +3096,7 @@ function attendancePhoto(image,time){
   context.fillStyle='#fff';
   context.fillText(attendancePhotoStamp(time),4,Math.max(6,canvas.height-13),Math.max(1,canvas.width-8));
   const photo=canvas.toDataURL('image/jpeg',0.6);
-  if(!photo.startsWith('data:image/jpeg;base64,')||photo.length>140000)throw new Error('फोटो लहान करून पुन्हा निवडा.');
+  if(!photo.startsWith('data:image/jpeg;base64,')||photo.length>140000)throw new Error(t('फोटो लहान करून पुन्हा निवडा.'));
   return photo;
 
 }
@@ -3019,7 +3110,7 @@ el('self-attendance-form').onsubmit=async event=>{
  el('self-attendance-send').disabled=true;
  try{
   const photo=value==='present'?attendanceCapture:'';
-  if(value==='present'&&!photo)throw new Error('आधी कॅमेऱ्यातून फोटो घ्या.');
+  if(value==='present'&&!photo)throw new Error(t('आधी कॅमेऱ्यातून फोटो घ्या.'));
   await setDoc(requestRef(uid,date,shift),{uid,date,shift,value,photo,review:'pending',submittedAt:serverTimestamp()});
   if(user?.uid===uid&&el('self-attendance-shift').value===shift)stopAttendanceCamera(true);
  }catch(error){
@@ -3989,7 +4080,7 @@ el('finance-export').onclick=()=>{
  downloadCSV([['विघ्नहर्ता मेडिकल — एकत्र मासिक जमा-खर्च'],['महिना',stats.month],['स्थिती',el('finance-state').textContent],['प्रकार','रक्कम ₹'],...['income','shop','stockPaid','salaryPaid','expense','net','stockDue'].map((key,i)=>[['जमा','दुकानखर्च / न वर्गीकृत खर्च','स्टॉकिस्ट पेमेंट','दिलेला पगार','एकूण खर्च','निव्वळ जमा-खर्च','स्टॉकिस्ट महिनाअखेर बाकी'][i],stats[key]/100]),['पगार बाकी — उपलब्ध माहिती',el('finance-salary-due').textContent],['सूचना','निव्वळ जमा-खर्च म्हणजे नफा किंवा खात्याची अंतिम शिल्लक नाही.']], 'Vighnaharta_Combined_'+stats.month+'.csv');
 };
 el('finance-print').onclick=()=>{document.body.classList.add('finance-print');try{window.print()}finally{document.body.classList.remove('finance-print')}};
-el('salary-payment-export').onclick=()=>{if(owner)downloadCSV([['ID','Date','Staff ID','Staff','Salary Month','Mode','Amount','Note'],...salaryPayments.map(r=>[r.id,r.date,r.staffId,r.staffName,r.salaryMonth,r.mode,r.amount,r.note])],'Vighnaharta_Salary_Payments.csv')};
+el('salary-payment-export').onclick=()=>{if(owner)downloadCSV([window.ledgerLanguage.csvHeaders(['ID','Date','Staff ID','Staff','Salary Month','Mode','Amount','Note']),...salaryPayments.map(r=>[r.id,r.date,r.staffId,r.staffName,r.salaryMonth,r.mode,r.amount,r.note])],'Vighnaharta_Salary_Payments.csv')};
 financeReset();financeExpenseFields();
 
 
@@ -4551,7 +4642,7 @@ scanEl('scan-cancel').onclick=()=>scanRun?.abort(new Error('स्कॅन र�
 scanEl('scan-retry').onclick=scanPhoto;
 
 scanEl('scan-save').onclick=async()=>{if(scanRun||scanEl('scan-save').disabled)return;if(!user){scanStatus('प्रथम लॉगिन करा');return}const btn=scanEl('scan-save');if(!scanEl('scan-verified').checked){scanStatus('Cloud Save करण्यापूर्वी मूळ बिल तपासा आणि पडताळणीची खूण करा.');return}try{const kind=scanEl('scan-kind').value,date=scanEl('scan-date').value,invoice=scanEl('scan-invoice').value.trim(),party=scanEl('scan-party').value.trim(),total=Number(scanEl('scan-total').value),payment=scanEl('scan-payment').value,linked=scanEl('scan-ledger').value==='link',items=kind==='collection'?[]:scanItems();if(invoice.startsWith('DEMO-ONLY'))throw Error('डेमो बिल सेव्ह करता येत नाही. वास्तविक बिल क्रमांक भरा');if(!payment||!date||!invoice||!party||!Number.isFinite(total)||total<=0)throw Error('तारीख, बिल क्रमांक, नाव, रक्कम आणि पेमेंट आवश्यक');if(kind!=='purchase'&&items.some(i=>i.freePacks>0))throw Error('फ्री पॅक फक्त खरेदीसाठी वापरा');if(kind!=='collection'&&!items.length)throw Error('संपूर्ण बिलासाठी औषधांची यादी भरा');if(kind==='sale'&&linked&&payment==='Credit')throw Error('उधारी विक्रीची स्वतंत्र वसुली प्रक्रिया आवश्यक आहे; सध्या फक्त स्कॅन रजिस्टरमध्ये नोंदवा');if(linked&&payment==='AlreadyRecorded')throw Error('आधीच नोंदलेल्या बिलासाठी नवीन हिशोब लिंक निवडू नका');const key=[kind,scanNorm(party),scanNorm(invoice)].join('~');const id='scan-'+Array.from(new TextEncoder().encode(key)).map(x=>x.toString(16).padStart(2,'0')).join('');if(scanSavedIds.has(id)||scanBills.some(b=>b.id===id||scanSameInvoice(b,kind,party,invoice)))throw Error('हे बिल स्कॅन रजिस्टरमध्ये आधीच नोंदलेले आहे');if(!confirm('बिल तपासले आहे का? '+(linked?'नवीन हिशोब नोंद तयार होईल.':'फक्त स्कॅन रजिस्टरमध्ये नोंद होईल.')+' आधीच्या व्यवहारात नोंद असेल तर पुन्हा लिंक करू नका.'))return;btn.disabled=true;const uid=user.uid,rawText=scanEl('scan-raw').value.slice(0,20000),invoiceDetails=scanInvoiceDetails();const ref=doc(db,'scanBills',id);await runTransaction(db,async tx=>{const existing=await tx.get(ref);if(existing.exists())throw Error('हे बिल आधीच सेव्ह आहे');let ledgerRef=null,ledgerData=null;if(linked){const coll=kind==='purchase'?'stockistTransactions':'transactions';ledgerRef=doc(db,coll,id);if((await tx.get(ledgerRef)).exists())throw Error('लिंक हिशोब नोंद आधीच आहे');ledgerData=kind==='purchase'?{date,name:party,type:'purchase',note:'स्कॅन बिल '+invoice,amount:total,createdBy:uid,updatedBy:uid,updatedAt:serverTimestamp()}:{date,type:payment==='Credit'?'credit':'income',note:'स्कॅन विक्री/कलेक्शन बिल '+invoice+' · '+party,mode:payment,amount:total,createdBy:uid,updatedBy:uid,updatedAt:serverTimestamp()}}tx.set(ref,{kind,date,invoice,party,total,payment,items,rawText,...(Object.keys(invoiceDetails).length?{invoiceDetails}:{}),linkedLedger:linked,createdBy:uid,updatedAt:serverTimestamp()});if(ledgerRef)tx.set(ledgerRef,ledgerData)});scanSavedIds.add(id);scanEl('scan-clear').click();scanStatus('✅ बिल नोंद जतन करण्याची विनंती पूर्ण. Cloud Sync स्थिती तपासा.')}catch(e){scanStatus('⚠️ नोंद सेव्ह झाली नाही: '+(e.message||e))}finally{btn.disabled=false}};
-scanEl('scan-export').onclick=()=>downloadCSV([['Type','Date','Invoice','Party','Total','Payment','Ledger Linked','Items'],...scanBills.map(b=>[b.kind,b.date,b.invoice,b.party,b.total,b.payment,b.linkedLedger?'Yes':'No',(b.items||[]).map(i=>[i.name,i.batch,i.expiry,i.quantity,i.packFactor,i.freePacks??0,i.purchaseRate??'',i.mrpUnit??'',i.saleRate??''].join('|')).join('; ')])],'Vighnaharta_Scanned_Bills.csv');
+scanEl('scan-export').onclick=()=>downloadCSV([window.ledgerLanguage.csvHeaders(['Type','Date','Invoice','Party','Total','Payment','Ledger Linked','Items']),...scanBills.map(b=>[b.kind,b.date,b.invoice,b.party,b.total,b.payment,b.linkedLedger?'Yes':'No',(b.items||[]).map(i=>[i.name,i.batch,i.expiry,i.quantity,i.packFactor,i.freePacks??0,i.purchaseRate??'',i.mrpUnit??'',i.saleRate??''].join('|')).join('; ')])],'Vighnaharta_Scanned_Bills.csv');
 // Filters only the rendered register. Stock totals and exports still use the full records.
 const scanRegisterFields=['scan-search','scan-filter-kind','scan-filter-payment','scan-filter-from','scan-filter-to'];
 function scanFilterRegister(){
