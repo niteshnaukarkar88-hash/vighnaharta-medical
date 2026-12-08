@@ -854,16 +854,19 @@ body[data-signed-in=true] #view-fab{display:grid}
 <section id="combined-finance" class="combined-finance hidden" aria-labelledby="finance-title">
  <div class="standalone-eyebrow">संपूर्ण दुकानाचा महिन्याचा हिशोब</div><div class="stockist-summary-heading"><h2 id="finance-title"><span aria-hidden="true" class="screen-emblem">🪙</span><span>एकत्र मासिक जमा–खर्च</span></h2><label>महिना<input id="finance-month" type="month" required></label></div>
  <div class="finance-quick-links"><a href="#ledger-panel">जमा–खर्च नोंदी</a><a href="#stock-summary">स्टॉकिस्ट खाते</a><a href="#attendance-panel">हजेरी व पगार</a></div><p class="finance-notice" id="finance-state" role="status">तिन्ही विभागांची माहिती लोड होत आहे…</p>
- <div class="finance-grid">
+ <div class="finance-grid finance-featured">
   <div class="tile"><span>एकूण जमा / वसुली</span><strong id="finance-income">—</strong></div>
-  <div class="tile"><span>दुकानखर्च / न वर्गीकृत खर्च</span><strong id="finance-shop">—</strong></div>
-  <div class="tile"><span>स्टॉकिस्टला दिले</span><strong id="finance-stock">—</strong></div>
-  <div class="tile"><span>प्रत्यक्ष दिलेला पगार</span><strong id="finance-salary">—</strong></div>
   <div class="tile"><span>एकूण खर्च</span><strong id="finance-expense">—</strong></div>
   <div class="tile finance-net-card"><span>निव्वळ जमा–खर्च</span><strong id="finance-net">—</strong></div>
+  <div class="tile finance-stock-balance"><span>स्टॉकिस्ट महिनाअखेर बाकी</span><strong id="finance-stock-due">—</strong></div>
+ </div>
+ <div class="finance-breakdown"><h3>तपशील</h3>
+  <p>दुकानखर्च / न वर्गीकृत खर्च <strong id="finance-shop">—</strong></p>
+  <p>स्टॉकिस्टला दिले <strong id="finance-stock">—</strong></p>
+  <p>प्रत्यक्ष दिलेला पगार <strong id="finance-salary">—</strong></p>
+  <p>या महिन्याच्या पगाराची बाकी <strong id="finance-salary-due">—</strong></p>
  </div>
  <p id="finance-formula" class="finance-formula"></p>
- <div class="finance-dues"><p>स्टॉकिस्ट महिनाअखेर बाकी <strong id="finance-stock-due">—</strong></p><p>या महिन्याच्या पगाराची बाकी <strong id="finance-salary-due">—</strong></p></div>
  <details><summary>कर्मचारीनिहाय पगार बाकी</summary><div id="finance-payroll-details"></div></details>
  <p class="muted">एकूण खर्च = दुकानखर्च + स्टॉकिस्ट पेमेंट + प्रत्यक्ष दिलेला पगार. उधारीवरील खरेदी आणि न दिलेला पगार खर्चात मोजलेला नाही. हा पैशांच्या येण्या-जाण्याचा हिशोब आहे; नफा किंवा सुरुवातीची शिल्लक धरून अंतिम बँक/रोख शिल्लक नाही.</p>
  <p class="muted">जुना खर्च आणि स्टॉकिस्ट / पगार पेमेंट एकच असेल तर जमा–खर्चातील Edit मधून प्रकार व मूळ पेमेंट निवडा. जुळणारी नोंद एकदाच मोजली जाते. जुने खर्च आपोआप जोडले जात नाहीत.</p>
@@ -876,7 +879,7 @@ body[data-signed-in=true] #view-fab{display:grid}
     <form id="cloud-main-form" class="ledger-form"><label>तारीख<input id="cm-date" type="date" required></label><label>व्यवहार<select id="cm-type"><option value="income">जमा / विक्री</option><option value="saleReturn">विक्री परतावा</option><option value="cashHandoff">रोख हस्तांतरण</option><option value="expense">खर्च</option><option value="credit">उधारी</option><option value="repayment">उधारी वसुली</option><option value="opening">सुरुवातीची रोख</option></select></label><label class="ledger-wide"><span id="cm-note-label">तपशील</span><input id="cm-note" required></label><label>पेमेंट माध्यम<select id="cm-mode"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Bank">Bank</option></select><div class="payment-pills" role="group" aria-label="पेमेंट माध्यम"><button type="button" data-mode="Cash"><span aria-hidden="true">₹</span> Cash</button><button type="button" data-mode="UPI">UPI</button><button type="button" data-mode="Bank">Bank</button></div></label><label>रक्कम ₹<input id="cm-amount" type="number" min="0.01" step="0.01" required></label><div id="cm-expense-fields" class="ledger-wide" hidden><label>खर्चाचा प्रकार<select id="cm-expense-category"><option value="unclassified">न वर्गीकृत — जुना खर्च तपासा</option><option value="shop">दुकानखर्च</option><option value="stockist">स्टॉकिस्ट पेमेंटची दुहेरी नोंद जोडणे</option><option value="salary">पगार पेमेंटची दुहेरी नोंद जोडणे</option></select></label><label id="cm-linked-label" hidden>मूळ पेमेंट<select id="cm-linked-payment"><option value="">पेमेंट निवडा</option></select></label><p class="muted">नवीन पगार हजेरी व पगारातून, स्टॉकिस्ट पेमेंट स्टॉकिस्ट विभागातून नोंदवा. इथले जोडणे आधीपासून असलेल्या त्याच खर्चाची दुहेरी मोजणी टाळण्यासाठी आहे. तारीख व रक्कम जुळणे आवश्यक.</p></div><button id="cm-submit" type="submit">Cloud मध्ये नोंद सेव्ह करा</button><button id="cm-cancel" class="secondary hidden" type="button">दुरुस्ती रद्द</button></form>
     <div class="ledger-records" id="main-records-page" hidden>
       <h3>व्यवहार नोंदी</h3>
-      <button id="export-main" type="button" class="secondary">CSV बॅकअप डाउनलोड</button><div class="search-filters"><label>नाव / तपशील शोधा<input id="cm-search" type="search" placeholder="शोधा…"></label><label>तारीख<input id="cm-filter-date" type="date"></label><button type="button" class="secondary filter-clear" id="cm-clear">फिल्टर साफ करा</button></div><div id="cm-list"></div>
+      <div class="search-filters"><label>महिना<input id="cm-filter-month" type="month"></label><label>नाव / तपशील शोधा<input id="cm-search" type="search" placeholder="शोधा…"></label><label>तारीख<input id="cm-filter-date" type="date"></label><button type="button" class="secondary filter-clear" id="cm-clear">फिल्टर साफ करा</button></div><div id="cm-list"></div><div class="ledger-filter-totals"><div class="tile">एकूण जमा <strong id="cm-filter-income">—</strong></div><div class="tile">एकूण खर्च <strong id="cm-filter-expense">—</strong></div></div><button id="export-main" type="button" class="secondary">CSV बॅकअप डाउनलोड</button>
     </div>
   </div>
 </section>
@@ -924,7 +927,7 @@ body[data-signed-in=true] #view-fab{display:grid}
   <div id="cs-supplier-list"></div><button id="cs-new-supplier" type="button" class="secondary">इतर / नवीन स्टॉकिस्ट</button>
 </details>
 <div class="ledger-wide" id="cs-supplier-balance" aria-live="polite" hidden></div><label>व्यवहार<select id="cs-type"><option value="purchase">माल खरेदी</option><option value="payment">पेमेंट</option><option value="opening">मागील बाकी</option></select></label><label class="ledger-wide">बिल / तपशील<input id="cs-note"></label><label>रक्कम ₹<input id="cs-amount" type="number" min="0.01" step="0.01" required></label><button id="cs-submit" type="submit">Cloud मध्ये नोंद सेव्ह करा</button><button id="cs-cancel" class="secondary hidden" type="button">दुरुस्ती रद्द</button></form>
-    <div class="ledger-records" id="stock-records-page" hidden>
+    <section id="recent-stock" hidden><h3>अलीकडील व्यवहार <a href="#stock-records-page">सर्व पहा ›</a></h3><div id="recent-stock-rows"></div></section><div class="ledger-records" id="stock-records-page" hidden>
       <h3>व्यवहार नोंदी</h3>
       <button id="export-stock" type="button" class="secondary">CSV बॅकअप डाउनलोड</button><div class="search-filters"><label>नाव / तपशील शोधा<input id="cs-search" type="search" placeholder="शोधा…"></label><label>तारीख<input id="cs-filter-date" type="date"></label><button type="button" class="secondary filter-clear" id="cs-clear">फिल्टर साफ करा</button></div><div id="cs-list"></div>
     </div>
@@ -1532,7 +1535,25 @@ function filterLedgerDocs(docs, query, date){
 function display(coll,docs,meta){
  localizedSnapshots.set(coll,{docs,metadata:meta});
  const prefix=coll==='transactions'?'cm':'cs',list=el(prefix+'-list');
- const filtered=filterLedgerDocs(docs,el(prefix+'-search').value,el(prefix+'-filter-date').value);
+ const month=prefix==='cm'?el('cm-filter-month').value:'';
+ const filtered=filterLedgerDocs(docs,el(prefix+'-search').value,el(prefix+'-filter-date').value)
+   .filter(doc=>!month||doc.data().date?.startsWith(month+'-'));
+ if(prefix==='cm'){
+  const totals=reportLedger('0000-01','9999-12',filtered.map(doc=>doc.data()),[]).total;
+  el('cm-filter-income').textContent=reportMoney(totals.receipts);
+  el('cm-filter-expense').textContent=reportMoney(totals.expense);
+ }else{
+  const target=el('recent-stock-rows');
+  target.replaceChildren(...docs.slice(0,4).map(doc=>{
+   const row=doc.data();
+   const item=attendanceElement('div','','recent-stock-row');
+   const badge=attendanceElement('span',t(reportStockTypes[row.type]??row.type),'recent-stock-type');
+   badge.dataset.type=row.type;
+   item.append(attendanceElement('span',[row.date,row.name].filter(Boolean).join(' · ')),badge,attendanceElement('strong',reportMoney(reportPaise(row.amount))));
+   return item;
+  }));
+  if(!docs.length)target.textContent=t('जुळणाऱ्या नोंदी नाहीत.');
+ }
  const pageSize=5,total=Math.max(1,Math.ceil(filtered.length/pageSize));
  const page=Math.min(historyPages.get(coll)||0,total-1);historyPages.set(coll,page);
  const title=document.createElement('p');title.className='muted';
@@ -1546,7 +1567,12 @@ function display(coll,docs,meta){
 for(const [prefix,coll] of [['cm','transactions'],['cs','stockistTransactions']]){
  const refresh=()=>{historyPages.set(coll,0);const data=localizedSnapshots.get(coll);if(data)display(coll,data.docs,data.metadata)};
  el(prefix+'-search').oninput=refresh;el(prefix+'-filter-date').oninput=refresh;
- el(prefix+'-clear').onclick=()=>{el(prefix+'-search').value='';el(prefix+'-filter-date').value='';refresh()};
+ if(prefix==='cm')el('cm-filter-month').oninput=refresh;
+ el(prefix+'-clear').onclick=()=>{
+  el(prefix+'-search').value='';el(prefix+'-filter-date').value='';
+  if(prefix==='cm')el('cm-filter-month').value='';
+  refresh();
+ };
 }
 function refreshPayment(){
  const handoff = el('cm-type').value === 'cashHandoff';
@@ -2940,6 +2966,7 @@ function navigateWorkspace(scroll = false) {
     const showingList=selected===panel&&fragment===list;
     el(form).hidden=showingList;
     el(list).hidden=!showingList;
+    if(panel==='stock-panel')el('recent-stock').hidden=selected!==panel||showingList;
     for(const link of el(panel).querySelectorAll('.ledger-page-nav a')){
       if(link.hash==='#'+(showingList?list:panel))link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
@@ -4807,6 +4834,36 @@ document.querySelectorAll('[data-report-mode]').forEach(button=>{
 #report-back:not(.hidden) {grid-column:1/-1}
 #report-export {grid-column:1;grid-row:2}
 #report-print {grid-column:2;grid-row:2}
+}
+</style>
+<style id="medical-reference-ledgers">
+@media screen {
+.ledger-filter-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.ledger-filter-totals .tile{padding:9px;margin:0;overflow-wrap:anywhere}
+.ledger-filter-totals strong{display:block;margin-top:3px}
+[data-medical-theme=dark] .ledger-filter-totals .tile:first-child{background:var(--relief-mint);color:#a1f3d8}
+[data-medical-theme=dark] .ledger-filter-totals .tile:last-child{background:var(--relief-coral);color:#ffc4bc}
+#export-main{width:100%;margin:4px 0 0}
+#recent-stock h3,.recent-stock-row,.finance-breakdown p{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#recent-stock,.finance-breakdown{padding:9px 11px;margin:10px 0;border:1px solid var(--relief-edge);border-radius:13px;background:var(--relief-inset)}
+[data-medical-theme=dark] :is(#recent-stock,.finance-breakdown){background:linear-gradient(150deg,#173750,#0a1a2c);box-shadow:var(--raised-edge)}
+:is(#recent-stock,.finance-breakdown) h3{margin:0 0 6px;font-size:16px}
+#recent-stock h3 a{font-size:12px;flex:none}
+.recent-stock-row,.finance-breakdown p{border-top:1px solid var(--relief-edge);padding:7px 0;margin:0;font-size:clamp(11px,3vw,14px);overflow-wrap:anywhere}
+.recent-stock-row>span:first-child{flex:1;min-width:0}
+.recent-stock-row strong,.finance-breakdown strong{color:var(--medical-alert);font-variant-numeric:tabular-nums}
+.recent-stock-type{border-radius:7px;padding:3px 5px;background:var(--relief-blue)}
+.recent-stock-type[data-type=purchase]{background:var(--relief-mint)}
+.recent-stock-type[data-type=payment]{background:var(--relief-coral)}
+[data-medical-theme=dark] #combined-finance .finance-featured .finance-stock-balance{--tile-bg:#4a381d;--tile-ink:#ffdb8c}
+@media(max-width:600px){
+ [data-medical-theme=dark] #combined-finance .finance-featured .tile{min-height:49px}
+ [data-medical-theme=dark] #stock-summary #month-filter,[data-medical-theme=dark] #combined-finance #finance-month{
+ background:linear-gradient(165deg,#135954,#0c333a);border-color:#458d89;color:#e3fff9
+ }
+ [data-medical-theme=dark] #main-records-page .search-filters{gap:6px}
+ [data-medical-theme=dark] #main-records-page .ledger-entry{margin:0;border-radius:0;box-shadow:none}
+}
 }
 </style>
 </body></html>
