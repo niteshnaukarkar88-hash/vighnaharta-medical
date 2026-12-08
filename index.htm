@@ -658,6 +658,7 @@ body[data-signed-in=true] #view-fab{display:grid}
       <label class="language-control"><span>भाषा</span>
         <select id="app-language" aria-label="भाषा"><option value="mr">मराठी</option><option value="en">English</option></select>
       </label>
+      <button id="medical-account-toggle" class="secondary" type="button" aria-label="खाते आणि सिंक" aria-controls="account-panel" aria-expanded="false">●</button>
       <button id="medical-theme-toggle" type="button" aria-label="लाईट मोड" title="लाईट मोड">☀</button>
     </div>
   </div>
@@ -4866,6 +4867,46 @@ document.querySelectorAll('[data-report-mode]').forEach(button=>{
 }
 }
 </style>
+<style id="medical-mobile-fidelity">
+@media screen and (max-width:600px){
+ :root[data-medical-theme=dark]{--header-height:58px}
+ [data-medical-theme=dark] .header-inner{padding:5px 9px;gap:6px}
+ [data-medical-theme=dark] .brand{gap:7px}
+ [data-medical-theme=dark] .brand strong{font-size:clamp(14px,4.55vw,22px);line-height:1.2}
+ [data-medical-theme=dark] .brand small{display:none}
+ [data-medical-theme=dark] .brand-mark{
+  width:38px;height:38px;flex:none;background:#091929 url("data:image/webp;base64,UklGRrYDAABXRUJQVlA4IKoDAABQEgCdASo5ADYAPj0YiUMiIaEXCk8YIAPEtgBA6ZxPoPlA+Vmu/1/78cvifvsxyD8yNoUumb8+j7Rv7D+jM8D+ZpdBtosjbJY9fcXCe7J9LLVSKdDl/sxgr76k+DDhc2J4N27JxVP+ZrSe4lLdye1162rJMa2qAKyatMOwUijJpERAc6/1dK8Uat+3VQIKE9diHPOvGY7ZMzCsKAD+/0lOWF5r+w83X4cIgf69+kZZn2qXc0WGP8Q1ggviocY53awbzeCVHS25ylFqa05wXzSP4fbKfnS9tRJ2MkEMmv53ui9f/qac7DnxH//OgvGsoSponucXdaUHLvGj+yXcig5ZgET1WrOkbzD1k3JDZFTGwTq5v9fjZZXE2dSeGyN7IhhXIdaOZWgBCAQXQJ0E3Cx/kXj//+//I4ZEpokNoFQH3dvh/1DNjEv5DBwQ7WUQdThRj/OGI//v//tg+8lrtZ1x6UeCAfgZCsse8yTd2ecRo4NvHkn+Df0dUu+y18UYOfyv4ok8QXxBlq33DIbFYhXTf5cM/EUWgveD//esDxfi3zhL/GmeqGGI2ebkYu6GcQLROBKCv/8TOvqv5iN+Hg7msm6rLz/3PXO7F8BlvMHz8H/CwlJ+rdE3WhXF9g+kjFJaNv2RcrorY92EYBC+Lws7sEU4PSEpwrw9iDdo4mqzh7ayQKrPr/f/pbn/j/cse1v2WbIdwW5cSYbPruf3vIe/lMuPPICqP9SMs+Zk8x1r9UvQJ3GUI2kBt8UmCAVjNCiE6pCyc4odZHGA09+2k/WUwEZpHA1BNLQBwOWKZ9Xgax9xOKyyLVYKPfeHsFS/8OZYOURxDQvZkS43Pbx23vn8zGnb7uKKx/Df+99C/TMof2FJatxv/5QckM9/RIQz//3Xxd9QV1c+ZR9yngcH8z76fk/lq/0X87/47LPBq9J8JnmAQ57NYGURMJNQF1TI75kvKflk/YKi7Erc4SSPUUDpfqunn//ljh3/kV7Dk4ixEuMLGAd6k4VA2FNiX/xvzU+uhzFfFZmoptUHB2blso/1z+Ta0KM8cFaHNvJd/f0CKgTMrtVl49/+jmDQ0UHU9vw2JSePBAk0SedBqomwc/xZ0maki1e/qGhY6GdCCDQgIw0QdX61CZSTKNP2i9eC/61Nj+HGO6AgY0/ZEltAhGTHaIqdiON0EKEeNeR7/+xZcNXf1SWoXPEnmtEnzAYpENErVzNKO0HJu1evxMb5BoKenn5T2PtuwAAAAA==") center/contain no-repeat;
+  border-radius:11px;box-shadow:none
+ }
+ [data-medical-theme=dark] .brand-mark::before,[data-medical-theme=dark] .brand-mark::after{content:none}
+ [data-medical-theme=dark] .header-preferences{gap:4px}
+ [data-medical-theme=dark] :is(#medical-theme-toggle,#medical-account-toggle){min-height:34px;min-width:33px;width:auto;margin:0;padding:3px 5px;border-radius:8px}
+ [data-medical-theme=dark] #app-language{font-size:11px;min-height:31px;margin:0;padding-inline:3px}
+ [data-medical-theme=dark] body[data-signed-in=true]:not([data-attendance-only=true]) #medical-account-toggle{display:inline-block}
+ [data-medical-theme=dark] body:not([data-attendance-only=true]) #account-panel:not(.account-open){display:none}
+ [data-medical-theme=dark] #compact-nav{gap:4px;padding:5px 6px calc(5px + env(safe-area-inset-bottom));border-color:#426b89}
+ [data-medical-theme=dark] #compact-nav a:not(#compact-add)>span:first-child{
+  color:transparent;width:27px;height:25px;background:var(--compact-art) center/contain no-repeat;filter:drop-shadow(0 2px 2px #07101c)
+ }
+ [data-medical-theme=dark] #compact-nav a[href="#dashboard-panel"]{--compact-art:url("data:image/webp;base64,UklGRngCAABXRUJQVlA4IGwCAABwDQCdASouACsAPjUSiEMiISEcbbYAIANEtQBYj7teq9P/DnlHYzZP3ztTgMx09ar0MeQBwAHS+eTMUyzy05VHSzehmzXA3hO29ETFCpNEPFobsGnT0G9gIbspOxfAP6PreMudxV+0UeXzKhi+Io3oAb/OeAD+/zy/81/L/u4znZr+SQLCAQyIxAffN08ViZ88/H/8OYHdfAz54350MQ/f/0iJpwH++z0t//piaCMYTM7JQassg4I6GMBwSgEDA/cu7ubJo+f3/vFP4aXarFaZcb8JLjZ+OPz0HFgvPkliw934r72P72nAq8L4CQvdY6ZZBfw62J3MerZCW2VtMpbFwQw1f3ltUaG7LE/sU4dvViOy5tk46Ghk4r82m3dx1cSeuzcv1m/8shdrFEPz4guNzRpFJjgigkuy7zycRuqqUrFrHOrncZIBry84nyLvjsTi20G2Z9lL+xgGwYRdKLoyYwlPRXXKqxVY9wJtfjEh5fdGaG5BRKgvNe1txUW0wiRuKqOYNp/N6qvMKGSYvgGP/0JyyTB5ldN2F+Uq5GZhbTv8P7mvjQILOeBL+s3Bx2/dbnRAS//1yacsHzJDT5eiiEINI//VkFJFmuO9haXzBQH+WIQjfUWucDfwWGyoF/ow4qlBiSdy0/ICOYSCf9DoB9/cnGJqMUTDWmoMkiHoy1Jroj1refS3nvULCRfcf41SdP52DJ3LFFoVo7oC/vu/URrd2CSZZ/QqLFXkfcr9nj0gg9kPuh0Psf/O/dm9sCzJ91vf1iaelLt057/ujk3jaokkhXEDDRG1ZVNyw9dhfO1VO2a50H7vAcAAAA==")}
+ [data-medical-theme=dark] #compact-nav a[href="#ledger-panel"]{--compact-art:url("data:image/webp;base64,UklGRpgCAABXRUJQVlA4IIwCAADwDQCdASopACcAPj0YikOiIaEXGgZkIAPEs4Bhs+Qxgfo/5P5Qv8ZtoH4q+bX8hssU+Sf1P8mdSA464sjnredP+J7hX8g/pn+74FBKFhsYRYfBXvayvWmv/1UShyMLCBD52qE4EZLbC8Ch6REN9OLL5IESpExQYqAA/v+wqOt64h1paqYlwk10f9/jQ+f+n+oo//1X8Qep6GQ/+LfW3uuZf5rpHU2+DHLxCr/TO+aF1PbOGqWdjTuovP4XKZ8nT73pYRjb/vUJLPJDIqTEawelrowvL4v7PBMrfFuRnw3pTFh5/RG/4XdnxnQfi3sa9xH+Xg4HXcCX0NddXBPuNRgaRNC+UYhXDcTMd0Jw1EMcJclg9CTzI755cDVpCJ8KRt5tOLY8T9OJBCpaX7Z3MgWLGfYYFs8xnkpTLKANd8rm17iP77xj/P1XOT//4aNSh79OTPFoyj2vbH9IaT3JUQRs0JU3A+a93YuCx577/j7gFiJfjDMmX/7d79WfqfHEWjBZBSzq+eeZDvtIiFR8EeeI4AjFsQtkk3PFlTENSDVQ/wgqaLu90dIL4L6mgYKC7MyIZa1IC4AbOLxZ5U1eiJhRF++VPQOewtjEls8bC4E8MnNgQvxsZODsfVVSYw+E+wi/9/5FYSW+Gf1MAIARzQOzYzuywrNPL2Jpor7XuVUwRb+VvYvy1Hxhcr/ETm/soKHIPBmGC2A3uAfknC7AuujFerdgizKx8ThO+9Xfv1A32Cn+Cmb/vCvSzoXoxNXk5F47JVpafhNmQ11vWbLnkwInz4w0xHfEX8QQZ6tK8RXc2Rp9fD2ypPY/XMVXztVbOKVeu4Dmjz87C4NaFMSzXbe2hkApfEkvYK3NmwAA")}
+ [data-medical-theme=dark] #compact-nav a[href="#stock-summary"]{--compact-art:url("data:image/webp;base64,UklGRoQCAABXRUJQVlA4IHgCAADQDQCdASopACgAPj0WiUMiISEXHAcwIAPEsoBOnKCpzyObVB7D5Rr755IbVn8VfMBqov7HNzvGV9H/7L3D/0g/2vqgdCSGna0zVWfiI82b9EwvuLAid0478kE8tIQT5o88jJiH+gkPIq4ltWiiT1HHNRSL+gFgAAD+/xsp97kBL45aJL2aDtgF7lhSxHBEC27MdZnBj/0xVc+Hcn4wInhX9XiLuIjP5BonFvQkxVTy1g/fJ/xyTURurUeu391PCoepk2PCfoQ6X53eh1RwPNI6N3E4/Yc64abqQvSuWJmYRLg493+jO9OPJ9X5Zco0ZlEcfvtBBMNIxCMr+xlVuat8F7jxk/W6h9u4Gt+Ij9Nrj0NV++Br0Xo9WTePgt3dS4aI2nN3G3FZI6J8PkEeUTjPRBbCreNn8/5hgYcP1TaESPU/XhkWgHC39X//oeeb9Hf2tO3ouUzf++N6VWz1R2WFelzzW9uzZ/gtSSu6iHAPTZK+zhrirno5ZBGeC4a/ZDOxucxZqtn8C/4c347PtvONTT3WfPsfEEtbRkFbmdakBZ1CNE80Gdj3ztcbNAmxuY7Z8Gnu00EdYb/10HsJ8Zjf0iyOFY20GW5qzB/cHtiq3IH+DiyxHf/0uCmyxNhHGfUh8QyuRZ3uqXuPD497Cn8kGTnlBdj8cUi/B0sc1zBpfWcVXdtEPDynQTikHmKyzrLB5BSxuYg7lFe228Y7a7dOsYkricfR+DZa8Tjb0yGfmx7B77s2G2dkNG0863ICDKqd8otQ2zH36ICUSGX9r1Nl/9OkQPRGhc7y1SBywwAOhDr9B91faC3jt0r1Eag9juD6bI7q30AAAA==")}
+ [data-medical-theme=dark] #compact-nav a[href="#attendance-panel"]{--compact-art:url("data:image/webp;base64,UklGRq4CAABXRUJQVlA4IKICAADQDgCdASooACgAPj0ci0QiIaETlSQgA8SzgF2aALB2/IDkiMwvr/4l58D8juGK4P/Mv8bomf5Ic2xHB/mfyA+BvQD89f8z3Cv4v/Qf9jwKoaXEkVFSoqqpqpmjJmSbodzteWzV+A6ROuk/Cbll9dd7MevZogGSmbKgXwu5CiQAAP7/GzNmz+2qzip0rcrlcmk1n9dhG/TXH6cfQDqpaofMmz+pH/M8RACHaKLjzR7CeqabPheLwuuYM8AH93Tr0l3ysDNDuW/8GUa/MWNTrbPhuUHsuyYDRGxut7gn8KNeAPoOxwOb2OM18YIslBUzliwejdb+vGSJxaVv7jzpRz+AkEmafzsv+gzeXIVbR/+qmdh5QoV8AvHuRS+tin/iaB8mKEX6POBHsX00z++F2FytZmejo2LskWSK76QgcA5cBIMEzxF2Y/zSb32KPZzs2FLAwEeJ1ChE7c/WZVZwO0EyrJi6nzPvQfyGP7gB3Tv1x9MIhgfwWnmP634bFUHv4hmEBExFU+9XG8UA9oWh2vJ8TMDVOV5NrBAwcr3df7kZX597//jrk6lSo1/9bYt+Q2rfPOnmDuhntPnU1dgPtff1+9X4MSjxHvuCpvMPfmzcRqviRWixKee0e4M51dvycckJE84KC99sk1U7Yx2KsxxZhu5eC9f61G85fgkqDmqoc1ADMuFjNXPfj+7/Bf3F1cWMYW+VAfs7pIBjQmIEhnUxcoXogNF1kAp+mCAg+bIsysRDHt43ZT/AMj+/HR9MEPWoanLx4tjggZYyl9ieOJh1EQnEwe+Xp5TxOjVGqf07ZZjfVTKeTm06QyybK2K2+5PAl2bo+2G8wMTLdHdHqIbWc0zeiasbourba+ZuRP9rEuMCOpSIlNb3HkAv4AkFk0wAAA==")}
+ [data-medical-theme=dark] #dashboard-panel .dashboard-hero{min-height:104px;margin-bottom:7px}
+ [data-medical-theme=dark] #dashboard-panel #dashboard-heading{font-size:clamp(17px,5vw,25px);margin:0}
+ [data-medical-theme=dark] #dashboard-panel .dashboard-cards{gap:8px;margin-block:8px}
+ [data-medical-theme=dark] #dashboard-panel .dashboard-cards .metric{min-height:65px}
+ [data-medical-theme=dark] .dashboard-quick-actions{margin:10px 0;gap:7px}
+ [data-medical-theme=dark] #dashboard-panel .dashboard-quick-row{min-height:45px;padding:4px 8px}
+}
+#medical-account-toggle{display:none}
+</style><script>
+document.getElementById('medical-account-toggle').addEventListener('click',event=>{
+ const open=document.getElementById('account-panel').classList.toggle('account-open');
+ event.currentTarget.setAttribute('aria-expanded',String(open));
+ if(open)window.scrollTo(0,0);
+});
+</script>
 </body></html>
 
 
