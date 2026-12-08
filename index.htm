@@ -658,6 +658,7 @@ body[data-signed-in=true] #view-fab{display:grid}
       <label class="language-control"><span>भाषा</span>
         <select id="app-language" aria-label="भाषा"><option value="mr">मराठी</option><option value="en">English</option></select>
       </label>
+      <button id="header-more" type="button" aria-label="अधिक" aria-controls="app-nav" aria-expanded="false">⋯</button>
       <button id="medical-account-toggle" class="secondary" type="button" aria-label="खाते आणि सिंक" aria-controls="account-panel" aria-expanded="false">●</button>
       <button id="medical-theme-toggle" type="button" aria-label="लाईट मोड" title="लाईट मोड">☀</button>
     </div>
@@ -877,7 +878,7 @@ body[data-signed-in=true] #view-fab{display:grid}
   <h2 class="section-title" id="ledger-panel-title"><span aria-hidden="true" class="screen-emblem">⇄</span><span>जमा-खर्च व्यवहार</span></h2>
 <nav class="ledger-page-nav" aria-label="व्यवहाराची पाने"><a href="#ledger-panel">नोंद फॉर्म</a><a href="#main-records-page">व्यवहार यादी</a></nav>
   <div class="ledger-layout">
-    <form id="cloud-main-form" class="ledger-form"><label>तारीख<input id="cm-date" type="date" required></label><label>व्यवहार<select id="cm-type"><option value="income">जमा / विक्री</option><option value="saleReturn">विक्री परतावा</option><option value="cashHandoff">रोख हस्तांतरण</option><option value="expense">खर्च</option><option value="credit">उधारी</option><option value="repayment">उधारी वसुली</option><option value="opening">सुरुवातीची रोख</option></select></label><label class="ledger-wide"><span id="cm-note-label">तपशील</span><input id="cm-note" required></label><label>पेमेंट माध्यम<select id="cm-mode"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Bank">Bank</option></select><div class="payment-pills" role="group" aria-label="पेमेंट माध्यम"><button type="button" data-mode="Cash"><span aria-hidden="true">₹</span> Cash</button><button type="button" data-mode="UPI">UPI</button><button type="button" data-mode="Bank">Bank</button></div></label><label>रक्कम ₹<input id="cm-amount" type="number" min="0.01" step="0.01" required></label><div id="cm-expense-fields" class="ledger-wide" hidden><label>खर्चाचा प्रकार<select id="cm-expense-category"><option value="unclassified">न वर्गीकृत — जुना खर्च तपासा</option><option value="shop">दुकानखर्च</option><option value="stockist">स्टॉकिस्ट पेमेंटची दुहेरी नोंद जोडणे</option><option value="salary">पगार पेमेंटची दुहेरी नोंद जोडणे</option></select></label><label id="cm-linked-label" hidden>मूळ पेमेंट<select id="cm-linked-payment"><option value="">पेमेंट निवडा</option></select></label><p class="muted">नवीन पगार हजेरी व पगारातून, स्टॉकिस्ट पेमेंट स्टॉकिस्ट विभागातून नोंदवा. इथले जोडणे आधीपासून असलेल्या त्याच खर्चाची दुहेरी मोजणी टाळण्यासाठी आहे. तारीख व रक्कम जुळणे आवश्यक.</p></div><button id="cm-submit" type="submit">Cloud मध्ये नोंद सेव्ह करा</button><button id="cm-cancel" class="secondary hidden" type="button">दुरुस्ती रद्द</button></form>
+    <form id="cloud-main-form" class="ledger-form"><label>तारीख<input id="cm-date" type="date" required></label><div class="ledger-kind-field"><div class="ledger-kind-pills" role="group" aria-label="व्यवहार"><button type="button" data-ledger-kind="income">↑ जमा</button><button type="button" data-ledger-kind="expense">↓ खर्च</button></div><label>व्यवहार प्रकार<select id="cm-type"><option value="income">जमा / विक्री</option><option value="saleReturn">विक्री परतावा</option><option value="cashHandoff">रोख हस्तांतरण</option><option value="expense">खर्च</option><option value="credit">उधारी</option><option value="repayment">उधारी वसुली</option><option value="opening">सुरुवातीची रोख</option></select></label></div><label class="ledger-wide"><span id="cm-note-label">तपशील</span><input id="cm-note" required></label><label>पेमेंट माध्यम<select id="cm-mode"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Bank">Bank</option></select><div class="payment-pills" role="group" aria-label="पेमेंट माध्यम"><button type="button" data-mode="Cash"><span aria-hidden="true">₹</span> Cash</button><button type="button" data-mode="UPI">UPI</button><button type="button" data-mode="Bank">Bank</button></div></label><label>रक्कम ₹<input id="cm-amount" type="number" min="0.01" step="0.01" required></label><div id="cm-expense-fields" class="ledger-wide" hidden><label>खर्चाचा प्रकार<select id="cm-expense-category"><option value="unclassified">न वर्गीकृत — जुना खर्च तपासा</option><option value="shop">दुकानखर्च</option><option value="stockist">स्टॉकिस्ट पेमेंटची दुहेरी नोंद जोडणे</option><option value="salary">पगार पेमेंटची दुहेरी नोंद जोडणे</option></select></label><label id="cm-linked-label" hidden>मूळ पेमेंट<select id="cm-linked-payment"><option value="">पेमेंट निवडा</option></select></label><p class="muted">नवीन पगार हजेरी व पगारातून, स्टॉकिस्ट पेमेंट स्टॉकिस्ट विभागातून नोंदवा. इथले जोडणे आधीपासून असलेल्या त्याच खर्चाची दुहेरी मोजणी टाळण्यासाठी आहे. तारीख व रक्कम जुळणे आवश्यक.</p></div><button id="cm-submit" type="submit">Cloud मध्ये नोंद सेव्ह करा</button><button id="cm-cancel" class="secondary hidden" type="button">दुरुस्ती रद्द</button></form>
     <div class="ledger-records" id="main-records-page" hidden>
       <h3>व्यवहार नोंदी</h3>
       <div class="search-filters"><label>महिना<input id="cm-filter-month" type="month"></label><label>नाव / तपशील शोधा<input id="cm-search" type="search" placeholder="शोधा…"></label><label>तारीख<input id="cm-filter-date" type="date"></label><button type="button" class="secondary filter-clear" id="cm-clear">फिल्टर साफ करा</button></div><div id="cm-list"></div><div class="ledger-filter-totals"><div class="tile">एकूण जमा <strong id="cm-filter-income">—</strong></div><div class="tile">एकूण खर्च <strong id="cm-filter-expense">—</strong></div></div><button id="export-main" type="button" class="secondary">CSV बॅकअप डाउनलोड</button>
@@ -965,8 +966,6 @@ body[data-signed-in=true] #view-fab{display:grid}
 <section id="attendance-panel" class="hidden" aria-labelledby="attendance-title">
   <details id="attendance-details">
     <summary id="attendance-title" class="section-title"><span aria-hidden="true" class="screen-emblem">📋</span><span id="attendance-screen-name">रोजची हजेरी</span></summary>
-    <p class="muted">हजेरी व पगार त्याच Firebase खात्याशी जोडले आहेत. फक्त मालकाला प्रवेश. इंटरनेट नसताना पूर्वी लोड झालेल्या अॅपमध्ये नोंदी करून नंतर सिंक करता येतात.</p><p id="attendance-sync" class="muted" role="status">हजेरी क्लाउड कनेक्शन तपासत आहे…</p><details class="attendance-tools"><summary>बॅकअप आणि जुनी नोंद</summary><div class="demo-actions"><button type="button" class="secondary" id="attendance-migrate" disabled>जुन्या स्थानिक नोंदी क्लाउडवर कॉपी करा</button><button type="button" class="secondary" id="attendance-backup">हजेरी व पगार JSON बॅकअप</button></div><p class="muted">कॉपी करण्याआधी JSON बॅकअप डाउनलोड होईल. क्लाउडवरील विद्यमान नोंदी बदलल्या जाणार नाहीत; जुन्या स्थानिक नोंदी पुसल्या जाणार नाहीत.</p>
-    </details>
     <div class="attendance-view-tabs" role="group" aria-label="हजेरी व पगार">
 <button id="attendance-daily-tab" class="secondary" type="button" aria-pressed="true">रोजची हजेरी</button>
 <button id="attendance-payment-tab" class="secondary" type="button" aria-pressed="false">पगार व पेमेंट</button>
@@ -1025,6 +1024,9 @@ body[data-signed-in=true] #view-fab{display:grid}
  <button id="salary-pay-submit" type="submit">दिलेल्या पगाराची नोंद करा</button><button id="salary-payment-cancel" class="secondary" type="button" hidden>दुरुस्ती रद्द</button>
 </form><button id="salary-payment-export" type="button" class="secondary">पगार पेमेंट CSV बॅकअप</button><div id="salary-payment-history"></div></details>
 </div>
+<details class="attendance-notes"><summary>सिंक, बॅकअप आणि जुनी नोंद</summary>    <p class="muted">हजेरी व पगार त्याच Firebase खात्याशी जोडले आहेत. फक्त मालकाला प्रवेश. इंटरनेट नसताना पूर्वी लोड झालेल्या अॅपमध्ये नोंदी करून नंतर सिंक करता येतात.</p><p id="attendance-sync" class="muted" role="status">हजेरी क्लाउड कनेक्शन तपासत आहे…</p><details class="attendance-tools"><summary>बॅकअप आणि जुनी नोंद</summary><div class="demo-actions"><button type="button" class="secondary" id="attendance-migrate" disabled>जुन्या स्थानिक नोंदी क्लाउडवर कॉपी करा</button><button type="button" class="secondary" id="attendance-backup">हजेरी व पगार JSON बॅकअप</button></div><p class="muted">कॉपी करण्याआधी JSON बॅकअप डाउनलोड होईल. क्लाउडवरील विद्यमान नोंदी बदलल्या जाणार नाहीत; जुन्या स्थानिक नोंदी पुसल्या जाणार नाहीत.</p>
+    </details>
+</details>
   </details>
 </section>
 <section id="period-report" aria-labelledby="report-title">
@@ -1576,6 +1578,7 @@ for(const [prefix,coll] of [['cm','transactions'],['cs','stockistTransactions']]
  };
 }
 function refreshPayment(){
+ for(const button of document.querySelectorAll('[data-ledger-kind]'))button.setAttribute('aria-pressed',String(button.dataset.ledgerKind===el('cm-type').value));
  const handoff = el('cm-type').value === 'cashHandoff';
  const mode = el('cm-mode');
  if (handoff) mode.value = 'Cash';
@@ -1588,6 +1591,10 @@ function refreshPayment(){
 }
 document.querySelector('.payment-pills').onclick=event=>{const b=event.target.closest('button[data-mode]');if(b){el('cm-mode').value=b.dataset.mode;refreshPayment()}};
 el('cm-mode').onchange=refreshPayment;
+ for(const button of document.querySelectorAll('[data-ledger-kind]'))button.onclick=()=>{
+  el('cm-type').value=button.dataset.ledgerKind;
+  el('cm-type').dispatchEvent(new Event('change',{bubbles:true}));
+ };
 el('cloud-main-form').addEventListener('reset',()=>queueMicrotask(refreshPayment));refreshPayment();
 el('view-fab').onclick = () => {
   if (location.hash === '#cloud-main-form') navigateWorkspace(true);
@@ -2897,8 +2904,9 @@ const compactMore = el('compact-more');
 function setCompactMenu(open) {
   el('app-nav').classList.toggle('compact-open', open);
   compactMore.setAttribute('aria-expanded', String(open));
+  el('header-more').setAttribute('aria-expanded',String(open));
 }
-compactMore.onclick = () => {
+compactMore.onclick = el('header-more').onclick = () => {
   const open = compactMore.getAttribute('aria-expanded') !== 'true';
   setCompactMenu(open);
   if (open) workspaceNavLinks.find(link => !link.classList.contains('hidden'))?.focus();
@@ -2906,7 +2914,7 @@ compactMore.onclick = () => {
 el('app-nav').addEventListener('keydown', event => {
   if (event.key === 'Escape' && el('app-nav').classList.contains('compact-open')) {
     setCompactMenu(false);
-    compactMore.focus();
+    (el('header-more').getClientRects().length?el('header-more'):compactMore).focus();
   }
 });
 function labelCompactNav() {
@@ -4931,22 +4939,41 @@ document.getElementById('medical-account-toggle').addEventListener('click',event
   [data-medical-theme=dark] #dashboard-panel .hero-actions .quiet-link {font-size:11px;min-height:34px}
 }
 </style>
-<script>
-(() => {
- const viewport=matchMedia('(max-width:600px)');
- const root=document.documentElement;
- const button=document.getElementById('compact-more');
- const dock=document.getElementById('compact-nav');
- const header=document.querySelector('.header-preferences');
- const moveMore=()=>{
-  const destination=viewport.matches&&root.dataset.medicalTheme==='dark'?header:dock;
-  if(button.parentElement!==destination)destination.append(button);
- };
- viewport.addEventListener('change',moveMore);
- new MutationObserver(moveMore).observe(root,{attributes:true,attributeFilter:['data-medical-theme']});
- moveMore();
-})();
-</script>
+
+<style id="medical-android-visual">
+@media screen {
+ #header-more,.ledger-kind-pills{display:none}
+ .attendance-notes{margin-top:11px;color:var(--relief-label)}
+ @media(max-width:600px){
+  [data-medical-theme=dark] #compact-nav #compact-more{display:none}
+  [data-medical-theme=dark] body[data-signed-in=true]:not([data-attendance-only=true]) #header-more{
+   display:inline-grid;place-items:center;min-width:30px;min-height:34px;padding:2px 4px;margin:0;background:#143149;color:#e6f7ff;border:1px solid #476b87;border-radius:8px
+  }
+  [data-medical-theme=dark] .header-inner{height:var(--header-height);min-height:0}
+  [data-medical-theme=dark] .workspace>section:not(#account-panel,#dashboard-panel){padding:8px;border-radius:14px}
+  [data-medical-theme=dark] .workspace :is(h2.section-title,summary.section-title,#finance-title,#self-attendance-title){padding:7px 9px;min-height:42px;margin-block:0 7px}
+  [data-medical-theme=dark] .ledger-page-nav{gap:5px;margin:0 0 8px}
+  [data-medical-theme=dark] .ledger-page-nav a{padding:4px 8px;min-height:34px;text-decoration:none;font-size:12px}
+  [data-medical-theme=dark] :is(#cloud-main-form,#cloud-stock-form){gap:5px;padding:6px}
+  [data-medical-theme=dark] :is(#cloud-main-form,#cloud-stock-form)>label{padding:3px 6px;font-size:12px;grid-template-columns:minmax(72px,34%) minmax(0,1fr)}
+  [data-medical-theme=dark] :is(#cloud-main-form,#cloud-stock-form)>label :is(input,select){min-height:34px;padding:4px 6px}
+  [data-medical-theme=dark] .ledger-kind-field{display:grid;gap:3px;border-radius:10px;border:1px solid #355c7a;padding:5px;background:#122d46}
+  [data-medical-theme=dark] .ledger-kind-field label{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:0;font-size:11px}
+  [data-medical-theme=dark] .ledger-kind-field select{min-height:29px;margin:0;padding:2px 5px;font-size:11px;width:60%}
+  [data-medical-theme=dark] .ledger-kind-pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  [data-medical-theme=dark] .ledger-kind-pills button{margin:0;min-height:31px;padding:3px;font-size:12px;background:#123049;color:#d6ebf6}
+  [data-medical-theme=dark] .ledger-kind-pills [data-ledger-kind=income][aria-pressed=true]{background:#96efd5;color:#103a30}
+  [data-medical-theme=dark] .ledger-kind-pills [data-ledger-kind=expense][aria-pressed=true]{background:#ffc0b7;color:#54262d}
+  [data-medical-theme=dark] :is(#cs-suppliers,#stock-rename){padding:4px 7px;margin:0;font-size:12px}
+  [data-medical-theme=dark] .attendance-view-tabs{margin:5px 0 8px}
+  [data-medical-theme=dark] .attendance-view-tabs button{min-height:34px;padding:4px;font-size:12px}
+  [data-medical-theme=dark] .attendance-view-tabs button[aria-pressed=true]{background:#94edd1;color:#133b38}
+  [data-medical-theme=dark] #attendance-list .attendance-row{padding:4px 7px}
+  [data-medical-theme=dark] #attendance-list .attendance-row>p{margin:2px 0;font-size:11px}
+  [data-medical-theme=dark] :is(#attendance-summary,#attendance-message){margin:4px 0;font-size:12px}
+ }
+}
+</style>
 </body></html>
 
 
