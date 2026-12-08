@@ -2917,7 +2917,9 @@ function labelCompactNav() {
     en: ['Home', 'Transactions', 'Stockists', 'More', 'New transaction'],
   }[lang] || ['होम', 'व्यवहार', 'स्टॉकिस्ट', 'अधिक', 'नवीन व्यवहार'];
   ['home', 'ledger', 'stock', 'more'].forEach((key, index) => {
-    el('compact-nav').querySelector('[data-compact-label="' + key + '"]').textContent = labels[index];
+    const item = document.querySelector('[data-compact-label="' + key + '"]');
+    item.textContent = labels[index];
+    if(key==='more')el('compact-more').setAttribute('aria-label',labels[index]);
   });
   el('compact-add').setAttribute('aria-label', labels[4]);
 }
@@ -4906,6 +4908,44 @@ document.getElementById('medical-account-toggle').addEventListener('click',event
  event.currentTarget.setAttribute('aria-expanded',String(open));
  if(open)window.scrollTo(0,0);
 });
+</script>
+<style id="medical-four-item-dock">
+@media screen and (max-width:600px) {
+  [data-medical-theme=dark] #compact-nav {grid-template-columns:repeat(4,minmax(0,1fr))}
+  [data-medical-theme=dark] .header-preferences #compact-more {
+    display:inline-grid;place-items:center;width:32px;min-width:32px;min-height:34px;
+    margin:0;padding:2px;border-radius:8px;background:var(--relief-surface);
+    border:1px solid var(--relief-edge);color:var(--relief-ink);font-size:20px;line-height:1;
+  }
+  [data-medical-theme=dark] .header-preferences #compact-more [data-compact-label] {display:none}
+  [data-medical-theme=dark] body:not([data-signed-in=true]) .header-preferences #compact-more,
+  [data-medical-theme=dark] body[data-attendance-only=true] .header-preferences #compact-more {display:none}
+  [data-medical-theme=dark] #app-nav.compact-open {
+    inset:calc(var(--header-height) + 6px) 8px auto;
+    background:linear-gradient(160deg,#18354e,#0c1e32);border:1px solid var(--relief-edge);
+  }
+  [data-medical-theme=dark] #dashboard-panel .hero-actions .primary-link {
+    font-weight:800;border-radius:11px;min-height:42px;background:linear-gradient(165deg,#20b6a4,#08737a);
+    border:1px solid #58d4ca;text-shadow:0 1px #03484d;
+  }
+  [data-medical-theme=dark] #dashboard-panel .hero-actions .quiet-link {font-size:11px;min-height:34px}
+}
+</style>
+<script>
+(() => {
+ const viewport=matchMedia('(max-width:600px)');
+ const root=document.documentElement;
+ const button=document.getElementById('compact-more');
+ const dock=document.getElementById('compact-nav');
+ const header=document.querySelector('.header-preferences');
+ const moveMore=()=>{
+  const destination=viewport.matches&&root.dataset.medicalTheme==='dark'?header:dock;
+  if(button.parentElement!==destination)destination.append(button);
+ };
+ viewport.addEventListener('change',moveMore);
+ new MutationObserver(moveMore).observe(root,{attributes:true,attributeFilter:['data-medical-theme']});
+ moveMore();
+})();
 </script>
 </body></html>
 
