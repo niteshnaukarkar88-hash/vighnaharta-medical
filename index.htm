@@ -4367,6 +4367,74 @@ body[data-attendance-only="true"] #cloud-panel { grid-template-columns:minmax(0,
   }
 }
 </style>
+<style id="medical-dark-relief">
+@media screen {
+  :root[data-medical-theme="dark"] {
+    --medical-bg:#091322; --medical-panel:#102338;
+    --medical-card:#142c45; --medical-field:#0c1b2c;
+    --medical-edge:#426784; --medical-glow:#18334e;
+    --medical-text:#f3f8ff; --medical-muted:#b9cfe3;
+    --medical-shadow:#020914aa; --medical-link:#82eadf;
+    --relief-surface:#10263d; --relief-inset:#0b192b; --relief-edge:#456a8a;
+    --relief-shadow:#030a15aa; --relief-ink:#f3f8ff; --relief-label:#c5d7e9;
+    --relief-blue:#244a6c; --relief-teal:#194b51; --relief-violet:#303e60;
+    --relief-mint:#123f3b; --relief-coral:#4b2b35; --relief-gold:#49371f;
+    --raised-edge:inset 0 2px 2px #a9d9ff23,0 4px 0 #030a15bb,0 9px 18px #030a1577;
+    color-scheme:dark;
+  }
+  [data-medical-theme="dark"] :is(.app-header,#app-nav,#compact-nav,#account-panel) {
+    background:linear-gradient(155deg,#1a3854,#0c1d30);
+    border-color:var(--relief-edge);box-shadow:var(--raised-edge);
+  }
+  [data-medical-theme="dark"] :is(#app-nav,#compact-nav) a[aria-current],
+  [data-medical-theme="dark"] #compact-more[aria-expanded="true"] {
+    background:linear-gradient(150deg,#285979,#13324e);color:#e8f8ff;
+  }
+  [data-medical-theme="dark"] #dashboard-panel .dashboard-hero {
+    background:radial-gradient(ellipse at 0 0,#305e83,transparent 73%),linear-gradient(145deg,#183651,#0a1b2d);
+    border-color:#547b9b;box-shadow:var(--raised-edge);
+  }
+  [data-medical-theme="dark"] :is(.dashboard-medical-mark,.brand-mark) {
+    background:linear-gradient(145deg,#35c2b9,#046671);color:#efffff;
+    box-shadow:inset 0 2px 2px #ffffff55,0 4px 0 #063240,0 8px 16px #040f1d99;
+  }
+  [data-medical-theme="dark"] #dashboard-panel .dashboard-cards .tile {
+    background:linear-gradient(145deg,var(--card-tone),var(--metric-base));
+    border-color:var(--metric-edge);box-shadow:var(--raised-edge);
+  }
+  [data-medical-theme="dark"] #dashboard-panel .metric.income {
+    --metric-base:#0b2324;--metric-edge:#3c8880;--metric-text:#9cf4d8;
+  }
+  [data-medical-theme="dark"] #dashboard-panel .metric.expense {
+    --metric-base:#27171f;--metric-edge:#996675;--metric-text:#ffb6af;
+  }
+  [data-medical-theme="dark"] #dashboard-panel .metric.cash {
+    --metric-base:#0b2034;--metric-edge:#4a85b4;--metric-text:#a5e5ff;
+  }
+  [data-medical-theme="dark"] #dashboard-panel .metric.due {
+    --metric-base:#271f15;--metric-edge:#8e744a;--metric-text:#ffda87;
+  }
+  [data-medical-theme="dark"] #dashboard-panel .dashboard-cards .tile :is(strong,span) {
+    color:var(--metric-text);
+  }
+  [data-medical-theme="dark"] #dashboard-panel .dashboard-cards .metric::before {
+    background:linear-gradient(145deg,var(--metric-edge),var(--metric-base));color:var(--metric-text);
+    box-shadow:inset 0 1px #ffffff44,0 3px 0 #030a1577;
+  }
+  [data-medical-theme="dark"] .workspace>section:not(#account-panel,#dashboard-panel) :is(h2,.section-title),
+  [data-medical-theme="dark"] #login-panel,
+  [data-medical-theme="dark"] #dashboard-panel :is(.dashboard-stockist-summary,.trend-panel) {
+    box-shadow:var(--raised-edge);
+  }
+  [data-medical-theme="dark"] .workspace :is(.attendance-pay-stats .tile,.report-table,table) {
+    color:var(--relief-ink);background:var(--relief-inset);border-color:var(--relief-edge);
+  }
+  [data-medical-theme="dark"] :is(.workspace button[type="submit"],#login-btn,#dashboard-panel .primary-link) {
+    background:linear-gradient(150deg,#13838b,#07505e);color:#fff;
+    box-shadow:inset 0 2px #ffffff45,0 4px 0 #032b37,0 7px 13px #030a1555;
+  }
+}
+</style>
 </body></html>
 
 
