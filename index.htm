@@ -852,7 +852,7 @@ body[data-signed-in=true] #view-fab{display:grid}
   <p class="cash-note muted">काउंटरची रोख = सुरुवातीची रोख + रोख जमा व वसुली − रोख खर्च, परतावे व हस्तांतरण.</p>
 </section>
 <section id="combined-finance" class="combined-finance hidden" aria-labelledby="finance-title">
- <div class="standalone-eyebrow">संपूर्ण दुकानाचा महिन्याचा हिशोब</div><div class="stockist-summary-heading"><h2 id="finance-title">एकत्र मासिक जमा–खर्च</h2><label>महिना<input id="finance-month" type="month" required></label></div>
+ <div class="standalone-eyebrow">संपूर्ण दुकानाचा महिन्याचा हिशोब</div><div class="stockist-summary-heading"><h2 id="finance-title"><span aria-hidden="true" class="screen-emblem">🪙</span><span>एकत्र मासिक जमा–खर्च</span></h2><label>महिना<input id="finance-month" type="month" required></label></div>
  <div class="finance-quick-links"><a href="#ledger-panel">जमा–खर्च नोंदी</a><a href="#stock-summary">स्टॉकिस्ट खाते</a><a href="#attendance-panel">हजेरी व पगार</a></div><p class="finance-notice" id="finance-state" role="status">तिन्ही विभागांची माहिती लोड होत आहे…</p>
  <div class="finance-grid">
   <div class="tile"><span>एकूण जमा / वसुली</span><strong id="finance-income">—</strong></div>
@@ -870,7 +870,7 @@ body[data-signed-in=true] #view-fab{display:grid}
  <div class="demo-actions"><button type="button" id="finance-export" class="secondary" disabled>एकत्र सारांश CSV</button><button type="button" id="finance-print" class="secondary" disabled>एकत्र सारांश प्रिंट</button></div>
 </section>
 <section id="ledger-panel" aria-labelledby="ledger-panel-title">
-  <h2 class="section-title" id="ledger-panel-title">जमा-खर्च व्यवहार</h2>
+  <h2 class="section-title" id="ledger-panel-title"><span aria-hidden="true" class="screen-emblem">⇄</span><span>जमा-खर्च व्यवहार</span></h2>
 <nav class="ledger-page-nav" aria-label="व्यवहाराची पाने"><a href="#ledger-panel">नोंद फॉर्म</a><a href="#main-records-page">व्यवहार यादी</a></nav>
   <div class="ledger-layout">
     <form id="cloud-main-form" class="ledger-form"><label>तारीख<input id="cm-date" type="date" required></label><label>व्यवहार<select id="cm-type"><option value="income">जमा / विक्री</option><option value="saleReturn">विक्री परतावा</option><option value="cashHandoff">रोख हस्तांतरण</option><option value="expense">खर्च</option><option value="credit">उधारी</option><option value="repayment">उधारी वसुली</option><option value="opening">सुरुवातीची रोख</option></select></label><label class="ledger-wide"><span id="cm-note-label">तपशील</span><input id="cm-note" required></label><label>पेमेंट माध्यम<select id="cm-mode"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Bank">Bank</option></select><div class="payment-pills" role="group" aria-label="पेमेंट माध्यम"><button type="button" data-mode="Cash"><span aria-hidden="true">₹</span> Cash</button><button type="button" data-mode="UPI">UPI</button><button type="button" data-mode="Bank">Bank</button></div></label><label>रक्कम ₹<input id="cm-amount" type="number" min="0.01" step="0.01" required></label><div id="cm-expense-fields" class="ledger-wide" hidden><label>खर्चाचा प्रकार<select id="cm-expense-category"><option value="unclassified">न वर्गीकृत — जुना खर्च तपासा</option><option value="shop">दुकानखर्च</option><option value="stockist">स्टॉकिस्ट पेमेंटची दुहेरी नोंद जोडणे</option><option value="salary">पगार पेमेंटची दुहेरी नोंद जोडणे</option></select></label><label id="cm-linked-label" hidden>मूळ पेमेंट<select id="cm-linked-payment"><option value="">पेमेंट निवडा</option></select></label><p class="muted">नवीन पगार हजेरी व पगारातून, स्टॉकिस्ट पेमेंट स्टॉकिस्ट विभागातून नोंदवा. इथले जोडणे आधीपासून असलेल्या त्याच खर्चाची दुहेरी मोजणी टाळण्यासाठी आहे. तारीख व रक्कम जुळणे आवश्यक.</p></div><button id="cm-submit" type="submit">Cloud मध्ये नोंद सेव्ह करा</button><button id="cm-cancel" class="secondary hidden" type="button">दुरुस्ती रद्द</button></form>
@@ -880,7 +880,7 @@ body[data-signed-in=true] #view-fab{display:grid}
     </div>
   </div>
 </section>
-<section id="stock-summary"><h2 class="section-title">स्टॉकिस्ट महिन्याचा सारांश</h2><label>महिना</label><input id="month-filter" type="month"><div class="cards"><div class="tile">महिन्याची खरेदी<strong id="sum-purchase">₹0</strong></div><div class="tile">महिन्याचे पेमेंट<strong id="sum-payment">₹0</strong></div><div class="tile">महिनाअखेर बाकी<strong id="sum-stockdue">₹0</strong></div></div>
+<section id="stock-summary"><h2 class="section-title"><span class="screen-emblem" aria-hidden="true">📦</span><span>स्टॉकिस्ट महिन्याचा सारांश</span></h2><label>महिना</label><input id="month-filter" type="month"><div class="cards"><div class="tile">महिन्याची खरेदी<strong id="sum-purchase">₹0</strong></div><div class="tile">महिन्याचे पेमेंट<strong id="sum-payment">₹0</strong></div><div class="tile">महिनाअखेर बाकी<strong id="sum-stockdue">₹0</strong></div></div>
 <div id="stock-monthly-account">
   <h3>स्टॉकिस्टनुसार मासिक हिशोब</h3>
   <label for="stock-monthly-name">स्टॉकिस्ट निवडा</label>
@@ -900,7 +900,7 @@ body[data-signed-in=true] #view-fab{display:grid}
 <nav class="ledger-page-nav" aria-label="स्टॉकिस्टची पाने"><a href="#stock-panel">स्टॉकिस्ट नोंद फॉर्म</a><a href="#stock-records-page">स्टॉकिस्ट व्यवहार यादी</a></nav>
 </section>
 <section id="stock-panel" aria-labelledby="stock-panel-title">
-  <h2 class="section-title" id="stock-panel-title">स्टॉकिस्ट व्यवहार</h2>
+  <h2 class="section-title" id="stock-panel-title"><span aria-hidden="true" class="screen-emblem">📋</span><span>स्टॉकिस्ट व्यवहार</span></h2>
 <nav class="ledger-page-nav" aria-label="व्यवहाराची पाने"><a href="#stock-summary">स्टॉकिस्ट सारांश</a><a href="#stock-panel">नोंद फॉर्म</a><a href="#stock-records-page">व्यवहार यादी</a></nav>
 <details id="stock-rename" hidden>
   <summary>स्टॉकिस्टचं नाव दुरुस्त करा</summary>
@@ -926,7 +926,7 @@ body[data-signed-in=true] #view-fab{display:grid}
     </div>
   </div>
 </section><section id="self-attendance" class="hidden" aria-labelledby="self-attendance-title">
- <h2 id="self-attendance-title">माझी हजेरी</h2>
+ <h2 id="self-attendance-title"><span aria-hidden="true" class="screen-emblem">📷</span><span>माझी हजेरी</span></h2>
  <p><strong>१. तारीख</strong> · <time id="self-attendance-date"></time></p>
  <p id="self-shift-label"><strong>२. शिफ्टची वेळ निवडा</strong></p>
  <div id="self-shift-buttons" class="self-attendance-options" role="group" aria-labelledby="self-shift-label">
@@ -956,7 +956,7 @@ body[data-signed-in=true] #view-fab{display:grid}
 </section>
 <section id="attendance-panel" class="hidden" aria-labelledby="attendance-title">
   <details id="attendance-details">
-    <summary id="attendance-title" class="section-title">स्टाफ हजेरी व पगार</summary>
+    <summary id="attendance-title" class="section-title"><span aria-hidden="true" class="screen-emblem">📋</span><span>स्टाफ हजेरी व पगार</span></summary>
     <p class="muted">हजेरी व पगार त्याच Firebase खात्याशी जोडले आहेत. फक्त मालकाला प्रवेश. इंटरनेट नसताना पूर्वी लोड झालेल्या अॅपमध्ये नोंदी करून नंतर सिंक करता येतात.</p><p id="attendance-sync" class="muted" role="status">हजेरी क्लाउड कनेक्शन तपासत आहे…</p><details class="attendance-tools"><summary>बॅकअप आणि जुनी नोंद</summary><div class="demo-actions"><button type="button" class="secondary" id="attendance-migrate" disabled>जुन्या स्थानिक नोंदी क्लाउडवर कॉपी करा</button><button type="button" class="secondary" id="attendance-backup">हजेरी व पगार JSON बॅकअप</button></div><p class="muted">कॉपी करण्याआधी JSON बॅकअप डाउनलोड होईल. क्लाउडवरील विद्यमान नोंदी बदलल्या जाणार नाहीत; जुन्या स्थानिक नोंदी पुसल्या जाणार नाहीत.</p>
     </details>
     <div class="attendance-view-tabs" role="group" aria-label="हजेरी व पगार">
@@ -965,6 +965,17 @@ body[data-signed-in=true] #view-fab{display:grid}
 </div>
 <div id="attendance-daily-view">
 <h3>रोजची हजेरी</h3>
+    <div class="attendance-date">
+      <button id="attendance-prev" type="button" class="secondary" aria-label="मागचा दिवस">‹</button>
+      <label>हजेरीची तारीख<input id="attendance-date" type="date" required></label>
+      <button id="attendance-next" type="button" class="secondary" aria-label="पुढचा दिवस">›</button>
+    </div>
+    <p id="attendance-message" class="muted" role="status"></p>
+    <p id="attendance-summary" class="muted" aria-live="polite"></p>
+    <div id="attendance-list"></div>
+<details id="attendance-approvals"><summary>कर्मचाऱ्यांची हजेरी मंजूर करा <span id="attendance-pending-count" role="status"></span></summary>
+<p id="attendance-request-state" role="status"></p><div id="attendance-request-list"></div></details>
+<details class="staff-link-tools"><summary>कर्मचारी लॉगिन आणि हजेरी लिंक</summary>
 <details>
 <summary>कर्मचाऱ्याचे लॉगिन तयार करा</summary>
 <form id="staff-provision-form" class="ledger-form">
@@ -977,16 +988,7 @@ body[data-signed-in=true] #view-fab{display:grid}
 <button id="self-attendance-share" type="button" class="secondary">कर्मचाऱ्याला हजेरी लिंक पाठवा</button>
 <label>कर्मचाऱ्यांची हजेरी लिंक<input id="self-attendance-link" type="url" readonly></label>
 <p id="self-attendance-share-state" role="status"></p>
-<details id="attendance-approvals"><summary>कर्मचाऱ्यांची हजेरी मंजूर करा <span id="attendance-pending-count" role="status"></span></summary>
-<p id="attendance-request-state" role="status"></p><div id="attendance-request-list"></div></details>
-    <div class="attendance-date">
-      <button id="attendance-prev" type="button" class="secondary" aria-label="मागचा दिवस">‹</button>
-      <label>हजेरीची तारीख<input id="attendance-date" type="date" required></label>
-      <button id="attendance-next" type="button" class="secondary" aria-label="पुढचा दिवस">›</button>
-    </div>
-    <p id="attendance-message" class="muted" role="status"></p>
-    <p id="attendance-summary" class="muted" aria-live="polite"></p>
-    <div id="attendance-list"></div>
+</details>
     <details id="attendance-removed" hidden>
       <summary>यादीतून काढलेले कर्मचारी</summary>
       <div id="attendance-removed-list"></div>
@@ -1018,7 +1020,7 @@ body[data-signed-in=true] #view-fab{display:grid}
 </section>
 <section id="period-report" aria-labelledby="report-title">
   <details id="report-panel">
-    <summary id="report-title" class="section-title">मासिक व वार्षिक सारांश</summary>
+    <summary id="report-title" class="section-title"><span aria-hidden="true" class="screen-emblem">📊</span><span>मासिक व वार्षिक सारांश</span></summary>
     <div class="report-controls">
       <label>रिपोर्ट
         <select id="report-mode"><option value="month">मासिक</option><option value="year">वार्षिक</option></select>
@@ -1886,7 +1888,7 @@ function renderAttendancePaySummary(){
   const {due,deductionPaise,extraShiftPaise}=attendanceMonthDetails(person,month);
   const paid=paidByPerson.get(person.id)||0;
   const row=attendanceElement('article','','attendance-pay-card');
-  row.append(attendanceElement('h3',person.name));
+  row.append(attendanceElement('h3',person.name,'pay-person'));
   const grid=attendanceElement('div','','attendance-pay-stats');
   for(const [label,value] of [['देय पगार',due],['दिला',salaryPaymentsMeta?paid:null],['बाकी',due===null||!salaryPaymentsMeta?null:Math.max(0,due-paid)]]){
    const cell=attendanceElement('div',t(label),'tile');
@@ -4571,6 +4573,58 @@ body[data-attendance-only="true"] #cloud-panel { grid-template-columns:minmax(0,
     #stock-summary>.cards .tile {display:flex;align-items:center;justify-content:space-between;gap:8px}
     #stock-summary>.cards .tile strong {margin:0}
     #combined-finance .finance-grid .tile {min-height:0}
+  }
+}
+</style>
+<style id="medical-reference-layout">
+@media screen {
+  .screen-emblem {display:none}
+  [data-medical-theme=dark] .screen-emblem {display:inline-grid;place-items:center;flex:none;min-width:2.1em;padding:.3em;border-inline-end:1px solid #5781a3;color:#c2efff;font-size:.9em;line-height:1;text-shadow:0 3px 4px #020a17}
+  [data-medical-theme=dark] .workspace :is(h2.section-title,#finance-title,#self-attendance-title) {display:flex;align-items:center;gap:.65em}
+  [data-medical-theme=dark] .workspace summary.section-title .screen-emblem {margin-inline-end:.55em;vertical-align:middle}
+  [data-medical-theme=dark] .workspace>section:not(#account-panel,#dashboard-panel) {background:linear-gradient(160deg,#122e49,#0b2034 14rem,#091827)}
+  [data-medical-theme=dark] :is(#cm-submit,#cs-submit,#export-main,#export-stock,#report-print,#report-export,#self-attendance-send,#self-attendance-share) {
+    background:linear-gradient(172deg,#18a59c,#066371);color:#f4ffff;border:1px solid #55bab9;box-shadow:inset 0 1px #affff76e,0 4px 0 #031928;
+  }
+  [data-medical-theme=dark] #cloud-main-form .payment-pills button {background:#0d2941;color:#d3e9f7;border:1px solid #456a8a}
+  [data-medical-theme=dark] #cloud-main-form .payment-pills button[aria-pressed=true],
+  [data-medical-theme=dark] .attendance-view-tabs button[aria-pressed=true] {background:linear-gradient(155deg,#7ff0cf,#20a98c);color:#082b2d;border-color:#94f0d5}
+  [data-medical-theme=dark] #attendance-list .attendance-row {padding:8px 10px}
+  [data-medical-theme=dark] #attendance-list .attendance-row :is(label,summary) {color:#d8edff}
+  [data-medical-theme=dark] #attendance-list .attendance-row select:has(option[value=present]:checked) {background:#16483e;color:#b1fce1}
+  [data-medical-theme=dark] #attendance-list .attendance-row select:has(option[value=absent]:checked) {background:#512d38;color:#ffc4bc}
+  [data-medical-theme=dark] .staff-link-tools {margin:12px 0;border:1px solid #456a8a;border-radius:13px;padding:10px;background:#10273e}
+  [data-medical-theme=dark] .attendance-pay-stats .tile:nth-child(1) {background:#153c56;color:#bdeaff}
+  [data-medical-theme=dark] .attendance-pay-stats .tile:nth-child(2) {background:#16463d;color:#a2efd9}
+  [data-medical-theme=dark] .attendance-pay-stats .tile:nth-child(3) {background:#512f3a;color:#ffc4bc}
+  [data-medical-theme=dark] .attendance-pay-stats .tile strong {color:inherit}
+  [data-medical-theme=dark] #self-attendance-photo:not([hidden]) {display:grid;justify-items:center;gap:8px;padding:14px;border:1px dashed #6b96b4;border-radius:13px;background:#102c45}
+  [data-medical-theme=dark] #self-attendance-camera-start {min-height:48px}
+  [data-medical-theme=dark] #self-attendance-camera-start::before {content:'📷';margin-inline-end:.55em}
+  [data-medical-theme=dark] #finance-stock-due {background:#4c391d;padding:4px 8px;border-radius:8px}
+  @media(max-width:600px) {
+    [data-medical-theme=dark] .workspace>section:not(#account-panel,#dashboard-panel) {padding:11px;border-radius:17px}
+    [data-medical-theme=dark] .workspace :is(h2.section-title,summary.section-title,#finance-title,#self-attendance-title) {padding:10px;font-size:clamp(17px,5vw,24px);margin-block:0 10px}
+    [data-medical-theme=dark] :is(#cloud-main-form,#cloud-stock-form) {grid-template-columns:minmax(0,1fr);gap:7px;padding:8px}
+    [data-medical-theme=dark] :is(#cloud-main-form,#cloud-stock-form)>label {
+      display:grid;grid-template-columns:minmax(85px,37%) minmax(0,1fr);align-items:center;gap:5px;padding:5px 7px;margin:0;
+      border:1px solid #355c7a;border-radius:10px;background:linear-gradient(145deg,#153550,#10243a);
+    }
+    [data-medical-theme=dark] :is(#cloud-main-form,#cloud-stock-form)>label :is(input,select) {margin:0;min-width:0;min-height:39px;width:100%}
+    [data-medical-theme=dark] #cloud-main-form .payment-pills {min-width:0;gap:3px}
+    [data-medical-theme=dark] #cloud-main-form .payment-pills button {padding:3px;min-width:0;min-height:38px;font-size:11px}
+    [data-medical-theme=dark] .workspace .ledger-records {padding:9px;margin-top:8px}
+    [data-medical-theme=dark] #combined-finance .finance-grid {grid-template-columns:minmax(0,1fr);gap:8px}
+    [data-medical-theme=dark] #combined-finance .finance-grid .tile {
+      display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;min-height:44px;
+    }
+    [data-medical-theme=dark] #combined-finance .finance-grid strong {font-size:clamp(15px,4.5vw,22px);margin:0;text-align:end}
+    [data-medical-theme=dark] #combined-finance .finance-grid .tile span {font-size:13px}
+    [data-medical-theme=dark] #attendance-pay-summary .attendance-pay-card {padding:9px;margin:8px 0}
+    [data-medical-theme=dark] #attendance-pay-summary .pay-person {margin:0 0 7px;font-size:16px}
+    [data-medical-theme=dark] #attendance-pay-summary .attendance-pay-stats .tile {padding:6px;min-height:0;font-size:11px}
+    [data-medical-theme=dark] #attendance-pay-summary .attendance-pay-stats strong {font-size:clamp(12px,3.6vw,18px)}
+    [data-medical-theme=dark] #period-report .report-key-cards .tile {min-height:0;padding:9px}
   }
 }
 </style>
