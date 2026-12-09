@@ -1031,7 +1031,11 @@ body[data-signed-in=true] #view-fab{display:grid}
 </div>
 <details class="attendance-notes"><summary>सिंक, बॅकअप आणि जुनी नोंद</summary>    <p class="muted">हजेरी व पगार त्याच Firebase खात्याशी जोडले आहेत. फक्त मालकाला प्रवेश. इंटरनेट नसताना पूर्वी लोड झालेल्या अॅपमध्ये नोंदी करून नंतर सिंक करता येतात.</p><p id="attendance-sync" class="muted" role="status">हजेरी क्लाउड कनेक्शन तपासत आहे…</p><details class="attendance-tools"><summary>बॅकअप आणि जुनी नोंद</summary><div class="demo-actions"><button type="button" class="secondary" id="attendance-migrate" disabled>जुन्या स्थानिक नोंदी क्लाउडवर कॉपी करा</button><button type="button" class="secondary" id="attendance-backup">हजेरी व पगार JSON बॅकअप</button>
 <button type="button" class="danger hidden" id="ledger-reset">जुन्या नोंदी रीसेट करा</button>
-<p id="ledger-reset-status" role="status"></p></div><p class="muted">कॉपी करण्याआधी JSON बॅकअप डाउनलोड होईल. क्लाउडवरील विद्यमान नोंदी बदलल्या जाणार नाहीत; जुन्या स्थानिक नोंदी पुसल्या जाणार नाहीत.</p>
+<p id="ledger-reset-status" role="status" style="white-space:pre-line"></p>
+<div id="ledger-reset-review" class="hidden">
+<label><input id="ledger-reset-ack" type="checkbox"> बॅकअप डाउनलोड झाला आहे. दाखवलेल्या जुन्या नोंदी कायमच्या मिटवण्यास माझी संमती आहे.</label>
+<button type="button" class="secondary" id="ledger-reset-cancel">रीसेट रद्द करा</button>
+</div></div><p class="muted">कॉपी करण्याआधी JSON बॅकअप डाउनलोड होईल. क्लाउडवरील विद्यमान नोंदी बदलल्या जाणार नाहीत; जुन्या स्थानिक नोंदी पुसल्या जाणार नाहीत.</p>
     </details>
 </details>
   </details>
@@ -2630,6 +2634,18 @@ let resetStockistNames=[];
 let resetAttendanceKeys=new Set();
 const ledgerResetButton=el('ledger-reset');
 const ledgerResetStatus=el('ledger-reset-status');
+const ledgerResetReview=el('ledger-reset-review');
+const ledgerResetAck=el('ledger-reset-ack');
+function clearResetReview(){
+ preparedReset=null;
+ ledgerResetReview.classList.add('hidden');
+ ledgerResetAck.checked=false;
+ ledgerResetButton.textContent='जुन्या नोंदी रीसेट करा';
+}
+el('ledger-reset-cancel').onclick=()=>{
+ clearResetReview();
+ ledgerResetStatus.textContent='रीसेट रद्द केला.';
+};
 let preparedReset=null;
 const resetSettingsRef=uid=>doc(db,'attendanceAccounts',uid,'settings','ledgerReset');
 
@@ -2652,7 +2668,7 @@ function isResetAttendanceKey(key,uid){
 function downloadLedgerResetBackup(data){
  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
  const link=document.createElement('a');
- link.href=url;link.download='Vighnaharta_Reset_Backup_'+todayInWardha()+'.json';
+ link.href=url;link.download='Vighnaharta_Reset_Backup_'+todayInWardha()+'_'+Date.now()+'.json';
  link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
@@ -2699,16 +2715,18 @@ ledgerResetButton.onclick=async()=>{
   const count=Object.entries(documents).map(([name,rows],i)=>['जमा-खर्च','स्टॉकिस्ट व्यवहार','हजेरी व पगार नोंदी','पगार पेमेंट','हजेरी विनंत्या'][i]+': '+rows.length).join('\n');
   preparedReset={uid,settingsRef,entries,settings,stockistNames,keys,count};
   ledgerResetButton.textContent='रीसेटची पुष्टी करा';
-  ledgerResetStatus.textContent='बॅकअप डाउनलोड केला आहे का ते तपासा. मग याच बटणावर पुन्हा दाबा.';
+  ledgerResetAck.checked=false;
+  ledgerResetReview.classList.remove('hidden');
+  ledgerResetStatus.textContent=count+'\nबॅकअप तपासा, खाली संमतीची खूण करा आणि याच बटणावर पुन्हा दाबा.';
   return;
   }
-  const {settingsRef,entries,settings,stockistNames,keys,count}=preparedReset;
-  preparedReset=null;
-  ledgerResetButton.textContent='जुन्या नोंदी रीसेट करा';
-  const confirmation=prompt('बॅकअप डाउनलोड झाला आहे का ते तपासा. पुढील क्लाउड नोंदी कायमच्या मिटतील.\n\n'+count+'\n\nस्टाफ खाती आणि स्टॉकिस्ट नावं जपली जातील. पुढे जाण्यासाठी RESET लिहा.');
-  if(confirmation!=='RESET'||!owner||user?.uid!==uid){
-   ledgerResetStatus.textContent='रीसेट रद्द केला.';return;
+  if(!ledgerResetAck.checked){
+   ledgerResetStatus.textContent=preparedReset.count+'\nरीसेट करण्यासाठी आधी खाली संमतीची खूण करा.';
+   return;
   }
+  const {settingsRef,entries,settings,stockistNames,keys}=preparedReset;
+  clearResetReview();
+  ledgerResetStatus.textContent='रीसेट सुरू आहे…';
   await runTransaction(db,async transaction=>{
    const current=await Promise.all([settingsRef,...entries.map(entry=>entry.ref)].map(ref=>transaction.get(ref)));
    const original=[settings,...entries];
@@ -4883,7 +4901,7 @@ scanEl('scan-register-link').addEventListener('click',event=>{
 
 
 onAuthStateChanged(auth,async u=>{clearSubs();provisionedStaffId='';el('staff-provision-status').textContent='';el('staff-provision-share').hidden=true;document.body.dataset.signedIn='false';historyPages.clear();resetAttendanceCloud();financeReset();user=null;owner=false;document.body.dataset.attendanceOnly=String(attendanceOnlyLink);clearShiftRequest();stopAttendanceCamera(true);el('self-attendance-send').disabled=true;el('self-attendance-shift').value='';setSelfAttendanceStatus('');el('self-attendance-form').reset();el('self-attendance-form').hidden=true;el('self-attendance-state').textContent='';el('self-attendance').classList.add('hidden');el('nav-self-attendance').classList.add('hidden');el('attendance-request-list').replaceChildren();el('attendance-request-state').textContent='';showAttendance(false);reportSources.clear();currentReport=null;reportPanel.open=false;el('report-content').replaceChildren();el('report-state').textContent='';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');cloudMain=[];cloudStock=[];resetStockistNames=[];resetAttendanceKeys=new Set();
- el('ledger-reset').classList.add('hidden');el('ledger-reset-status').textContent='';preparedReset=null;el('ledger-reset').textContent='जुन्या नोंदी रीसेट करा';renamePanel.open=false;el('stock-rename-form').reset();renameStatus.textContent='';localizedSnapshots.clear();localizedMessages.delete('cm-list');localizedMessages.delete('cs-list');localMessage('sync-state','Cloud कनेक्शन तपासत आहे…');updateDashboard();el('cm-list').replaceChildren();el('cs-list').replaceChildren();drawWorkspaceTrend('loading');if(!u)return;try{owner=u.uid===ownerUID;const staff=owner|| (await getDoc(doc(db,'authorizedStaff',u.uid))).exists();if(!staff){localMessage('login-error','या खात्याला प्रवेश परवानगी नाही.');await signOut(auth);return}if(owner&&attendanceOnlyLink){localMessage('login-error','या लिंकवर कर्मचाऱ्याच्या खात्याने लॉगिन करा.');await signOut(auth);return}user=u;document.body.dataset.attendanceOnly=String(!owner);renderStockRename();document.body.dataset.signedIn='true';el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');renderCloudIdentity();showAttendance(owner);if(owner){watchResetSettings();watchAttendance();watchSalaryPayments();watchAttendanceRequests();watch('transactions');watch('stockistTransactions');}else openSelfAttendance();navigateWorkspace(true)}catch(e){localMessage('login-error','परवानगी तपासता आली नाही: ',e.code||e.message)}});
+ el('ledger-reset').classList.add('hidden');el('ledger-reset-status').textContent='';clearResetReview();renamePanel.open=false;el('stock-rename-form').reset();renameStatus.textContent='';localizedSnapshots.clear();localizedMessages.delete('cm-list');localizedMessages.delete('cs-list');localMessage('sync-state','Cloud कनेक्शन तपासत आहे…');updateDashboard();el('cm-list').replaceChildren();el('cs-list').replaceChildren();drawWorkspaceTrend('loading');if(!u)return;try{owner=u.uid===ownerUID;const staff=owner|| (await getDoc(doc(db,'authorizedStaff',u.uid))).exists();if(!staff){localMessage('login-error','या खात्याला प्रवेश परवानगी नाही.');await signOut(auth);return}if(owner&&attendanceOnlyLink){localMessage('login-error','या लिंकवर कर्मचाऱ्याच्या खात्याने लॉगिन करा.');await signOut(auth);return}user=u;document.body.dataset.attendanceOnly=String(!owner);renderStockRename();document.body.dataset.signedIn='true';el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');renderCloudIdentity();showAttendance(owner);if(owner){watchResetSettings();watchAttendance();watchSalaryPayments();watchAttendanceRequests();watch('transactions');watch('stockistTransactions');}else openSelfAttendance();navigateWorkspace(true)}catch(e){localMessage('login-error','परवानगी तपासता आली नाही: ',e.code||e.message)}});
 function saveLedgerEntry(collectionName,edit,data,uid){
  const ref=edit?doc(db,collectionName,edit):doc(collection(db,collectionName));
  return setDoc(ref,{...data,...(edit?{}:{createdBy:uid}),updatedBy:uid,updatedAt:serverTimestamp()},{merge:!!edit});
