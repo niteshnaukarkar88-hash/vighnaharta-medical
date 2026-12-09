@@ -2661,6 +2661,13 @@ function watchResetSettings(){
  },()=>ledgerResetButton.classList.add('hidden')));
 }
 
+function resetDocumentFingerprint(snapshot){
+ return JSON.stringify(snapshot.data({serverTimestamps:'none'}),(_key,value)=>{
+  if(!value||typeof value!=='object'||Array.isArray(value))return value;
+  return Object.fromEntries(Object.keys(value).sort().map(key=>[key,value[key]]));
+ });
+}
+
 function isResetAttendanceKey(key,uid){
  return typeof key==='string'&&['day','shift','salary'].some(kind=>key.startsWith('vighnaharta-attendance-v1:'+uid+':'+kind+':'));
 }
@@ -2730,7 +2737,7 @@ ledgerResetButton.onclick=async()=>{
   await runTransaction(db,async transaction=>{
    const current=await Promise.all([settingsRef,...entries.map(entry=>entry.ref)].map(ref=>transaction.get(ref)));
    const original=[settings,...entries];
-   if(current.some((entry,i)=>JSON.stringify(entry.data())!==JSON.stringify(original[i].data())))
+   if(current.some((entry,i)=>resetDocumentFingerprint(entry)!==resetDocumentFingerprint(original[i])))
     throw Error('बॅकअपनंतर नोंदी बदलल्या. नवीन बॅकअपसाठी पुन्हा प्रयत्न करा.');
    transaction.set(settingsRef,{stockistNames,attendanceKeys:keys,resetAt:serverTimestamp()});
    for(const entry of entries)transaction.delete(entry.ref);
