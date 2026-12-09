@@ -1029,7 +1029,9 @@ body[data-signed-in=true] #view-fab{display:grid}
  <button id="salary-pay-submit" type="submit">दिलेल्या पगाराची नोंद करा</button><button id="salary-payment-cancel" class="secondary" type="button" hidden>दुरुस्ती रद्द</button>
 </form><button id="salary-payment-export" type="button" class="secondary">पगार पेमेंट CSV बॅकअप</button><div id="salary-payment-history"></div></details>
 </div>
-<details class="attendance-notes"><summary>सिंक, बॅकअप आणि जुनी नोंद</summary>    <p class="muted">हजेरी व पगार त्याच Firebase खात्याशी जोडले आहेत. फक्त मालकाला प्रवेश. इंटरनेट नसताना पूर्वी लोड झालेल्या अॅपमध्ये नोंदी करून नंतर सिंक करता येतात.</p><p id="attendance-sync" class="muted" role="status">हजेरी क्लाउड कनेक्शन तपासत आहे…</p><details class="attendance-tools"><summary>बॅकअप आणि जुनी नोंद</summary><div class="demo-actions"><button type="button" class="secondary" id="attendance-migrate" disabled>जुन्या स्थानिक नोंदी क्लाउडवर कॉपी करा</button><button type="button" class="secondary" id="attendance-backup">हजेरी व पगार JSON बॅकअप</button></div><p class="muted">कॉपी करण्याआधी JSON बॅकअप डाउनलोड होईल. क्लाउडवरील विद्यमान नोंदी बदलल्या जाणार नाहीत; जुन्या स्थानिक नोंदी पुसल्या जाणार नाहीत.</p>
+<details class="attendance-notes"><summary>सिंक, बॅकअप आणि जुनी नोंद</summary>    <p class="muted">हजेरी व पगार त्याच Firebase खात्याशी जोडले आहेत. फक्त मालकाला प्रवेश. इंटरनेट नसताना पूर्वी लोड झालेल्या अॅपमध्ये नोंदी करून नंतर सिंक करता येतात.</p><p id="attendance-sync" class="muted" role="status">हजेरी क्लाउड कनेक्शन तपासत आहे…</p><details class="attendance-tools"><summary>बॅकअप आणि जुनी नोंद</summary><div class="demo-actions"><button type="button" class="secondary" id="attendance-migrate" disabled>जुन्या स्थानिक नोंदी क्लाउडवर कॉपी करा</button><button type="button" class="secondary" id="attendance-backup">हजेरी व पगार JSON बॅकअप</button>
+<button type="button" class="danger hidden" id="ledger-reset">जुन्या नोंदी रीसेट करा</button>
+<p id="ledger-reset-status" role="status"></p></div><p class="muted">कॉपी करण्याआधी JSON बॅकअप डाउनलोड होईल. क्लाउडवरील विद्यमान नोंदी बदलल्या जाणार नाहीत; जुन्या स्थानिक नोंदी पुसल्या जाणार नाहीत.</p>
     </details>
 </details>
   </details>
@@ -2174,7 +2176,7 @@ window.setTimeout(()=>{const msg=document.getElementById('login-error');if(!wind
 </script><script type="module">
 import {initializeApp,deleteApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,initializeAuth,inMemoryPersistence,createUserWithEmailAndPassword,deleteUser,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,getDoc,getDocsFromServer,serverTimestamp,runTransaction,query,where} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,getDoc,getDocFromServer,getDocsFromServer,serverTimestamp,runTransaction,query,where} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const {t,locale} = window.ledgerLanguage;
 const localizedMessages = new Map();
 const localizedSnapshots = new Map();
@@ -2230,7 +2232,7 @@ function renderStockistPicker() {
   const name = el('cs-name');
   const today = todayInWardha();
   const suppliers = stockistBalances(cloudStock, el('cs-date').value || today, today);
-  for (const agency of defaultStockists) {
+  for (const agency of [...defaultStockists, ...resetStockistNames]) {
     const key = agency.toLocaleLowerCase('en-IN');
     const saved = suppliers.get(key);
     suppliers.set(key, {name:agency, previous:saved?.previous ?? 0, current:saved?.current ?? 0});
@@ -2529,13 +2531,13 @@ function localAttendanceEntries(){
  if(!owner||!user)return rows;
  for(const key of Object.keys(localStorage)){
   const value=localStorage.getItem(key);
-  if(validAttendanceEntry(key,value))rows.push([key,value]);
+  if(validAttendanceEntry(key,value)&&!resetAttendanceKeys.has(key))rows.push([key,value]);
  }
  return rows;
 }
 function readAttendanceValue(key){
  if(attendanceCloud.has(key))return attendanceCloud.get(key);
- try{const value=localStorage.getItem(key);return validAttendanceEntry(key,value)?value:null}catch{return null}
+ try{const value=localStorage.getItem(key);return validAttendanceEntry(key,value)&&!resetAttendanceKeys.has(key)?value:null}catch{return null}
 }
 function mergedAttendanceEntries(){
  let entries=[];try{entries=localAttendanceEntries()}catch{}
@@ -2623,6 +2625,104 @@ async function migrateLocalAttendance(){
 }
 el('attendance-migrate').onclick=migrateLocalAttendance;
 el('attendance-backup').onclick=downloadAttendanceBackup;
+
+let resetStockistNames=[];
+let resetAttendanceKeys=new Set();
+const ledgerResetButton=el('ledger-reset');
+const ledgerResetStatus=el('ledger-reset-status');
+let preparedReset=null;
+const resetSettingsRef=uid=>doc(db,'attendanceAccounts',uid,'settings','ledgerReset');
+
+function watchResetSettings(){
+ const uid=user.uid;
+ unsubs.push(onSnapshot(resetSettingsRef(uid),{includeMetadataChanges:true},snap=>{
+  if(!owner||user?.uid!==uid)return;
+  const settings=snap.data()??{};
+  resetStockistNames=settings.stockistNames??[];
+  resetAttendanceKeys=new Set(settings.attendanceKeys??[]);
+  ledgerResetButton.classList.toggle('hidden',snap.metadata.fromCache||snap.metadata.hasPendingWrites);
+  renderStockistPicker();renderAttendance();renderReport();renderFinanceSummary();
+ },()=>ledgerResetButton.classList.add('hidden')));
+}
+
+function isResetAttendanceKey(key,uid){
+ return typeof key==='string'&&['day','shift','salary'].some(kind=>key.startsWith('vighnaharta-attendance-v1:'+uid+':'+kind+':'));
+}
+
+function downloadLedgerResetBackup(data){
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ const link=document.createElement('a');
+ link.href=url;link.download='Vighnaharta_Reset_Backup_'+todayInWardha()+'.json';
+ link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+ledgerResetButton.onclick=async()=>{
+ if(!owner||!user||ledgerResetButton.disabled)return;
+ const uid=user.uid;
+ ledgerResetButton.disabled=true;
+ ledgerResetStatus.textContent='सर्व्हरवरील नोंदी तपासत आहे…';
+ try{
+  if(!preparedReset||preparedReset.uid!==uid){
+  const collections={
+   transactions:collection(db,'transactions'),
+   stockistTransactions:collection(db,'stockistTransactions'),
+   attendance:collection(db,'attendanceAccounts',uid,'records'),
+   salaryPayments:collection(db,'attendanceAccounts',uid,'salaryPayments'),
+   attendanceRequests:collection(db,'attendanceRequests')
+  };
+  const settingsRef=resetSettingsRef(uid);
+  const [settings,...snapshots]=await Promise.all([getDocFromServer(settingsRef),...Object.values(collections).map(ref=>getDocsFromServer(ref))]);
+  if([settings,...snapshots].some(snap=>snap.metadata.hasPendingWrites))throw Error('सिंक पूर्ण झाल्यावर पुन्हा प्रयत्न करा.');
+  const documents=Object.fromEntries(Object.keys(collections).map((name,i)=>[
+   name,snapshots[i].docs.filter(entry=>name!=='attendance'||isResetAttendanceKey(entry.data().key,uid))
+  ]));
+  const entries=Object.values(documents).flat();
+  const deviceAttendance=localAttendanceEntries().filter(([key])=>isResetAttendanceKey(key,uid));
+  if(!entries.length&&!deviceAttendance.length){
+   ledgerResetStatus.textContent='रीसेट करण्यासाठी जुन्या नोंदी नाहीत.';return;
+  }
+  if(entries.length>=500)throw Error('नोंदी एकाच सुरक्षित रीसेटमध्ये बसत नाहीत.');
+  const previous=settings.data()??{};
+  const names=new Map((previous.stockistNames??[]).map(name=>[name.toLocaleLowerCase('en-IN'),name]));
+  for(const entry of documents.stockistTransactions){
+   const name=String(entry.data().name??'').trim();
+   if(name)names.set(name.toLocaleLowerCase('en-IN'),name);
+  }
+  const keys=[...new Set([...(previous.attendanceKeys??[]),...documents.attendance.map(d=>d.data().key),...deviceAttendance.map(([key])=>key)])];
+  const stockistNames=[...names.values()];
+  if(!owner||user?.uid!==uid)return;
+  downloadLedgerResetBackup({
+   format:'vighnaharta-ledger-reset-v1',exportedAt:new Date().toISOString(),
+   stockistNames,deviceAttendance,
+   records:Object.fromEntries(Object.entries(documents).map(([name,rows])=>[name,rows.map(entry=>({id:entry.id,data:entry.data()}))]))
+  });
+  const count=Object.entries(documents).map(([name,rows],i)=>['जमा-खर्च','स्टॉकिस्ट व्यवहार','हजेरी व पगार नोंदी','पगार पेमेंट','हजेरी विनंत्या'][i]+': '+rows.length).join('\n');
+  preparedReset={uid,settingsRef,entries,settings,stockistNames,keys,count};
+  ledgerResetButton.textContent='रीसेटची पुष्टी करा';
+  ledgerResetStatus.textContent='बॅकअप डाउनलोड केला आहे का ते तपासा. मग याच बटणावर पुन्हा दाबा.';
+  return;
+  }
+  const {settingsRef,entries,settings,stockistNames,keys,count}=preparedReset;
+  preparedReset=null;
+  ledgerResetButton.textContent='जुन्या नोंदी रीसेट करा';
+  const confirmation=prompt('बॅकअप डाउनलोड झाला आहे का ते तपासा. पुढील क्लाउड नोंदी कायमच्या मिटतील.\n\n'+count+'\n\nस्टाफ खाती आणि स्टॉकिस्ट नावं जपली जातील. पुढे जाण्यासाठी RESET लिहा.');
+  if(confirmation!=='RESET'||!owner||user?.uid!==uid){
+   ledgerResetStatus.textContent='रीसेट रद्द केला.';return;
+  }
+  await runTransaction(db,async transaction=>{
+   const current=await Promise.all([settingsRef,...entries.map(entry=>entry.ref)].map(ref=>transaction.get(ref)));
+   const original=[settings,...entries];
+   if(current.some((entry,i)=>JSON.stringify(entry.data())!==JSON.stringify(original[i].data())))
+    throw Error('बॅकअपनंतर नोंदी बदलल्या. नवीन बॅकअपसाठी पुन्हा प्रयत्न करा.');
+   transaction.set(settingsRef,{stockistNames,attendanceKeys:keys,resetAt:serverTimestamp()});
+   for(const entry of entries)transaction.delete(entry.ref);
+  });
+  ledgerResetStatus.textContent='बॅकअपमधील जुन्या नोंदी रीसेट झाल्या. आता नवीन नोंद करा.';
+ }catch(error){
+  ledgerResetStatus.textContent='रीसेट पूर्ण झाला नाही. '+(error.code||error.message);
+ }finally{ledgerResetButton.disabled=false;}
+};
+
 
 const assignedShiftOptions={morning:['morning'],evening:['evening'],both:['morning','evening']};
 function assignedShifts(personId,date){
@@ -4782,7 +4882,8 @@ scanEl('scan-register-link').addEventListener('click',event=>{
 });
 
 
-onAuthStateChanged(auth,async u=>{clearSubs();provisionedStaffId='';el('staff-provision-status').textContent='';el('staff-provision-share').hidden=true;document.body.dataset.signedIn='false';historyPages.clear();resetAttendanceCloud();financeReset();user=null;owner=false;document.body.dataset.attendanceOnly=String(attendanceOnlyLink);clearShiftRequest();stopAttendanceCamera(true);el('self-attendance-send').disabled=true;el('self-attendance-shift').value='';setSelfAttendanceStatus('');el('self-attendance-form').reset();el('self-attendance-form').hidden=true;el('self-attendance-state').textContent='';el('self-attendance').classList.add('hidden');el('nav-self-attendance').classList.add('hidden');el('attendance-request-list').replaceChildren();el('attendance-request-state').textContent='';showAttendance(false);reportSources.clear();currentReport=null;reportPanel.open=false;el('report-content').replaceChildren();el('report-state').textContent='';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');cloudMain=[];cloudStock=[];renamePanel.open=false;el('stock-rename-form').reset();renameStatus.textContent='';localizedSnapshots.clear();localizedMessages.delete('cm-list');localizedMessages.delete('cs-list');localMessage('sync-state','Cloud कनेक्शन तपासत आहे…');updateDashboard();el('cm-list').replaceChildren();el('cs-list').replaceChildren();drawWorkspaceTrend('loading');if(!u)return;try{owner=u.uid===ownerUID;const staff=owner|| (await getDoc(doc(db,'authorizedStaff',u.uid))).exists();if(!staff){localMessage('login-error','या खात्याला प्रवेश परवानगी नाही.');await signOut(auth);return}if(owner&&attendanceOnlyLink){localMessage('login-error','या लिंकवर कर्मचाऱ्याच्या खात्याने लॉगिन करा.');await signOut(auth);return}user=u;document.body.dataset.attendanceOnly=String(!owner);renderStockRename();document.body.dataset.signedIn='true';el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');renderCloudIdentity();showAttendance(owner);if(owner){watchAttendance();watchSalaryPayments();watchAttendanceRequests();watch('transactions');watch('stockistTransactions');}else openSelfAttendance();navigateWorkspace(true)}catch(e){localMessage('login-error','परवानगी तपासता आली नाही: ',e.code||e.message)}});
+onAuthStateChanged(auth,async u=>{clearSubs();provisionedStaffId='';el('staff-provision-status').textContent='';el('staff-provision-share').hidden=true;document.body.dataset.signedIn='false';historyPages.clear();resetAttendanceCloud();financeReset();user=null;owner=false;document.body.dataset.attendanceOnly=String(attendanceOnlyLink);clearShiftRequest();stopAttendanceCamera(true);el('self-attendance-send').disabled=true;el('self-attendance-shift').value='';setSelfAttendanceStatus('');el('self-attendance-form').reset();el('self-attendance-form').hidden=true;el('self-attendance-state').textContent='';el('self-attendance').classList.add('hidden');el('nav-self-attendance').classList.add('hidden');el('attendance-request-list').replaceChildren();el('attendance-request-state').textContent='';showAttendance(false);reportSources.clear();currentReport=null;reportPanel.open=false;el('report-content').replaceChildren();el('report-state').textContent='';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');cloudMain=[];cloudStock=[];resetStockistNames=[];resetAttendanceKeys=new Set();
+ el('ledger-reset').classList.add('hidden');el('ledger-reset-status').textContent='';preparedReset=null;el('ledger-reset').textContent='जुन्या नोंदी रीसेट करा';renamePanel.open=false;el('stock-rename-form').reset();renameStatus.textContent='';localizedSnapshots.clear();localizedMessages.delete('cm-list');localizedMessages.delete('cs-list');localMessage('sync-state','Cloud कनेक्शन तपासत आहे…');updateDashboard();el('cm-list').replaceChildren();el('cs-list').replaceChildren();drawWorkspaceTrend('loading');if(!u)return;try{owner=u.uid===ownerUID;const staff=owner|| (await getDoc(doc(db,'authorizedStaff',u.uid))).exists();if(!staff){localMessage('login-error','या खात्याला प्रवेश परवानगी नाही.');await signOut(auth);return}if(owner&&attendanceOnlyLink){localMessage('login-error','या लिंकवर कर्मचाऱ्याच्या खात्याने लॉगिन करा.');await signOut(auth);return}user=u;document.body.dataset.attendanceOnly=String(!owner);renderStockRename();document.body.dataset.signedIn='true';el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');renderCloudIdentity();showAttendance(owner);if(owner){watchResetSettings();watchAttendance();watchSalaryPayments();watchAttendanceRequests();watch('transactions');watch('stockistTransactions');}else openSelfAttendance();navigateWorkspace(true)}catch(e){localMessage('login-error','परवानगी तपासता आली नाही: ',e.code||e.message)}});
 function saveLedgerEntry(collectionName,edit,data,uid){
  const ref=edit?doc(db,collectionName,edit):doc(collection(db,collectionName));
  return setDoc(ref,{...data,...(edit?{}:{createdBy:uid}),updatedBy:uid,updatedAt:serverTimestamp()},{merge:!!edit});
