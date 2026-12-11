@@ -3307,6 +3307,7 @@ function watchAttendanceRequests(){
    refreshPeople();
    select.onfocus=refreshPeople;
    const approve=attendanceElement('button','मंजूर करा','secondary');
+   approve.style.cssText='background:#f59e0b;color:#1c1408;border-color:#f59e0b';
    approve.type='button';
    const feedback=attendanceElement('p','','muted');
    feedback.setAttribute('role','status');
