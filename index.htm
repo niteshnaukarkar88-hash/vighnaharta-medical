@@ -2918,7 +2918,7 @@ function renderAttendancePaySummary(){
  }
  const body=table.createTBody();
  let totalDue=0,totalBalance=0,complete=true;
- for(const person of attendanceStaff()){
+ for(const person of attendanceStaff().filter(person=>!isRemovedAttendanceStaff(person))){
   const {due,deductionPaise,extraShiftPaise}=attendanceMonthDetails(person,month);
   const paid=paidByPerson.get(person.id)||0;
   const balance=due===null||!salaryPaymentsMeta?null:Math.max(0,due-paid);
@@ -2945,13 +2945,17 @@ function renderAttendancePaySummary(){
  target.replaceChildren(table,totals);
 }
 
+function isRemovedAttendanceStaff(person){
+ return readAttendanceValue(attendanceKey('staffRemoved',person.id))==='yes';
+}
+
 function renderAttendance() {
   if (!owner || !user) return;
   const date = attendanceDate.value;
   if (!date) return;
   try {
     const people = attendanceStaff();
-    const removed = people.filter(person=>readAttendanceValue(attendanceKey('staffRemoved',person.id))==='yes');
+    const removed = people.filter(isRemovedAttendanceStaff);
     const staff = people.filter(person=>!removed.includes(person));
     el('attendance-removed').hidden=!removed.length;
     el('attendance-removed-list').replaceChildren(...removed.map(person=>{
@@ -2969,7 +2973,7 @@ function renderAttendance() {
       ? [...counts].map(([status, count]) => (t(attendanceStatus[status]) ?? t('नोंद बाकी')) + ' ' + count).join(' · ')
       : t('हजेरी सुरू करण्यासाठी पहिले कर्मचारी नाव जोडा.');
     el('attendance-list').replaceChildren(...staff.map(person => attendanceRow(person, date)));
-    el('attendance-salaries').replaceChildren(...people.map(person => attendanceSalaryRow(person, attendancePayMonth.value || todayInWardha().slice(0,7))));
+    el('attendance-salaries').replaceChildren(...staff.map(person => attendanceSalaryRow(person, attendancePayMonth.value || todayInWardha().slice(0,7))));
     renderAttendancePaySummary();
   } catch {
     attendanceMessage(t('या ब्राउझरमधल्या हजेरीच्या नोंदी वाचता आल्या नाहीत.'));
@@ -4148,7 +4152,7 @@ function financeValidateExpense(data,edit){
 }
 function salaryPaymentPeople(){
  if(!owner)return;
- const select=el('salary-pay-person'),selected=select.value,people=attendanceStaff();
+ const select=el('salary-pay-person'),selected=select.value,people=attendanceStaff().filter(person=>!isRemovedAttendanceStaff(person));
  select.replaceChildren(new Option('कर्मचारी निवडा',''));
  for(const person of people)select.add(new Option(person.name,person.id));
  if(selected&&!people.some(p=>p.id===selected)){const row=salaryPayments.find(p=>p.staffId===selected);if(row)select.add(new Option(row.staffName+' (जुनी नोंद)',selected))}
