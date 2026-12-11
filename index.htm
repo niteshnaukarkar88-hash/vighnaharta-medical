@@ -868,14 +868,20 @@ body[data-signed-in=true] #view-fab{display:grid}
   <div class="tile finance-stock-balance"><span>स्टॉकिस्ट महिनाअखेर बाकी</span><strong id="finance-stock-due">—</strong></div>
  </div>
  <div class="finance-breakdown"><h3>तपशील</h3>
+  <p>विक्रीतून आलेले <strong id="finance-sales">—</strong></p>
+  <p>उधारीतून वसूल <strong id="finance-collections">—</strong></p>
+  <p>विक्री परताव्यात दिलेले <strong id="finance-refunds">—</strong></p>
   <p>दुकानखर्च / न वर्गीकृत खर्च <strong id="finance-shop">—</strong></p>
+  <p>वैयक्तिक खर्च <strong id="finance-personal">—</strong></p>
+  <p>रोख हस्तांतरण <strong id="finance-transfer">—</strong></p>
   <p>स्टॉकिस्टला दिले <strong id="finance-stock">—</strong></p>
   <p>प्रत्यक्ष दिलेला पगार <strong id="finance-salary">—</strong></p>
   <p>या महिन्याच्या पगाराची बाकी <strong id="finance-salary-due">—</strong></p>
  </div>
+ <details><summary>खर्चाचा तपशील</summary><div id="finance-category-details"></div></details>
  <p id="finance-formula" class="finance-formula"></p>
  <details><summary>कर्मचारीनिहाय पगार बाकी</summary><div id="finance-payroll-details"></div></details>
- <p class="muted">एकूण खर्च = दुकानखर्च + स्टॉकिस्ट पेमेंट + प्रत्यक्ष दिलेला पगार. उधारीवरील खरेदी आणि न दिलेला पगार खर्चात मोजलेला नाही. हा पैशांच्या येण्या-जाण्याचा हिशोब आहे; नफा किंवा सुरुवातीची शिल्लक धरून अंतिम बँक/रोख शिल्लक नाही.</p>
+ <p class="muted">एकूण खर्चात दुकानखर्च, वैयक्तिक खर्च, स्टॉकिस्ट पेमेंट आणि दिलेला पगार येतो. रोख हस्तांतरण वेगळे दाखवले आहे. निव्वळ जमा-खर्च म्हणजे या महिन्यातील येण्या-जाण्याचा फरक.</p>
  <p class="muted">जुना खर्च आणि स्टॉकिस्ट / पगार पेमेंट एकच असेल तर जमा–खर्चातील Edit मधून प्रकार व मूळ पेमेंट निवडा. जुळणारी नोंद एकदाच मोजली जाते. जुने खर्च आपोआप जोडले जात नाहीत.</p>
  <div class="demo-actions"><button type="button" id="finance-export" class="secondary" disabled>एकत्र सारांश CSV</button><button type="button" id="finance-print" class="secondary" disabled>एकत्र सारांश प्रिंट</button></div>
 </section>
@@ -1403,6 +1409,10 @@ body[data-signed-in=true] #view-fab{display:grid}
   "खर्चाचा प्रकार": "Expense Category",
   "न वर्गीकृत — जुना खर्च तपासा": "Uncategorised — Review Old Expense",
   "दुकानखर्च": "Shop Expense",
+  "विक्रीतून आलेले": "Sales receipts",
+  "उधारीतून वसूल": "Credit collections",
+  "विक्री परताव्यात दिलेले": "Sales refunds",
+  "खर्चाचा तपशील": "Expense breakdown",
   "दुकान भाडे": "Shop rent",
   "वीज बिल": "Electricity bill",
   "पेट्रोल": "Petrol",
@@ -1525,7 +1535,7 @@ body[data-signed-in=true] #view-fab{display:grid}
   "मी मूळ बिलाशी तपशील, औषधांच्या ओळी आणि पेमेंट पडताळले आहे.": "I checked the details, medicine rows and payment against the original bill.",
   "✓ तपासलेली बिल नोंद Cloud मध्ये सेव्ह करा": "✓ Save Verified Bill to Cloud",
   "या विभागातील नोंदींवर आधारित; जुना स्टॉक यात धरलेला नाही.": "Based on the records in this section. Previous stock is excluded.",
-  "एकूण खर्च = दुकानखर्च + स्टॉकिस्ट पेमेंट + प्रत्यक्ष दिलेला पगार. उधारीवरील खरेदी आणि न दिलेला पगार खर्चात मोजलेला नाही. हा पैशांच्या येण्या-जाण्याचा हिशोब आहे; नफा किंवा सुरुवातीची शिल्लक धरून अंतिम बँक/रोख शिल्लक नाही.": "Total expenses include shop expenses, stockist payments and salary actually paid. Credit purchases and unpaid salary are excluded. This tracks cash flow, not profit or an ending cash or bank balance.",
+  "एकूण खर्चात दुकानखर्च, वैयक्तिक खर्च, स्टॉकिस्ट पेमेंट आणि दिलेला पगार येतो. रोख हस्तांतरण वेगळे दाखवले आहे. निव्वळ जमा-खर्च म्हणजे या महिन्यातील येण्या-जाण्याचा फरक.": "Total expenses include shop expenses, personal expenses, stockist payments and salary paid. Cash handovers are shown separately. Net cash flow is the difference between receipts and expenses for the month.",
   "जुना खर्च आणि स्टॉकिस्ट / पगार पेमेंट एकच असेल तर जमा–खर्चातील Edit मधून प्रकार व मूळ पेमेंट निवडा. जुळणारी नोंद एकदाच मोजली जाते. जुने खर्च आपोआप जोडले जात नाहीत.": "If an old expense duplicates a stockist or salary payment, edit the ledger entry and choose its category and original payment. A linked payment is counted once. Old expenses are not linked automatically.",
   "नवीन पगार हजेरी व पगारातून, स्टॉकिस्ट पेमेंट स्टॉकिस्ट विभागातून नोंदवा. इथले जोडणे आधीपासून असलेल्या त्याच खर्चाची दुहेरी मोजणी टाळण्यासाठी आहे. तारीख व रक्कम जुळणे आवश्यक.": "Record new salary payments in Payroll and supplier payments in Stockists. Link existing entries here to avoid counting the same expense twice. Dates and amounts must match.",
   "हे बटण पैसे ट्रान्सफर करत नाही. आधी दिलेल्या पगाराची नोंद ठेवते; कपातीनंतरचा देय पगार आपोआप दिला असे धरत नाही.": "This records a salary payment already made. It does not transfer money or automatically mark net salary as paid.",
@@ -1892,6 +1902,10 @@ body[data-signed-in=true] #view-fab{display:grid}
   "खर्चाचा प्रकार": "खर्च की श्रेणी",
   "न वर्गीकृत — जुना खर्च तपासा": "अवर्गीकृत — पुराना खर्च जाँचें",
   "दुकानखर्च": "दुकान का खर्च",
+  "विक्रीतून आलेले": "बिक्री से प्राप्त",
+  "उधारीतून वसूल": "उधारी से वसूली",
+  "विक्री परताव्यात दिलेले": "बिक्री वापसी में भुगतान",
+  "खर्चाचा तपशील": "खर्च का विवरण",
   "दुकान भाडे": "दुकान का किराया",
   "वीज बिल": "बिजली का बिल",
   "पेट्रोल": "पेट्रोल",
@@ -2014,7 +2028,7 @@ body[data-signed-in=true] #view-fab{display:grid}
   "मी मूळ बिलाशी तपशील, औषधांच्या ओळी आणि पेमेंट पडताळले आहे.": "मैंने मूल बिल से विवरण, दवाओं की पंक्तियाँ और भुगतान मिलाया है।",
   "✓ तपासलेली बिल नोंद Cloud मध्ये सेव्ह करा": "✓ जाँचा हुआ बिल क्लाउड में सहेजें",
   "या विभागातील नोंदींवर आधारित; जुना स्टॉक यात धरलेला नाही.": "इस अनुभाग की नोंदों पर आधारित। पिछला स्टॉक शामिल नहीं है।",
-  "एकूण खर्च = दुकानखर्च + स्टॉकिस्ट पेमेंट + प्रत्यक्ष दिलेला पगार. उधारीवरील खरेदी आणि न दिलेला पगार खर्चात मोजलेला नाही. हा पैशांच्या येण्या-जाण्याचा हिशोब आहे; नफा किंवा सुरुवातीची शिल्लक धरून अंतिम बँक/रोख शिल्लक नाही.": "कुल खर्च में दुकान का खर्च, स्टॉकिस्ट भुगतान और दिया गया वेतन शामिल है। उधार खरीद और बकाया वेतन शामिल नहीं हैं। यह नकदी की आवाजाही का हिसाब है, लाभ या अंतिम बैंक/नकद शेष नहीं।",
+  "एकूण खर्चात दुकानखर्च, वैयक्तिक खर्च, स्टॉकिस्ट पेमेंट आणि दिलेला पगार येतो. रोख हस्तांतरण वेगळे दाखवले आहे. निव्वळ जमा-खर्च म्हणजे या महिन्यातील येण्या-जाण्याचा फरक.": "कुल खर्च में दुकान का खर्च, व्यक्तिगत खर्च, स्टॉकिस्ट भुगतान और दिया गया वेतन शामिल है। नकद हस्तांतरण अलग दिखाया गया है। शुद्ध जमा-खर्च इस महीने की प्राप्ति और खर्च का अंतर है।",
   "जुना खर्च आणि स्टॉकिस्ट / पगार पेमेंट एकच असेल तर जमा–खर्चातील Edit मधून प्रकार व मूळ पेमेंट निवडा. जुळणारी नोंद एकदाच मोजली जाते. जुने खर्च आपोआप जोडले जात नाहीत.": "यदि पुराना खर्च और स्टॉकिस्ट या वेतन भुगतान एक ही है, तो जमा–खर्च की नोंद संपादित करके श्रेणी और मूल भुगतान चुनें। जुड़ी हुई नोंद एक बार गिनी जाती है। पुराने खर्च अपने आप नहीं जुड़ते।",
   "नवीन पगार हजेरी व पगारातून, स्टॉकिस्ट पेमेंट स्टॉकिस्ट विभागातून नोंदवा. इथले जोडणे आधीपासून असलेल्या त्याच खर्चाची दुहेरी मोजणी टाळण्यासाठी आहे. तारीख व रक्कम जुळणे आवश्यक.": "नया वेतन भुगतान वेतन अनुभाग में और आपूर्तिकर्ता भुगतान स्टॉकिस्ट अनुभाग में दर्ज करें। एक खर्च दो बार गिनने से बचने के लिए पुरानी नोंद यहाँ जोड़ें। तारीख और राशि मिलनी चाहिए।",
   "हे बटण पैसे ट्रान्सफर करत नाही. आधी दिलेल्या पगाराची नोंद ठेवते; कपातीनंतरचा देय पगार आपोआप दिला असे धरत नाही.": "यह पहले किए गए वेतन भुगतान को दर्ज करता है। इससे पैसे ट्रांसफ़र नहीं होते और देय वेतन अपने आप भुगतान किया हुआ नहीं माना जाता।",
@@ -4107,15 +4121,18 @@ function financeSummary(month,ledger,stock,payments){
  const inMonth=row=>row.date>=month+'-01'&&row.date<next+'-01';
  const stockPayments=new Map(stock.filter(r=>r.type==='payment').map(r=>[r.id,r]));
  const salaryPayments=new Map(payments.map(r=>[r.id,r]));
- let income=0,shop=0,stockPaid=0,salaryPaid=0,stockDue=0,unclassified=0,invalidLinks=0,linkedCount=0;
+ let sales=0,collections=0,refunds=0,transfer=0,shop=0,personal=0,stockPaid=0,salaryPaid=0,stockDue=0,unclassified=0,invalidLinks=0,linkedCount=0;
+ const categories=new Map();
  const used=new Set();
  for(const row of stock){const amount=financePaise(row.amount);if(inMonth(row)&&row.type==='payment')stockPaid+=amount;if(row.date<next+'-01'){if(['opening','purchase'].includes(row.type))stockDue+=amount;if(row.type==='payment')stockDue-=amount}}
  for(const row of payments)if(inMonth(row))salaryPaid+=financePaise(row.amount);
  for(const row of ledger){
   if(!inMonth(row))continue;
   const amount=financePaise(row.amount);
-  if(['income','repayment'].includes(row.type))income+=amount;
-  if(row.type==='saleReturn')income-=amount;
+  if(row.type==='income')sales+=amount;
+  if(row.type==='repayment')collections+=amount;
+  if(row.type==='saleReturn')refunds+=amount;
+  if(row.type==='cashHandoff')transfer+=amount;
   if(row.type!=='expense')continue;
   const category=row.expenseCategory;
   let linked=false;
@@ -4125,11 +4142,17 @@ function financeSummary(month,ledger,stock,payments){
    linked=!!target&&target.date===row.date&&financePaise(target.amount)===amount&&!used.has(key);
    if(linked){used.add(key);linkedCount++}else invalidLinks++;
   }
-  if(!linked)shop+=amount;
+  if(!linked){
+   if(category==='personal')personal+=amount;
+   else shop+=amount;
+   const key=category||'unclassified';
+   categories.set(key,(categories.get(key)??0)+amount);
+  }
   if(!category||category==='unclassified')unclassified++;
  }
- const expense=shop+stockPaid+salaryPaid;
- return {month,income,shop,stockPaid,salaryPaid,expense,net:income-expense,stockDue,unclassified,invalidLinks,linkedCount};
+ const income=sales+collections-refunds;
+ const expense=shop+personal+stockPaid+salaryPaid;
+ return {month,income,sales,collections,refunds,shop,personal,transfer,categories,stockPaid,salaryPaid,expense,net:income-expense,stockDue,unclassified,invalidLinks,linkedCount};
 }
 function matchingFinancePayment(row,target){return !!target&&target.date===row.date&&financePaise(target.amount)===financePaise(row.amount)}
 function salaryExpenseRows(ledger,payments){
@@ -4165,6 +4188,10 @@ function financeNotices(stats){
  if(stats.invalidLinks)notes.push(stats.invalidLinks+' जोडलेल्या खर्चांचे तपशील जुळत नाहीत; ते स्वतंत्र खर्चात धरले आहेत.');
  return notes;
 }
+function financeCategoryRows(stats){
+ const options=new Map(Array.from(el('cm-expense-category').options,option=>[option.value,option.textContent]));
+ return [...stats.categories].map(([key,amount])=>[options.get(key)||key,amount]);
+}
 function renderFinanceSummary(){
  el('combined-finance').classList.toggle('hidden',!owner);el('nav-finance').classList.toggle('hidden',!owner);
  if(!owner)return;
@@ -4184,7 +4211,12 @@ function renderFinanceSummary(){
  if(unknown)notes.push(unknown+' कर्मचारी / हजेरी-पगार माहिती अपूर्ण; पूर्ण पगार बाकी मोजता आलेली नाही.');
  if(attendanceMeta?.fromCache||attendanceMeta?.hasPendingWrites)notes.push('हजेरी व पगाराचे सिंक / पडताळणी बाकी आहे.');
  try{if(localAttendanceEntries().some(([key])=>!attendanceCloud.has(key)))notes.push('जुन्या हजेरीच्या स्थानिक नोंदी क्लाउडवर कॉपी करणे बाकी.')}catch{}
- for(const [id,value]of [['income',stats.income],['shop',stats.shop],['stock',stats.stockPaid],['salary',stats.salaryPaid],['expense',stats.expense],['net',stats.net]])el('finance-'+id).textContent=complete?financeMoney(value):'—';
+ for(const [id,value]of [['income',stats.income],['sales',stats.sales],['collections',stats.collections],['refunds',stats.refunds],['shop',stats.shop],['personal',stats.personal],['transfer',stats.transfer],['stock',stats.stockPaid],['salary',stats.salaryPaid],['expense',stats.expense],['net',stats.net]])el('finance-'+id).textContent=complete?financeMoney(value):'—';
+ el('finance-category-details').replaceChildren(...(complete?financeCategoryRows(stats).map(([label,amount])=>{
+  const row=attendanceElement('p',label+' ');
+  row.append(attendanceElement('strong',financeMoney(amount)));
+  return row;
+ }):[]));
  el('finance-stock-due').textContent=reportSources.get('stockistTransactions')?financeMoney(stats.stockDue):'—';
  el('finance-salary-due').textContent=complete&&!unknown?financeMoney(salaryDue):'—';
  el('finance-state').textContent=notes.length?notes.join(' '):t('सर्व विभाग उपलब्ध. रक्कम नोंदींनुसार आहे.');
@@ -4281,7 +4313,7 @@ el('cloud-main-form').addEventListener('reset',()=>queueMicrotask(()=>financeExp
 el('finance-month').onchange=()=>{el('month-filter').value=el('finance-month').value;updateDashboard()};
 el('finance-export').onclick=()=>{
  const stats=financeSummary(el('month-filter').value,cloudMain,cloudStock,salaryPayments);
- downloadCSV([['विघ्नहर्ता मेडिकल — एकत्र मासिक जमा-खर्च'],['महिना',stats.month],['स्थिती',el('finance-state').textContent],['प्रकार','रक्कम ₹'],...['income','shop','stockPaid','salaryPaid','expense','net','stockDue'].map((key,i)=>[['जमा','दुकानखर्च / न वर्गीकृत खर्च','स्टॉकिस्ट पेमेंट','दिलेला पगार','एकूण खर्च','निव्वळ जमा-खर्च','स्टॉकिस्ट महिनाअखेर बाकी'][i],stats[key]/100]),['पगार बाकी — उपलब्ध माहिती',el('finance-salary-due').textContent],['सूचना','निव्वळ जमा-खर्च म्हणजे नफा किंवा खात्याची अंतिम शिल्लक नाही.']], 'Vighnaharta_Combined_'+stats.month+'.csv');
+ downloadCSV([['विघ्नहर्ता मेडिकल — एकत्र मासिक जमा-खर्च'],['महिना',stats.month],['स्थिती',el('finance-state').textContent],['प्रकार','रक्कम ₹'],...[['एकूण जमा','income'],['विक्रीतून आलेले','sales'],['उधारीतून वसूल','collections'],['विक्री परताव्यात दिलेले','refunds'],['दुकानखर्च / न वर्गीकृत खर्च','shop'],['वैयक्तिक खर्च','personal'],['स्टॉकिस्ट पेमेंट','stockPaid'],['दिलेला पगार','salaryPaid'],['एकूण खर्च','expense'],['रोख हस्तांतरण','transfer'],['निव्वळ जमा-खर्च','net'],['स्टॉकिस्ट महिनाअखेर बाकी','stockDue']].map(([label,key])=>[t(label),stats[key]/100]),...financeCategoryRows(stats).map(([label,amount])=>[t('खर्चाचा तपशील')+' · '+label,amount/100]),['पगार बाकी — उपलब्ध माहिती',el('finance-salary-due').textContent],['सूचना','निव्वळ जमा-खर्च म्हणजे नफा किंवा खात्याची अंतिम शिल्लक नाही.']], 'Vighnaharta_Combined_'+stats.month+'.csv');
 };
 el('finance-print').onclick=()=>{document.body.classList.add('finance-print');try{window.print()}finally{document.body.classList.remove('finance-print')}};
 el('salary-payment-export').onclick=()=>{if(owner)downloadCSV([window.ledgerLanguage.csvHeaders(['ID','Date','Staff ID','Staff','Salary Month','Mode','Amount','Note']),...salaryPayments.map(r=>[r.id,r.date,r.staffId,r.staffName,r.salaryMonth,r.mode,r.amount,r.note])],'Vighnaharta_Salary_Payments.csv')};
