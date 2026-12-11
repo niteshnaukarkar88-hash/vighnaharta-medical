@@ -3298,7 +3298,7 @@ function watchAttendanceRequests(){
    select.setAttribute('aria-label','हजेरी कोणत्या कर्मचाऱ्याची');
    const refreshPeople=()=>{
     const selected=select.value;
-    const people=attendanceStaff();
+    const people=attendanceStaff().filter(person=>!isRemovedAttendanceStaff(person));
     select.replaceChildren(new Option('कर्मचारी निवडा',''),...people.map(person=>new Option(person.name,person.id)));
     if(people.some(person=>person.id===selected))select.value=selected;
    };
@@ -3307,7 +3307,13 @@ function watchAttendanceRequests(){
    const approve=attendanceElement('button','मंजूर करा','secondary');
    approve.type='button';
    approve.onclick=async()=>{
-    if(!owner||user?.uid!==uid||!attendanceLoaded||attendanceCloudError||!select.value)return;
+    if(!owner||user?.uid!==uid)return;
+    if(!select.value){
+     status.textContent=t('कर्मचारी निवडा');select.focus();return;
+    }
+    if(!attendanceLoaded||attendanceCloudError){
+     status.textContent=t('हजेरी क्लाउड कनेक्शन तपासत आहे…');return;
+    }
     const personId=select.value;
     const planKey=attendanceKey('shiftPlan',personId,row.date);
     const defaultKey=attendanceKey('shiftPlan',personId,row.date.slice(0,7));
