@@ -3269,12 +3269,14 @@ el('attendance-pending').onclick=()=>{
 
 function watchAttendanceRequests(){
  const uid=user.uid, box=el('attendance-request-list'), status=el('attendance-request-state');
+ const approvedCards=new Map();
  unsubs.push(onSnapshot(query(collection(db,'attendanceRequests'),where('review','==','pending')),snapshot=>{
   if(!owner||user?.uid!==uid)return;
-  box.replaceChildren();
+  box.replaceChildren(...approvedCards.values());
   showAttendancePending(snapshot.size);
-  status.textContent=snapshot.empty?'मंजुरीसाठी हजेरी बाकी नाही.':'';
+  status.textContent=snapshot.empty?t('मंजुरीसाठी हजेरी बाकी नाही.'):'';
   for(const request of snapshot.docs){
+   if(approvedCards.has(request.id))continue;
    const row=request.data();
    const card=attendanceElement('div','','attendance-row');
    card.append(attendanceElement('p',row.date+' · '+row.uid+' · '+t(attendanceStatus[row.value]||'नोंद तपासा')));
@@ -3306,21 +3308,24 @@ function watchAttendanceRequests(){
    select.onfocus=refreshPeople;
    const approve=attendanceElement('button','मंजूर करा','secondary');
    approve.type='button';
+   const feedback=attendanceElement('p','','muted');
+   feedback.setAttribute('role','status');
    approve.onclick=async()=>{
     if(!owner||user?.uid!==uid)return;
     if(!select.value){
-     status.textContent=t('कर्मचारी निवडा');select.focus();return;
+     feedback.textContent=t('कर्मचारी निवडा');select.focus();return;
     }
     if(!attendanceLoaded||attendanceCloudError){
-     status.textContent=t('हजेरी क्लाउड कनेक्शन तपासत आहे…');return;
+     feedback.textContent=t('हजेरी क्लाउड कनेक्शन तपासत आहे…');return;
     }
     const personId=select.value;
     const planKey=attendanceKey('shiftPlan',personId,row.date);
     const defaultKey=attendanceKey('shiftPlan',personId,row.date.slice(0,7));
     const key=attendanceKey('shift',personId,row.date,row.shift);
-    if(!['present','absent'].includes(row.value)||!validAttendanceEntry(key,row.value)||isAttendanceSunday(row.date)){status.textContent=t('ही हजेरी मंजूर करता येत नाही.');return;}
+    if(!['present','absent'].includes(row.value)||!validAttendanceEntry(key,row.value)||isAttendanceSunday(row.date)){feedback.textContent=t('ही हजेरी मंजूर करता येत नाही.');return;}
     const ref=attendanceRecordRef(key,uid);
-    approve.disabled=true;
+    approve.disabled=true;select.disabled=true;
+    feedback.textContent=t('मंजुरी सुरू आहे…');
     try{
      await runTransaction(db,async transaction=>{
       const [latest,existing,override,monthly]=await Promise.all([transaction.get(request.ref),transaction.get(ref),transaction.get(attendanceRecordRef(planKey,uid)),transaction.get(attendanceRecordRef(defaultKey,uid))]);
@@ -3331,11 +3336,23 @@ function watchAttendanceRequests(){
       if(!existing.exists())transaction.set(ref,{key,value:row.value,updatedBy:uid,updatedAt:serverTimestamp()});
       transaction.update(request.ref,{review:'approved',reviewedAt:serverTimestamp()});
      });
-     if(user?.uid===uid)status.textContent=t('हजेरी मंजूर झाली.');
-    }catch(error){if(user?.uid===uid)status.textContent=error.message||String(error);}
-    finally{approve.disabled=false;}
+     if(user?.uid!==uid||!owner)return;
+     approve.textContent='✓ '+t('हजेरी मंजूर झाली.');
+     approve.classList.remove('secondary');
+     approve.style.cssText='background:#087344;color:#fff;opacity:1';
+     feedback.textContent='';
+     approvedCards.set(request.id,card);
+     if(!box.contains(card))box.prepend(card);
+    }catch(error){
+     if(user?.uid===uid&&owner){
+      const message=t(error.message||String(error));
+      if(box.contains(card))feedback.textContent=message;
+      else status.textContent=message;
+      approve.disabled=false;select.disabled=false;
+     }
+    }
    };
-   card.append(select,approve);box.append(card);
+   card.append(select,approve,feedback);box.append(card);
   }
  },error=>{if(user?.uid===uid){showAttendancePending(0);status.textContent=t('हजेरी विनंत्या उपलब्ध नाहीत: ')+(error.code||error.message);}}));
 }
