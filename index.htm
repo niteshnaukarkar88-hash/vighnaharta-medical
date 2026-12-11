@@ -2352,7 +2352,7 @@ function updateDashboard(){
  renderStockRename();
  renderStockMonthly();
  let income=0,expense=0,cash=0,credit=0,repay=0;
- for(const r of cloudMain){let n=Number(r.amount)||0;if(r.type==='income'||r.type==='repayment')income+=n;if(r.type==='saleReturn')income-=n;if(r.type==='expense')expense+=n;if(r.type==='credit')credit+=n;if(r.type==='repayment')repay+=n;if(r.mode==='Cash'){if(['income','repayment','opening'].includes(r.type))cash+=n;if(['expense','saleReturn','cashHandoff'].includes(r.type))cash-=n}}
+ for(const r of [...cloudMain,...salaryExpenseRows(cloudMain,salaryPayments)]){let n=Number(r.amount)||0;if(r.type==='income'||r.type==='repayment')income+=n;if(r.type==='saleReturn')income-=n;if(r.type==='expense')expense+=n;if(r.type==='credit')credit+=n;if(r.type==='repayment')repay+=n;if(r.mode==='Cash'){if(['income','repayment','opening'].includes(r.type))cash+=n;if(['expense','saleReturn','cashHandoff'].includes(r.type))cash-=n}}
  const fmt=n=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2});
  el('sum-income').textContent=fmt(income);el('sum-expense').textContent=fmt(expense);el('sum-cash').textContent=fmt(cash);el('sum-due').textContent=fmt(credit-repay);
  const month=el('month-filter').value;let buys=0,pays=0,owed=0;
@@ -2383,7 +2383,7 @@ function ledgerRow(coll,d){
  const amount=document.createElement('strong');amount.className='ledger-entry-amount';
  amount.textContent=r.amount==null?'—':'₹'+Number(r.amount).toLocaleString('en-IN',{maximumFractionDigits:2});
  line.append(icon,info,amount);
- if(owner){const bar=document.createElement('div');bar.className='buttons';const edit=document.createElement('button');edit.type='button';edit.textContent=t('Edit');edit.onclick=()=>{if(main){editMain=d.id;for(const k of ['date','type','note','mode','amount'])el('cm-'+k).value=r[k]}else{editStock=d.id;for(const k of ['date','name','type','note','amount'])el('cs-'+k).value=r[k]||'';renderStockistPicker()}if(main){refreshPayment();financeExpenseFields(r)}el(prefix+'-submit').textContent=t('बदल सेव्ह करा');el(prefix+'-cancel').classList.remove('hidden');history.pushState(null,'',main?'#ledger-panel':'#stock-panel');navigateWorkspace(false);el('cloud-'+(main?'main':'stock')+'-form').scrollIntoView({behavior:'smooth'})};const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent=t('काढा');del.onclick=async()=>{if(confirm(t('ही Cloud नोंद कायमची काढायची?')))try{await deleteDoc(doc(db,coll,d.id))}catch(e){safeError(e)}};bar.append(edit,del);line.append(bar)}
+ if(owner&&!d.derivedSalary){const bar=document.createElement('div');bar.className='buttons';const edit=document.createElement('button');edit.type='button';edit.textContent=t('Edit');edit.onclick=()=>{if(main){editMain=d.id;for(const k of ['date','type','note','mode','amount'])el('cm-'+k).value=r[k]}else{editStock=d.id;for(const k of ['date','name','type','note','amount'])el('cs-'+k).value=r[k]||'';renderStockistPicker()}if(main){refreshPayment();financeExpenseFields(r)}el(prefix+'-submit').textContent=t('बदल सेव्ह करा');el(prefix+'-cancel').classList.remove('hidden');history.pushState(null,'',main?'#ledger-panel':'#stock-panel');navigateWorkspace(false);el('cloud-'+(main?'main':'stock')+'-form').scrollIntoView({behavior:'smooth'})};const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent=t('काढा');del.onclick=async()=>{if(confirm(t('ही Cloud नोंद कायमची काढायची?')))try{await deleteDoc(doc(db,coll,d.id))}catch(e){safeError(e)}};bar.append(edit,del);line.append(bar)}
  return line;
 }
 const historyPages = new Map();
@@ -2395,7 +2395,10 @@ function display(coll,docs,meta){
  localizedSnapshots.set(coll,{docs,metadata:meta});
  const prefix=coll==='transactions'?'cm':'cs',list=el(prefix+'-list');
  const month=prefix==='cm'?el('cm-filter-month').value:'';
- const filtered=filterLedgerDocs(docs,el(prefix+'-search').value,el(prefix+'-filter-date').value)
+ const visibleDocs=prefix==='cm'?[...docs,...salaryExpenseRows(cloudMain,salaryPayments).map(row=>({
+  id:row.id,derivedSalary:true,data:()=>row
+ }))].sort((a,b)=>(b.data().date||'').localeCompare(a.data().date||'')):docs;
+ const filtered=filterLedgerDocs(visibleDocs,el(prefix+'-search').value,el(prefix+'-filter-date').value)
    .filter(doc=>!month||doc.data().date?.startsWith(month+'-'));
  if(prefix==='cm'){
   const totals=reportLedger('0000-01','9999-12',filtered.map(doc=>doc.data()),[]).total;
@@ -3687,7 +3690,7 @@ function renderReport() {
   }
   state.textContent = notices.join(' ');
   const end = reportMonthAt(first, annual ? 12 : 1);
-  const data = reportLedger(first, end, cloudMain, cloudStock);
+  const data = reportLedger(first, end, [...cloudMain,...salaryExpenseRows(cloudMain,salaryPayments)], cloudStock);
   const periodName = annual ? reportMonthName(first) + t(' ते ') + reportMonthName(reportMonthAt(end, -1)) : reportMonthName(first);
   target.append(attendanceElement('h3', (annual ? t('वार्षिक सारांश · ') : t('मासिक सारांश · ')) + periodName));
   const cards = attendanceElement('div', '', 'cards report-key-cards');
@@ -4010,7 +4013,7 @@ function drawWorkspaceTrend(status) {
     return;
   }
 
-  const rows = workspaceTrendRows(todayInWardha().slice(0, 7), cloudMain);
+  const rows = workspaceTrendRows(todayInWardha().slice(0, 7), [...cloudMain,...salaryExpenseRows(cloudMain,salaryPayments)]);
   el('trend-period').textContent = reportMonthName(rows[0].month) + t(' ते ') + reportMonthName(rows.at(-1).month);
   const largest = Math.max(0, ...rows.flatMap(row => [Math.abs(row.income), row.expense]));
   state.textContent = largest ? '' : t('या सहा महिन्यांत जमा किंवा खर्चाच्या नोंदी नाहीत.');
@@ -4069,6 +4072,15 @@ function financeSummary(month,ledger,stock,payments){
  return {month,income,shop,stockPaid,salaryPaid,expense,net:income-expense,stockDue,unclassified,invalidLinks,linkedCount};
 }
 function matchingFinancePayment(row,target){return !!target&&target.date===row.date&&financePaise(target.amount)===financePaise(row.amount)}
+function salaryExpenseRows(ledger,payments){
+ const byId=new Map(payments.map(payment=>[payment.id,payment]));
+ const linked=new Set(ledger.filter(row=>row.type==='expense'&&row.expenseCategory==='salary'&&matchingFinancePayment(row,byId.get(row.linkedPaymentId))).map(row=>row.linkedPaymentId));
+ return payments.filter(payment=>!linked.has(payment.id)).map(payment=>({
+  id:'salary-payment:'+payment.id,date:payment.date,type:'expense',expenseCategory:'salary',
+  linkedPaymentId:payment.id,mode:payment.mode,amount:payment.amount,
+  note:t('पगार पेमेंट')+' · '+payment.staffName
+ }));
+}
 function salaryPaidFor(staffId,month,payments){
  const end=new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7)),1)).toISOString().slice(0,10);
  return payments.filter(r=>r.staffId===staffId&&r.salaryMonth===month&&r.date<end).reduce((n,r)=>n+financePaise(r.amount),0);
@@ -4180,6 +4192,9 @@ function watchSalaryPayments(){
   const allPayments=snap.docs.map(d=>({...d.data(),id:d.id}));salaryPayments=allPayments.filter(validSalaryPayment);salaryPaymentsInvalid=allPayments.length-salaryPayments.length;salaryPaymentsMeta=snap.metadata;salaryPaymentsError='';
   el('salary-payment-state').textContent=snap.metadata.hasPendingWrites?t('पगार पेमेंट: सिंक बाकी.'):snap.metadata.fromCache?t('पगार पेमेंट: स्थानिक कॅश; सर्व्हर पडताळणी बाकी.'):t('पगार पेमेंट: सर्व्हरशी सिंक झाले.');
   salaryPaymentPeople();renderSalaryPaymentHistory();renderAttendancePaySummary();financePaymentChoices();renderFinanceSummary();
+  updateDashboard();renderReport();
+  const ledger=localizedSnapshots.get('transactions');
+  if(ledger){display('transactions',ledger.docs,ledger.metadata);drawWorkspaceTrend('ready');}
  },error=>{if(user?.uid!==uid)return;salaryPaymentsError=error.code||error.message;salaryPaymentsMeta=null;renderAttendancePaySummary();el('salary-payment-state').textContent='पगार पेमेंट वाचता आले नाही: '+salaryPaymentsError;renderFinanceSummary()}));
 }
 function resetSalaryPaymentForm(){salaryPaymentEdit=null;el('salary-payment-form').reset();el('salary-pay-date').value=todayInWardha();el('salary-pay-month').value=attendancePayMonth.value || todayInWardha().slice(0,7);el('salary-payment-cancel').hidden=true;el('salary-pay-submit').textContent=t('दिलेल्या पगाराची नोंद करा')}
