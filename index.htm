@@ -880,6 +880,17 @@ body[data-signed-in=true] #view-fab{display:grid}
  </div>
  <details><summary>खर्चाचा तपशील</summary><div id="finance-category-details"></div></details>
  <p id="finance-formula" class="finance-formula"></p>
+ <details id="monthly-profit">
+  <summary>मासिक नफा-तोटा</summary>
+  <form id="profit-stock-form">
+   <label>सुरुवातीचा स्टॉक (खरेदी किंमत ₹)<input name="opening" type="number" min="0" step="0.01" max="999999999" required></label>
+   <label>शेवटचा स्टॉक (खरेदी किंमत ₹)<input name="closing" type="number" min="0" step="0.01" max="999999999" required></label>
+   <button type="submit" class="secondary" disabled>स्टॉक मूल्य जतन करा</button>
+  </form>
+  <p id="profit-stock-status" class="muted" role="status"></p>
+  <p id="profit-report-status" class="muted" role="status"></p>
+  <div id="profit-results" class="finance-breakdown"></div>
+ </details>
  <details><summary>कर्मचारीनिहाय पगार बाकी</summary><div id="finance-payroll-details"></div></details>
  <p class="muted">एकूण खर्चात दुकानखर्च, वैयक्तिक खर्च, स्टॉकिस्ट पेमेंट आणि दिलेला पगार येतो. रोख हस्तांतरण वेगळे दाखवले आहे. निव्वळ जमा-खर्च म्हणजे या महिन्यातील येण्या-जाण्याचा फरक.</p>
  <p class="muted">जुना खर्च आणि स्टॉकिस्ट / पगार पेमेंट एकच असेल तर जमा–खर्चातील Edit मधून प्रकार व मूळ पेमेंट निवडा. जुळणारी नोंद एकदाच मोजली जाते. जुने खर्च आपोआप जोडले जात नाहीत.</p>
@@ -1409,6 +1420,24 @@ body[data-signed-in=true] #view-fab{display:grid}
   "खर्चाचा प्रकार": "Expense Category",
   "न वर्गीकृत — जुना खर्च तपासा": "Uncategorised — Review Old Expense",
   "दुकानखर्च": "Shop Expense",
+  "मासिक नफा-तोटा": "Monthly profit and loss",
+  "सुरुवातीचा स्टॉक (खरेदी किंमत ₹)": "Opening stock (purchase cost ₹)",
+  "शेवटचा स्टॉक (खरेदी किंमत ₹)": "Closing stock (purchase cost ₹)",
+  "स्टॉक मूल्य जतन करा": "Save stock values",
+  "निव्वळ विक्री": "Net sales",
+  "महिन्यातील औषध खरेदी": "Medicine purchases for the month",
+  "विकलेल्या मालाचा खर्च": "Cost of goods sold",
+  "स्थूल नफा": "Gross profit",
+  "महिन्याचा देय पगार": "Salary due for the month",
+  "निव्वळ नफा / तोटा": "Net profit / loss",
+  "या महिन्यासाठी दोन्ही स्टॉक मूल्ये भरा. स्टॉक शून्य असल्यास ० नोंदवा.": "Enter both stock values for this month. Enter 0 if there is no stock.",
+  "विक्री, खरेदी, खर्च आणि देय पगाराची माहिती पूर्ण व सिंक झाल्यावर नफा-तोटा दिसेल.": "Profit and loss appears after sales, purchases, expenses and salary due are complete and synced.",
+  "शेवटचा स्टॉक सुरुवातीचा स्टॉक आणि महिन्यातील खरेदी यांच्या बेरजेपेक्षा जास्त आहे. मूल्ये तपासा.": "Closing stock exceeds opening stock plus monthly purchases. Check the values.",
+  "स्टॉक मूल्य क्लाउडशी सिंक झाले.": "Stock values synced.",
+  "स्टॉक मूल्य सेव्ह झाले नाही: ": "Could not save stock values: ",
+  "स्टॉक मूल्य लोड होत आहेत…": "Loading stock values…",
+  "अवर्गीकृत किंवा न जुळलेले खर्च तपासा. तोपर्यंत नफा-तोटा दाखवता येणार नाही.": "Review uncategorised or unmatched expenses before calculating profit and loss.",
+  "पगार, दुकानखर्च आणि विकलेल्या मालाचा खर्च निव्वळ विक्रीतून वजा केला आहे.": "Salary due, shop expenses and cost of goods sold are deducted from net sales.",
   "विक्रीतून आलेले": "Sales receipts",
   "उधारीतून वसूल": "Credit collections",
   "विक्री परताव्यात दिलेले": "Sales refunds",
@@ -1902,6 +1931,24 @@ body[data-signed-in=true] #view-fab{display:grid}
   "खर्चाचा प्रकार": "खर्च की श्रेणी",
   "न वर्गीकृत — जुना खर्च तपासा": "अवर्गीकृत — पुराना खर्च जाँचें",
   "दुकानखर्च": "दुकान का खर्च",
+  "मासिक नफा-तोटा": "मासिक लाभ-हानि",
+  "सुरुवातीचा स्टॉक (खरेदी किंमत ₹)": "शुरुआती स्टॉक (खरीद मूल्य ₹)",
+  "शेवटचा स्टॉक (खरेदी किंमत ₹)": "अंतिम स्टॉक (खरीद मूल्य ₹)",
+  "स्टॉक मूल्य जतन करा": "स्टॉक मूल्य सहेजें",
+  "निव्वळ विक्री": "शुद्ध बिक्री",
+  "महिन्यातील औषध खरेदी": "महीने की दवा खरीद",
+  "विकलेल्या मालाचा खर्च": "बेचे गए माल की लागत",
+  "स्थूल नफा": "सकल लाभ",
+  "महिन्याचा देय पगार": "महीने का देय वेतन",
+  "निव्वळ नफा / तोटा": "शुद्ध लाभ / हानि",
+  "या महिन्यासाठी दोन्ही स्टॉक मूल्ये भरा. स्टॉक शून्य असल्यास ० नोंदवा.": "इस महीने के दोनों स्टॉक मूल्य भरें। स्टॉक न हो तो 0 दर्ज करें।",
+  "विक्री, खरेदी, खर्च आणि देय पगाराची माहिती पूर्ण व सिंक झाल्यावर नफा-तोटा दिसेल.": "बिक्री, खरीद, खर्च और देय वेतन की जानकारी पूरी और सिंक होने पर लाभ-हानि दिखेगी।",
+  "शेवटचा स्टॉक सुरुवातीचा स्टॉक आणि महिन्यातील खरेदी यांच्या बेरजेपेक्षा जास्त आहे. मूल्ये तपासा.": "अंतिम स्टॉक शुरुआती स्टॉक और महीने की खरीद के योग से अधिक है। मूल्य जाँचें।",
+  "स्टॉक मूल्य क्लाउडशी सिंक झाले.": "स्टॉक मूल्य क्लाउड से सिंक हो गए।",
+  "स्टॉक मूल्य सेव्ह झाले नाही: ": "स्टॉक मूल्य सहेजे नहीं जा सके: ",
+  "स्टॉक मूल्य लोड होत आहेत…": "स्टॉक मूल्य लोड हो रहे हैं…",
+  "अवर्गीकृत किंवा न जुळलेले खर्च तपासा. तोपर्यंत नफा-तोटा दाखवता येणार नाही.": "लाभ-हानि निकालने से पहले अवर्गीकृत या बेमेल खर्च जाँचें।",
+  "पगार, दुकानखर्च आणि विकलेल्या मालाचा खर्च निव्वळ विक्रीतून वजा केला आहे.": "देय वेतन, दुकान का खर्च और बेचे गए माल की लागत शुद्ध बिक्री से घटाई गई है।",
   "विक्रीतून आलेले": "बिक्री से प्राप्त",
   "उधारीतून वसूल": "उधारी से वसूली",
   "विक्री परताव्यात दिलेले": "बिक्री वापसी में भुगतान",
@@ -4121,15 +4168,16 @@ function financeSummary(month,ledger,stock,payments){
  const inMonth=row=>row.date>=month+'-01'&&row.date<next+'-01';
  const stockPayments=new Map(stock.filter(r=>r.type==='payment').map(r=>[r.id,r]));
  const salaryPayments=new Map(payments.map(r=>[r.id,r]));
- let sales=0,collections=0,refunds=0,transfer=0,shop=0,personal=0,stockPaid=0,salaryPaid=0,stockDue=0,unclassified=0,invalidLinks=0,linkedCount=0;
+ let sales=0,creditSales=0,purchases=0,collections=0,refunds=0,transfer=0,shop=0,personal=0,stockPaid=0,salaryPaid=0,stockDue=0,unclassified=0,invalidLinks=0,linkedCount=0;
  const categories=new Map();
  const used=new Set();
- for(const row of stock){const amount=financePaise(row.amount);if(inMonth(row)&&row.type==='payment')stockPaid+=amount;if(row.date<next+'-01'){if(['opening','purchase'].includes(row.type))stockDue+=amount;if(row.type==='payment')stockDue-=amount}}
+ for(const row of stock){const amount=financePaise(row.amount);if(inMonth(row)&&row.type==='payment')stockPaid+=amount;if(inMonth(row)&&row.type==='purchase')purchases+=amount;if(row.date<next+'-01'){if(['opening','purchase'].includes(row.type))stockDue+=amount;if(row.type==='payment')stockDue-=amount}}
  for(const row of payments)if(inMonth(row))salaryPaid+=financePaise(row.amount);
  for(const row of ledger){
   if(!inMonth(row))continue;
   const amount=financePaise(row.amount);
   if(row.type==='income')sales+=amount;
+  if(row.type==='credit')creditSales+=amount;
   if(row.type==='repayment')collections+=amount;
   if(row.type==='saleReturn')refunds+=amount;
   if(row.type==='cashHandoff')transfer+=amount;
@@ -4152,7 +4200,7 @@ function financeSummary(month,ledger,stock,payments){
  }
  const income=sales+collections-refunds;
  const expense=shop+personal+stockPaid+salaryPaid;
- return {month,income,sales,collections,refunds,shop,personal,transfer,categories,stockPaid,salaryPaid,expense,net:income-expense,stockDue,unclassified,invalidLinks,linkedCount};
+ return {month,income,sales,creditSales,purchases,collections,refunds,shop,personal,transfer,categories,stockPaid,salaryPaid,expense,net:income-expense,stockDue,unclassified,invalidLinks,linkedCount};
 }
 function matchingFinancePayment(row,target){return !!target&&target.date===row.date&&financePaise(target.amount)===financePaise(row.amount)}
 function salaryExpenseRows(ledger,payments){
@@ -4174,6 +4222,8 @@ function validSalaryPayment(row){return typeof row.staffId==='string'&&typeof ro
 let salaryPayments=[],salaryPaymentsMeta=null,salaryPaymentsError='',salaryPaymentsInvalid=0,salaryPaymentEdit=null,salaryPaymentPage=0,salaryPaymentSaving=false;
 const financeMoney=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(n/100);
 function financeReset(){
+ profitStocks=new Map();profitMetadata=null;profitStockError='';profitFormMonth='';profitDraft=false;
+ el('profit-stock-form').reset();el('profit-stock-status').textContent='';el('profit-results').replaceChildren();
  salaryPayments=[];salaryPaymentsMeta=null;salaryPaymentsError='';salaryPaymentsInvalid=0;salaryPaymentEdit=null;salaryPaymentPage=0;
  el('salary-payment-form').reset();el('salary-payment-cancel').hidden=true;el('salary-pay-date').value=todayInWardha();el('salary-pay-month').value=todayInWardha().slice(0,7);
  el('salary-payment-state').textContent='';el('salary-payment-history').replaceChildren();
@@ -4188,6 +4238,82 @@ function financeNotices(stats){
  if(stats.invalidLinks)notes.push(stats.invalidLinks+' जोडलेल्या खर्चांचे तपशील जुळत नाहीत; ते स्वतंत्र खर्चात धरले आहेत.');
  return notes;
 }
+
+let profitStocks=new Map(),profitMetadata=null,profitStockError='',profitFormMonth='',profitDraft=false;
+const profitForm=el('profit-stock-form');
+const profitValueValid=value=>Number.isSafeInteger(value)&&value>=0&&value<=99999999900;
+function profitStockCollection(uid){return collection(db,'attendanceAccounts',uid,'profitStocks');}
+function watchProfitStocks(){
+ const uid=user.uid;
+ unsubs.push(onSnapshot(profitStockCollection(uid),{includeMetadataChanges:true},snap=>{
+  if(user?.uid!==uid||!owner)return;
+  profitStocks=new Map(snap.docs.map(row=>[row.id,row.data()]));
+  profitMetadata=snap.metadata;profitStockError='';
+  renderFinanceSummary();
+ },error=>{
+  if(user?.uid!==uid||!owner)return;
+  profitMetadata=null;profitStockError=error.code||error.message;
+  renderFinanceSummary();
+ }));
+}
+function monthlyProfit(stats, stock, salaryDue){
+ const sales=stats.sales+stats.creditSales-stats.refunds;
+ const cost=stock.opening+stats.purchases-stock.closing;
+ const gross=sales-cost;
+ return {sales,cost,gross,net:gross-stats.shop-salaryDue};
+}
+function renderMonthlyProfit(stats,salaryDue,sourcesReady){
+ const {month}=stats;
+ const stock=profitStocks.get(month);
+ const valid=stock&&profitValueValid(stock.opening)&&profitValueValid(stock.closing);
+ if(profitFormMonth!==month){
+  profitFormMonth=month;profitDraft=false;
+  el('profit-stock-status').textContent='';
+ }
+ if(!profitDraft){
+  profitForm.elements.opening.value=valid?stock.opening/100:'';
+  profitForm.elements.closing.value=valid?stock.closing/100:'';
+ }
+ const stockReady=!!profitMetadata&&!profitMetadata.fromCache&&!profitMetadata.hasPendingWrites;
+ profitForm.querySelector('button').disabled=!stockReady;
+ const result=el('profit-results'),status=el('profit-report-status');
+ result.replaceChildren();
+ if(!stockReady){status.textContent=profitStockError||t('स्टॉक मूल्य लोड होत आहेत…');return}
+ if(!valid){status.textContent=t('या महिन्यासाठी दोन्ही स्टॉक मूल्ये भरा. स्टॉक शून्य असल्यास ० नोंदवा.');return}
+ if(!sourcesReady){status.textContent=t('विक्री, खरेदी, खर्च आणि देय पगाराची माहिती पूर्ण व सिंक झाल्यावर नफा-तोटा दिसेल.');return}
+ if(stats.unclassified||stats.invalidLinks){status.textContent=t('अवर्गीकृत किंवा न जुळलेले खर्च तपासा. तोपर्यंत नफा-तोटा दाखवता येणार नाही.');return}
+ const profit=monthlyProfit(stats,stock,salaryDue);
+ if(profit.cost<0){status.textContent=t('शेवटचा स्टॉक सुरुवातीचा स्टॉक आणि महिन्यातील खरेदी यांच्या बेरजेपेक्षा जास्त आहे. मूल्ये तपासा.');return}
+ status.textContent=t('पगार, दुकानखर्च आणि विकलेल्या मालाचा खर्च निव्वळ विक्रीतून वजा केला आहे.');
+ for(const [label,amount] of [['निव्वळ विक्री',profit.sales],['महिन्यातील औषध खरेदी',stats.purchases],['विकलेल्या मालाचा खर्च',profit.cost],['स्थूल नफा',profit.gross],['दुकानखर्च',stats.shop],['महिन्याचा देय पगार',salaryDue],['निव्वळ नफा / तोटा',profit.net]]){
+  const row=attendanceElement('p',t(label)+' ');
+  row.append(attendanceElement('strong',financeMoney(amount)));
+  result.append(row);
+ }
+}
+profitForm.oninput=()=>{profitDraft=true;};
+profitForm.onsubmit=async event=>{
+ event.preventDefault();
+ if(!owner||!user||profitForm.querySelector('button').disabled||!profitForm.reportValidity())return;
+ const uid=user.uid,month=profitFormMonth;
+ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))return;
+ const opening=financePaise(profitForm.elements.opening.value),closing=financePaise(profitForm.elements.closing.value);
+ if(!profitValueValid(opening)||!profitValueValid(closing))return;
+ const status=el('profit-stock-status');
+ profitForm.querySelector('button').disabled=true;
+ try{
+  await setDoc(doc(profitStockCollection(uid),month),{opening,closing,updatedAt:serverTimestamp()});
+  if(user?.uid!==uid||profitFormMonth!==month)return;
+  const sameDraft=financePaise(profitForm.elements.opening.value)===opening&&financePaise(profitForm.elements.closing.value)===closing;
+  if(sameDraft)profitDraft=false;
+  status.textContent=t('स्टॉक मूल्य क्लाउडशी सिंक झाले.');
+ }catch(error){
+  if(user?.uid===uid&&profitFormMonth===month)status.textContent=t('स्टॉक मूल्य सेव्ह झाले नाही: ')+(error.code||error.message);
+ }finally{
+  if(user?.uid===uid)renderFinanceSummary();
+ }
+};
+
 function financeCategoryRows(stats){
  const options=new Map(Array.from(el('cm-expense-category').options,option=>[option.value,option.textContent]));
  return [...stats.categories].map(([key,amount])=>[options.get(key)||key,amount]);
@@ -4199,15 +4325,18 @@ function renderFinanceSummary(){
  el('finance-month').value=month;
  const stats=financeSummary(month,cloudMain,cloudStock,salaryPayments),notes=financeNotices(stats);
  const complete=!!reportSources.get('transactions')&&!!reportSources.get('stockistTransactions')&&!!salaryPaymentsMeta&&!salaryPaymentsError&&!salaryPaymentsInvalid;
- let salaryDue=0,unknown=0;const rows=[];
+ let salaryDue=0,accruedSalary=0,unknown=0;const rows=[];
  if(attendanceLoaded&&!attendanceCloudError){
   for(const person of attendanceStaff()){
    const detail=attendanceMonthDetails(person,month),paid=salaryPaidFor(person.id,month,salaryPayments);
    if(detail.due===null){unknown++;continue}
-   const unpaid=Math.max(0,detail.due-paid);salaryDue+=unpaid;
+   const unpaid=Math.max(0,detail.due-paid);salaryDue+=unpaid;accruedSalary+=detail.due;
    rows.push({name:person.name,due:detail.due,paid,unpaid,excess:Math.max(0,paid-detail.due)});
   }
  }else unknown++;
+ const profitSources=[reportSources.get('transactions'),reportSources.get('stockistTransactions'),attendanceMeta];
+ const localPending=localAttendanceEntries().some(([key])=>!attendanceCloud.has(key));
+ renderMonthlyProfit(stats,accruedSalary,!unknown&&!localPending&&profitSources.every(meta=>meta&&!meta.fromCache&&!meta.hasPendingWrites));
  if(unknown)notes.push(unknown+' कर्मचारी / हजेरी-पगार माहिती अपूर्ण; पूर्ण पगार बाकी मोजता आलेली नाही.');
  if(attendanceMeta?.fromCache||attendanceMeta?.hasPendingWrites)notes.push('हजेरी व पगाराचे सिंक / पडताळणी बाकी आहे.');
  try{if(localAttendanceEntries().some(([key])=>!attendanceCloud.has(key)))notes.push('जुन्या हजेरीच्या स्थानिक नोंदी क्लाउडवर कॉपी करणे बाकी.')}catch{}
@@ -5019,7 +5148,7 @@ scanEl('scan-register-link').addEventListener('click',event=>{
 
 
 onAuthStateChanged(auth,async u=>{clearSubs();provisionedStaffId='';el('staff-provision-status').textContent='';el('staff-provision-share').hidden=true;document.body.dataset.signedIn='false';historyPages.clear();resetAttendanceCloud();financeReset();user=null;owner=false;document.body.dataset.attendanceOnly=String(attendanceOnlyLink);clearShiftRequest();stopAttendanceCamera(true);el('self-attendance-send').disabled=true;el('self-attendance-shift').value='';setSelfAttendanceStatus('');el('self-attendance-form').reset();el('self-attendance-form').hidden=true;el('self-attendance-state').textContent='';el('self-attendance').classList.add('hidden');el('nav-self-attendance').classList.add('hidden');el('attendance-request-list').replaceChildren();el('attendance-request-state').textContent='';showAttendance(false);reportSources.clear();currentReport=null;reportPanel.open=false;el('report-content').replaceChildren();el('report-state').textContent='';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');cloudMain=[];cloudStock=[];resetStockistNames=[];resetAttendanceKeys=new Set();
- el('ledger-reset').classList.add('hidden');el('ledger-reset-status').textContent='';clearResetReview();renamePanel.open=false;el('stock-rename-form').reset();renameStatus.textContent='';localizedSnapshots.clear();localizedMessages.delete('cm-list');localizedMessages.delete('cs-list');localMessage('sync-state','Cloud कनेक्शन तपासत आहे…');updateDashboard();el('cm-list').replaceChildren();el('cs-list').replaceChildren();drawWorkspaceTrend('loading');if(!u)return;try{owner=u.uid===ownerUID;const staff=owner|| (await getDoc(doc(db,'authorizedStaff',u.uid))).exists();if(!staff){localMessage('login-error','या खात्याला प्रवेश परवानगी नाही.');await signOut(auth);return}if(owner&&attendanceOnlyLink){localMessage('login-error','या लिंकवर कर्मचाऱ्याच्या खात्याने लॉगिन करा.');await signOut(auth);return}user=u;document.body.dataset.attendanceOnly=String(!owner);renderStockRename();document.body.dataset.signedIn='true';el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');renderCloudIdentity();showAttendance(owner);if(owner){watchResetSettings();watchAttendance();watchSalaryPayments();watchAttendanceRequests();watch('transactions');watch('stockistTransactions');}else openSelfAttendance();navigateWorkspace(true)}catch(e){localMessage('login-error','परवानगी तपासता आली नाही: ',e.code||e.message)}});
+ el('ledger-reset').classList.add('hidden');el('ledger-reset-status').textContent='';clearResetReview();renamePanel.open=false;el('stock-rename-form').reset();renameStatus.textContent='';localizedSnapshots.clear();localizedMessages.delete('cm-list');localizedMessages.delete('cs-list');localMessage('sync-state','Cloud कनेक्शन तपासत आहे…');updateDashboard();el('cm-list').replaceChildren();el('cs-list').replaceChildren();drawWorkspaceTrend('loading');if(!u)return;try{owner=u.uid===ownerUID;const staff=owner|| (await getDoc(doc(db,'authorizedStaff',u.uid))).exists();if(!staff){localMessage('login-error','या खात्याला प्रवेश परवानगी नाही.');await signOut(auth);return}if(owner&&attendanceOnlyLink){localMessage('login-error','या लिंकवर कर्मचाऱ्याच्या खात्याने लॉगिन करा.');await signOut(auth);return}user=u;document.body.dataset.attendanceOnly=String(!owner);renderStockRename();document.body.dataset.signedIn='true';el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');renderCloudIdentity();showAttendance(owner);if(owner){watchResetSettings();watchProfitStocks();watchAttendance();watchSalaryPayments();watchAttendanceRequests();watch('transactions');watch('stockistTransactions');}else openSelfAttendance();navigateWorkspace(true)}catch(e){localMessage('login-error','परवानगी तपासता आली नाही: ',e.code||e.message)}});
 function saveLedgerEntry(collectionName,edit,data,uid){
  const ref=edit?doc(db,collectionName,edit):doc(collection(db,collectionName));
  return setDoc(ref,{...data,...(edit?{}:{createdBy:uid}),updatedBy:uid,updatedAt:serverTimestamp()},{merge:!!edit});
