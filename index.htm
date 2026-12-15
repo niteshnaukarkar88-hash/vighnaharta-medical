@@ -4059,10 +4059,10 @@ function renderSupplierBalances(month) {
 function renderStockMonthly(){
  const select=el('stock-monthly-name'), values=el('stock-monthly-values'), status=el('stock-monthly-status');
  const selected=select.value;
- const names=new Map(defaultStockists.map(name=>[stockNameKey(name),name]));
+ const names=new Map(defaultStockists.map(name=>[stockGroupKey(name),stockGroupName(name)]));
  for(const row of cloudStock){
-  const key=stockNameKey(row.name);
-  if(key&&!names.has(key))names.set(key,row.name.trim());
+  const key=stockGroupKey(row.name);
+  if(key&&!names.has(key))names.set(key,stockGroupName(row.name));
  }
  select.replaceChildren(new Option(t('स्टॉकिस्ट निवडा'),''),...[...names].sort((a,b)=>a[1].localeCompare(b[1])).map(([key,name])=>new Option(name,key)));
  select.value=names.has(selected)?selected:'';
