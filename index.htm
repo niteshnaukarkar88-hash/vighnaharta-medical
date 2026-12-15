@@ -2328,8 +2328,9 @@ function stockistBalances(rows, entryDate, today) {
   for (const row of rows) {
     const name = String(row.name ?? '').trim();
     if (!name) continue;
-    const key = name.toLocaleLowerCase('en-IN');
-    const supplier = suppliers.get(key) ?? {name, previous:0, current:0};
+    const groupedName = stockGroupName(name);
+    const key = stockGroupKey(name);
+    const supplier = suppliers.get(key) ?? {name:groupedName, previous:0, current:0};
     suppliers.set(key, supplier);
     if (!row.date || !['opening','purchase','payment'].includes(row.type)) continue;
     const change = reportPaise(row.amount) * (row.type === 'payment' ? -1 : 1);
@@ -2347,17 +2348,17 @@ function renderStockistPicker() {
   const today = todayInWardha();
   const suppliers = stockistBalances(cloudStock, el('cs-date').value || today, today);
   for (const agency of [...defaultStockists, ...resetStockistNames]) {
-    const key = agency.toLocaleLowerCase('en-IN');
+    const key = stockGroupKey(agency);
     const saved = suppliers.get(key);
-    suppliers.set(key, {name:agency, previous:saved?.previous ?? 0, current:saved?.current ?? 0});
+    suppliers.set(key, {name:stockGroupName(agency), previous:saved?.previous ?? 0, current:saved?.current ?? 0});
   }
-  const selected = suppliers.get(name.value.trim().toLocaleLowerCase('en-IN'));
+  const selected = suppliers.get(stockGroupKey(name.value));
   balance.hidden = !selected;
   balance.textContent = selected ? t('मागील महिनाअखेरची बाकी') + ' ' + reportMoney(selected.previous) + ' · ' + t('आजची बाकी') + ' ' + reportMoney(selected.current) : '';
   list.replaceChildren();
   if (!picker.open) return;
   const query = name.value.trim().toLocaleLowerCase('en-IN');
-  const choices = [...suppliers.values()].filter(s => selected || s.name.toLocaleLowerCase('en-IN').includes(query)).sort((a,b) => a.name.localeCompare(b.name));
+  const choices = [...suppliers.values()].filter(s => selected || stockGroupKey(s.name).includes(stockGroupKey(query))).sort((a,b) => a.name.localeCompare(b.name));
   if (!choices.length) list.textContent = t('जुळणारा स्टॉकिस्ट सापडला नाही');
   for (const supplier of choices) {
     const button = document.createElement('button');
@@ -2390,6 +2391,28 @@ const renameTo = el('stock-rename-to');
 const renameSave = el('stock-rename-save');
 const renameStatus = el('stock-rename-status');
 const stockNameKey = name => String(name ?? '').trim().toLocaleLowerCase('en-IN');
+function stockGroupName(name) {
+  const raw = String(name ?? '').trim();
+  const key = raw.toLocaleLowerCase('en-IN').replace(/[^a-z0-9]/g, '');
+  const groups = {
+    hindustanagency:'Hindustan Agencies',
+    jyotiagency:'Jyoti Agencies',
+    kaliagency:'Kali Agencies',
+    kamleshco:'Kamlesh & Co',
+    kamleshandco:'Kamlesh & Co',
+    komalagency:'Komal Agencies',
+    pawanagency:'Pawan Medical Agencies',
+    pawanmedicalagencies:'Pawan Medical Agencies',
+    prasannaagency:'Prasanna Distributors',
+    prasannadistributors:'Prasanna Distributors',
+    purushottammarketing:'Purushottam Marketing',
+    purushttommarketing:'Purushottam Marketing',
+    shreesainathagency:'SHRI SAINATH MEDICALS',
+    shrisainathmedicals:'SHRI SAINATH MEDICALS'
+  };
+  return groups[key] || raw;
+}
+const stockGroupKey = name => stockGroupName(name).toLocaleLowerCase('en-IN');
 let renameBusy = false;
 function stockRenamePlan(rows, from, to) {
   const source = stockNameKey(from);
@@ -3604,8 +3627,9 @@ function reportLedger(first, end, transactions, stock) {
     if (!month || month >= end || !Object.hasOwn(reportStockTypes, row.type)) continue;
     const amount = reportPaise(row.amount);
     const name = row.name?.trim() || t('नाव नोंदलेले नाही');
-    const key = name.toLocaleLowerCase('en-IN');
-    const record = stockists.get(key) ?? {name, prior: 0, purchases: 0, payments: 0, opening: 0};
+    const groupedName = stockGroupName(name);
+    const key = stockGroupKey(name);
+    const record = stockists.get(key) ?? {name:groupedName, prior: 0, purchases: 0, payments: 0, opening: 0};
     stockists.set(key, record);
     if (month < first) {
       const balance = row.type === 'payment' ? -amount : amount;
@@ -4049,7 +4073,7 @@ function renderStockMonthly(){
   status.textContent=t(!select.value?'वरचा महिना आणि स्टॉकिस्ट निवडा.':!month?'महिना निवडा.':'Cloud नोंदी उपलब्ध झाल्यावर हिशोब दिसेल.');
   return;
  }
- const rows=cloudStock.filter(row=>stockNameKey(row.name)===select.value);
+ const rows=cloudStock.filter(row=>stockGroupKey(row.name)===select.value);
  const next=reportMonthAt(month,1);
  const {total}=reportLedger(month,next,[],rows);
  status.textContent=source.fromCache||source.hasPendingWrites?t('या उपकरणावरील नोंदी · Cloud सिंक बाकी असू शकतो.'): '';
