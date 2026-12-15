@@ -2290,7 +2290,7 @@ window.setTimeout(()=>{const msg=document.getElementById('login-error');if(!wind
 </script><script type="module">
 import {initializeApp,deleteApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,initializeAuth,inMemoryPersistence,createUserWithEmailAndPassword,deleteUser,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,getDoc,getDocFromServer,getDocsFromServer,serverTimestamp,runTransaction,query,where} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,getDoc,getDocFromServer,getDocsFromServer,getDocsFromCache,serverTimestamp,runTransaction,query,where} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const {t,locale} = window.ledgerLanguage;
 const localizedMessages = new Map();
 const localizedSnapshots = new Map();
@@ -2504,22 +2504,33 @@ el('export-stock').onclick=()=>downloadCSV([window.ledgerLanguage.csvHeaders(['D
 el('stock-server-backup').onclick=async()=>{
  const button=el('stock-server-backup'),status=el('stock-server-backup-status'),session=user;
  if(!owner||!session){status.textContent='फक्त Owner लॉगिनमधून तपासणी करता येईल.';return}
- button.disabled=true;status.textContent='Firestore सर्व्हरमधील मूळ स्टॉकिस्ट नोंदी वाचत आहे…';
+ button.disabled=true;status.textContent='सर्व्हर आणि या मोबाइलच्या जुन्या Firestore कॅशची तपासणी सुरू आहे…';
  try{
-  const snap=await getDocsFromServer(collection(db,'stockistTransactions'));
+  const serverSnap=await getDocsFromServer(collection(db,'stockistTransactions'));
   if(user!==session||!owner)throw new Error('लॉगिन बदलले. पुन्हा Owner म्हणून लॉगिन करा.');
-  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-  if(!rows.length){status.textContent='सर्व्हरवर stockistTransactions मध्ये 0 नोंदी मिळाल्या. कोणताही डेटा बदललेला नाही. Restore करण्यापूर्वी Firebase Console तपासणे आवश्यक आहे.';return}
+  let rows=serverSnap.docs.map(d=>({id:d.id,...d.data()})),source='Firebase सर्व्हर';
+  if(!rows.length){
+   try{
+    const cacheSnap=await getDocsFromCache(collection(db,'stockistTransactions'));
+    rows=cacheSnap.docs.map(d=>({id:d.id,...d.data()}));
+    if(rows.length)source='या मोबाइलच्या Firestore स्थानिक कॅश';
+   }catch(cacheError){
+    status.textContent='सर्व्हरवर 0 नोंदी आणि या मोबाइलच्या कॅशमधूनही नोंदी वाचता आल्या नाहीत ('+(cacheError.code||cacheError.message)+'). डेटा बदललेला नाही. जुना फोन/ब्राउझर डेटा पुसू नका.';
+    return;
+   }
+  }
+  if(!rows.length){status.textContent='सर्व्हरवर 0 आणि या मोबाइलच्या Firestore कॅशमध्येही 0 स्टॉकिस्ट नोंदी मिळाल्या. कोणताही डेटा बदललेला नाही. दुसऱ्या जुन्या फोन/ब्राउझर किंवा Firebase प्रोजेक्टची तपासणी आवश्यक आहे.';return}
+  rows.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   const counts={purchase:0,payment:0,opening:0,other:0};
   for(const row of rows)counts[counts[row.type]!==undefined?row.type:'other']++;
-  const payload={exportedAt:new Date().toISOString(),source:'Firestore stockistTransactions (read-only server fetch)',count:rows.length,counts,rows};
+  const payload={exportedAt:new Date().toISOString(),source,count:rows.length,counts,rows};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob),link=document.createElement('a');
-  link.href=url;link.download='Vighnaharta_Stockist_Server_Backup_'+new Date().toISOString().slice(0,10)+'.json';link.click();
+  link.href=url;link.download='Vighnaharta_Stockist_'+(source.includes('कॅश')?'LocalCache_':'Server_')+new Date().toISOString().slice(0,10)+'.json';link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1500);
   const dates=rows.map(x=>x.date).filter(Boolean).sort();
-  status.textContent='सर्व्हरवर '+rows.length+' नोंदी मिळाल्या · खरेदी '+counts.purchase+' · पेमेंट '+counts.payment+' · मागील बाकी '+counts.opening+' · तारीख '+(dates[0]||'—')+' ते '+(dates.at(-1)||'—')+'. JSON बॅकअप डाउनलोड झाला. अजून Restore/नावबदल केलेला नाही.';
- }catch(error){status.textContent='सर्व्हर तपासणी अयशस्वी: '+(error.code||error.message||String(error));}
+  status.textContent=source+' मधून '+rows.length+' नोंदी मिळाल्या · खरेदी '+counts.purchase+' · पेमेंट '+counts.payment+' · मागील बाकी '+counts.opening+' · तारीख '+(dates[0]||'—')+' ते '+(dates.at(-1)||'—')+'. JSON बॅकअप डाउनलोड झाला. Restore/नावबदल केलेला नाही.';
+ }catch(error){status.textContent='तपासणी अयशस्वी: '+(error.code||error.message||String(error));}
  finally{button.disabled=false}
 };
 function ledgerRow(coll,d){
