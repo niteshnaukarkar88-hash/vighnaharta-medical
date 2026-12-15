@@ -841,9 +841,9 @@ body[data-signed-in=true] #view-fab{display:grid}
  <div class="stockist-summary-cards">
   <div class="tile"><span>महिन्याची खरेदी</span><strong id="dashboard-stock-purchase">₹0</strong></div>
   <div class="tile"><span>महिन्याचे पेमेंट</span><strong id="dashboard-stock-payment">₹0</strong></div>
-  <div class="tile"><span>महिनाअखेर बाकी</span><strong id="dashboard-stock-due">₹0</strong></div>
+  <div class="tile"><span>एकूण बाकी (मागील बाकी + खरेदी − पेमेंट)</span><strong id="dashboard-stock-due">₹0</strong></div>
  </div>
- <p class="muted">बाकीमध्ये निवडलेल्या महिन्यापर्यंतची मागील बाकी, खरेदी व पेमेंट समाविष्ट आहेत.</p>
+ <p class="muted">मागील महिन्याची अंतिम बाकी पुढील महिन्यात सुरुवातीची बाकी म्हणून आपोआप जोडली जाते. त्यात चालू महिन्याची खरेदी जोडली जाते आणि प्रत्यक्ष पेमेंट वजा होते. त्यामुळे येथे निवडलेल्या महिन्याच्या अखेरची एकूण देय रक्कम दिसते.</p>
  <a href="#stock-records-page" class="stockist-detail-link">स्टॉकिस्ट व्यवहार पहा</a>
 </section>
   <section class="trend-panel" aria-labelledby="trend-title">
@@ -909,9 +909,9 @@ body[data-signed-in=true] #view-fab{display:grid}
     </div>
   </div>
 </section>
-<section id="stock-summary"><h2 class="section-title"><span class="screen-emblem" aria-hidden="true">📦</span><span>स्टॉकिस्ट महिन्याचा सारांश</span></h2><label>महिना</label><input id="month-filter" type="month"><div class="cards"><div class="tile">महिन्याची खरेदी<strong id="sum-purchase">₹0</strong></div><div class="tile">महिन्याचे पेमेंट<strong id="sum-payment">₹0</strong></div><div class="tile">महिनाअखेर बाकी<strong id="sum-stockdue">₹0</strong></div></div>
+<section id="stock-summary"><h2 class="section-title"><span class="screen-emblem" aria-hidden="true">📦</span><span>स्टॉकिस्ट महिन्याचा सारांश</span></h2><label>महिना</label><input id="month-filter" type="month"><div class="cards"><div class="tile">महिन्याची खरेदी<strong id="sum-purchase">₹0</strong></div><div class="tile">महिन्याचे पेमेंट<strong id="sum-payment">₹0</strong></div><div class="tile">एकूण बाकी (मागील बाकी + खरेदी − पेमेंट)<strong id="sum-stockdue">₹0</strong></div></div>
 <section class="supplier-balances" aria-labelledby="supplier-balances-title">
- <h3 id="supplier-balances-title">पुरवठादारांची बाकी (₹)</h3>
+ <h3 id="supplier-balances-title">पुरवठादारांची एकूण बाकी (₹)</h3>
  <div id="supplier-balances-list"></div>
 </section>
 <div id="stock-monthly-account">
@@ -4054,10 +4054,10 @@ function renderStockMonthly(){
  const {total}=reportLedger(month,next,[],rows);
  status.textContent=source.fromCache||source.hasPendingWrites?t('या उपकरणावरील नोंदी · Cloud सिंक बाकी असू शकतो.'): '';
  const cards=[
-  ['मागील महिनाअखेरची बाकी',total.stockPrior],
+  ['मागील महिन्याची पुढे आलेली बाकी',total.stockPrior],
   ['महिन्याची खरेदी',total.purchases],
   ['महिन्याचे पेमेंट',total.payments],
-  ['महिनाअखेर बाकी',total.stockBalance]
+  ['एकूण महिनाअखेर बाकी',total.stockBalance]
  ];
  if(total.stockOpening)cards.splice(1,0,[t('या महिन्यात नोंदवलेली सुरुवातीची बाकी'),total.stockOpening]);
  for(const [label,amount] of cards){
