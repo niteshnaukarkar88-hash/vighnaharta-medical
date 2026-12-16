@@ -2521,19 +2521,19 @@ function updateDashboard(){
  el('sum-income').textContent=fmt(income);el('sum-expense').textContent=fmt(expense);el('sum-cash').textContent=fmt(cash);el('sum-due').textContent=fmt(credit-repay);
  const month=el('month-filter').value,next=reportMonthAt(month,1);let buys=0,pays=0,owed=0;
  for(const r of cloudStock){const m=r.date?.slice(0,7),n=Number(r.amount)||0;if(m===month){if(r.type==='purchase')buys+=n;if(r.type==='payment')pays+=n}if(m&&m<next){if(['purchase','opening'].includes(r.type))owed+=n;if(r.type==='payment')owed-=n}}
- el('sum-purchase').textContent=fmt(buys);el('sum-payment').textContent=fmt(pays);el('sum-stockdue').textContent=fmt(owed);
+ el('sum-purchase').textContent=fmt(buys*100);el('sum-payment').textContent=fmt(pays*100);el('sum-stockdue').textContent=fmt(owed*100);
  renderSupplierBalances(month);
- el('dashboard-stock-purchase').textContent=fmt(buys/100);el('dashboard-stock-payment').textContent=fmt(pays/100);el('dashboard-stock-due').textContent=fmt(owed/100);
+ el('dashboard-stock-purchase').textContent=fmt(buys*100);el('dashboard-stock-payment').textContent=fmt(pays*100);el('dashboard-stock-due').textContent=fmt(owed*100);
  el('dashboard-stock-link-due').textContent=el('dashboard-stock-due').textContent;
- for(const [key,val] of [['purchase',buys],['payment',pays],['due',owed]]){const target=el('dashboard-stock-'+key+'-copy');if(target)target.textContent=fmt(val/100)}
+ for(const [key,val] of [['purchase',buys],['payment',pays],['due',owed]]){const target=el('dashboard-stock-'+key+'-copy');if(target)target.textContent=fmt(val*100)}
  el('dashboard-stock-month').value=month;
  const ledger=reportLedger(month,next,cloudMain,cloudStock),tbody=el('dashboard-stock-table-body'),tfoot=el('dashboard-stock-table-foot');
  const rows=ledger.stockistRows;
  tbody.replaceChildren();
- for(const row of rows){const tr=document.createElement('tr');for(const value of [row.name,fmt(row.prior/100),fmt((row.purchases+row.opening)/100),fmt(row.payments/100),fmt(row.balance/100)]){const td=document.createElement('td');td.textContent=value;tr.append(td)}tbody.append(tr)}
+ for(const row of rows){const tr=document.createElement('tr');for(const value of [row.name,fmt(row.prior),fmt((row.purchases+row.opening)),fmt(row.payments),fmt(row.balance)]){const td=document.createElement('td');td.textContent=value;tr.append(td)}tbody.append(tr)}
  if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='या महिन्यासाठी स्टॉकिस्ट व्यवहार उपलब्ध नाहीत.';tr.append(td);tbody.append(tr)}
  const totals=rows.reduce((a,r)=>({prior:a.prior+r.prior,purchases:a.purchases+r.purchases,payments:a.payments+r.payments,balance:a.balance+r.balance}),{prior:0,purchases:0,payments:0,balance:0});
- tfoot.replaceChildren();const totalRow=document.createElement('tr');for(const value of ['एकूण',fmt(totals.prior/100),fmt(totals.purchases/100),fmt(totals.payments/100),fmt(totals.balance/100)]){const td=document.createElement('td');td.textContent=value;totalRow.append(td)}tfoot.append(totalRow);
+ tfoot.replaceChildren();const totalRow=document.createElement('tr');for(const value of ['एकूण',fmt(totals.prior),fmt(totals.purchases),fmt(totals.payments),fmt(totals.balance)]){const td=document.createElement('td');td.textContent=value;totalRow.append(td)}tfoot.append(totalRow);
  renderFinanceSummary();
 }
 
