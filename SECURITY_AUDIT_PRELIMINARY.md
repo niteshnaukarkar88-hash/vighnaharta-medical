@@ -9,16 +9,25 @@ Read-only review of the existing `index.htm` on the isolated branch `safe-work/v
 - Live listeners are used for ledger collections, attendance, salary payments, profit-stock records, attendance requests, and scan bills.
 - Main ledger and stockist entry writes use `setDoc`; ledger edits are blocked in the UI for non-owners.
 - Several destructive actions use `deleteDoc` and are guarded by owner checks and/or confirmation dialogs in the browser.
-- Staff authorization is represented by documents in `authorizedStaff`; the UI labels staff as add/view and provisions an `attendanceOnly` role.
-- Attendance is stored under per-user `attendanceAccounts/{uid}` subcollections. Attendance requests are stored in `attendanceRequests`.
+- Staff authorization is represented by documents in `authorizedStaff`; the UI provisions an `attendanceOnly` role.
+- Attendance is stored under per-user `attendanceAccounts/{uid}` subcollections, including records, salaryPayments, settings, and profitStocks.
+- Attendance requests are stored in `attendanceRequests`; the UI lets staff submit requests and the owner review pending requests.
 - Bill scan records are stored in `scanBills`; saving can transactionally create a linked purchase/sales ledger record.
 - App Check is initialized in the browser with a reCAPTCHA Enterprise provider. Source code alone cannot establish whether App Check enforcement is enabled in Firebase Console.
 - The source loads Firebase SDK modules, Tesseract OCR libraries from jsDelivr, and a Google font.
 
+## Additional source-level permission observations
+- The authentication callback treats a non-owner as an authorized staff account when a document exists at `authorizedStaff/{uid}`; the client check does not validate the document's `role` field. Firestore Rules must prevent unauthorized creation or alteration of these documents and must enforce any role-specific scope.
+- The browser UI is not a trusted enforcement layer. Hidden buttons, route restrictions, and JavaScript `owner` checks can be bypassed by a modified client.
+- Owner-only UI paths include ledger editing/deletion, staff provisioning, attendance management, salary payment records, and the ledger reset workflow. Rules must independently protect every corresponding write/delete path.
+- The reset workflow reads ledger and attendance data from the server and creates a downloadable backup before proceeding, but this client-side backup/confirmation flow is not a substitute for Rules restrictions or an independently verified backup.
+- Staff self-attendance requests use predictable document IDs derived from UID/date/shift. Rules should bind the authenticated user to the UID encoded in the document ID and restrict which fields/statuses the staff member can create or change.
+- The staff attendance link is a UI route, not an access credential. Authentication and Rules must still authorize every request.
+
 ## High-priority security items to verify before any production edit
 1. **Firestore Rules are the real security boundary.** Owner/staff checks in JavaScript can be bypassed by a modified browser or direct API request. Rules must independently enforce owner-only edits/deletes, staff scope, and per-user attendance isolation.
 2. **Owner identity is embedded in the client source.** This is not a secret and must never be treated as authorization by itself. Rules should validate the authenticated UID and role documents securely.
-3. **Collection access scope needs rules validation.** In particular, verify `transactions`, `stockistTransactions`, `scanBills`, `authorizedStaff`, `attendanceRequests`, and all `attendanceAccounts/{uid}` subcollections.
+3. **Collection access scope needs rules validation.** In particular, verify `transactions`, `stockistTransactions`, `scanBills`, `authorizedStaff`, `attendanceRequests`, and all `attendanceAccounts/{uid}` subcollections, including `records`, `salaryPayments`, `settings`, and `profitStocks`.
 4. **Destructive reset path exists.** It has a review/backup/confirmation flow in the UI, but Rules must still restrict the operation. Do not activate it during testing.
 5. **App Check enforcement is unverified.** Client initialization is not proof of enforcement.
 6. **No ChatGPT/OpenAI API integration was found in the reviewed source.** A secure server-side intermediary would be required; no API key should be placed in browser code.
