@@ -872,7 +872,7 @@ body[data-signed-in=true] #view-fab{display:grid}
       <button id="medical-theme-toggle" type="button" aria-label="लाईट मोड" title="लाईट मोड">☀</button>
     </div>
   </div>
-</header><main><section id="login-panel"><h2 class="section-title">🔐 लॉगिन</h2><label for="login-email">ईमेल</label><input id="login-email" type="email" autocomplete="username"><label for="login-password">पासवर्ड</label><input id="login-password" type="password" autocomplete="current-password"><button id="login-btn" type="button">लॉगिन करा</button><p id="login-error" class="muted" role="status" aria-live="polite"></p></section>
+</header><main><section id="login-panel"><h2 class="section-title">🔐 लॉगिन</h2><label for="login-email">ईमेल</label><input id="login-email" type="email" autocomplete="username"><label for="login-password">पासवर्ड</label><input id="login-password" type="password" autocomplete="current-password"><button id="login-btn" type="button">लॉगिन करा</button><button id="login-reset-btn" class="secondary" type="button">पासवर्ड विसरलात? रीसेट ईमेल पाठवा</button><p id="login-error" class="muted" role="status" aria-live="polite"></p></section>
 <div id="cloud-panel" class="hidden">
 <nav id="app-nav" class="app-nav" aria-label="अॅपचे विभाग">
   <a href="#dashboard-panel" aria-current="location"><span class="nav-icon" aria-hidden="true">◫</span>डॅशबोर्ड</a>
@@ -2463,7 +2463,7 @@ body[data-signed-in=true] #view-fab{display:grid}
 window.setTimeout(()=>{const msg=document.getElementById('login-error');if(!window.medicalAppReady&&!msg.textContent)msg.textContent=window.ledgerLanguage.t('अॅप लोड झाले नाही. इंटरनेट तपासा आणि GitHub Pages वरील अॅपची लिंक Chrome मध्ये उघडा.')},15000);
 </script><script type="module">
 import {initializeApp,deleteApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import {getAuth,initializeAuth,inMemoryPersistence,createUserWithEmailAndPassword,deleteUser,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {getAuth,initializeAuth,inMemoryPersistence,createUserWithEmailAndPassword,deleteUser,onAuthStateChanged,sendPasswordResetEmail,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,getDoc,getDocFromServer,getDocsFromServer,getDocsFromCache,serverTimestamp,runTransaction,query,where} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const {t,locale} = window.ledgerLanguage;
 const localizedMessages = new Map();
@@ -2492,6 +2492,7 @@ const el=id=>document.getElementById(id);let owner=false,user=null,unsubs=[],edi
 const safeError=e=>{const msg=e?.code||e?.message||String(e);alert(t('कारवाई पूर्ण झाली नाही: ')+msg)};
 el('cm-date').value=el('cs-date').value=new Date().toLocaleDateString('en-CA');
 window.medicalAppReady=true;el('login-btn').onclick=async()=>{localMessage('login-error','लॉगिन सुरू आहे…');try{await signInWithEmailAndPassword(auth,attendanceLoginEmail(el('login-email').value),el('login-password').value);el('login-password').value='';localMessage('login-error','')}catch(e){localMessage('login-error','लॉगिन अयशस्वी: ',e.code||e.message)}};
+el('login-reset-btn').onclick=async()=>{const email=el('login-email').value.trim();if(!email){localMessage('login-error','आधी ईमेल टाका.');return}try{await sendPasswordResetEmail(auth,email);localMessage('login-error','पासवर्ड रीसेट करण्यासाठी ईमेल पाठवला आहे. Inbox/Spam तपासा.')}catch(e){localMessage('login-error','रीसेट ईमेल अयशस्वी: ',e.code||e.message)}};
 el('logout-btn').onclick=()=>signOut(auth).catch(safeError);
 function clearSubs(){unsubs.forEach(f=>f());unsubs=[]}
 function reset(which){const main=which==='main',prefix=main?'cm':'cs';if(main)editMain=null;else editStock=null;el(prefix+'-cancel').classList.add('hidden');el(prefix+'-submit').textContent=t('Cloud मध्ये नोंद सेव्ह करा');el('cloud-'+(main?'main':'stock')+'-form').reset();el(prefix+'-date').value=new Date().toLocaleDateString('en-CA');if(!main){el('cs-suppliers').open=false;renderStockistPicker()}}
