@@ -650,7 +650,38 @@ body[data-signed-in=true] #view-fab{display:grid}
 .attendance-pay-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .attendance-pay-stats .tile{padding:8px;overflow-wrap:anywhere}
 .attendance-pay-stats strong{display:block}
-</style></head><body><header class="app-header">
+</style><style>
+#dashboard-panel .dashboard-hero{background:linear-gradient(135deg,#075e48,#087b4e);border-radius:18px;padding:18px;color:#fff}
+#dashboard-panel .dashboard-hero h2{font-size:clamp(24px,5vw,34px);margin:0}
+#dashboard-panel .dashboard-hero .muted{color:#d8f4e7}
+#dashboard-panel .dashboard-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#dashboard-panel .dashboard-cards .tile{padding:13px 10px;border-radius:15px;min-width:0}
+#dashboard-panel .dashboard-cards .metric span{display:block;font-size:clamp(12px,2.8vw,15px);font-weight:750}
+#dashboard-panel .dashboard-cards .metric strong{display:block;font-size:clamp(17px,4.2vw,26px);line-height:1.25;margin-top:7px;overflow-wrap:anywhere}
+#dashboard-panel .dashboard-cards .metric small{display:block;font-size:11px;margin-top:5px}
+#dashboard-panel .dashboard-cards .income{background:linear-gradient(145deg,#16b34b,#087b3c);color:white}
+#dashboard-panel .dashboard-cards .expense{background:linear-gradient(145deg,#2385ef,#075bc5);color:white}
+#dashboard-panel .dashboard-cards .due{background:linear-gradient(145deg,#fa3346,#c90020);color:white}
+#dashboard-panel .dashboard-cards .metric :is(span,strong,small){color:inherit}
+#dashboard-panel .dashboard-stockist-summary{background:linear-gradient(145deg,#075e48,#0b7c50);color:white;border:0;border-radius:17px;padding:15px}
+#dashboard-panel .stockist-summary-heading h3{color:white}
+#dashboard-panel .stockist-summary-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#dashboard-panel .stockist-summary-cards .tile{background:#fff;color:#123b2d;border-radius:12px;padding:10px}
+#dashboard-panel .stockist-summary-cards .tile span{font-size:12px;color:#35594c}
+#dashboard-panel .stockist-summary-cards .tile strong{font-size:clamp(16px,3.8vw,22px);overflow-wrap:anywhere}
+#dashboard-panel .dashboard-profit-teaser{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:15px;border-radius:16px;background:linear-gradient(120deg,#54208a,#8a35c7);color:white}
+#dashboard-panel .dashboard-profit-teaser h3{margin:0 0 5px;color:white}
+#dashboard-panel .dashboard-profit-teaser p{margin:0;color:#f1e4ff;font-size:13px}
+#dashboard-panel .dashboard-profit-teaser a{color:white}
+#dashboard-panel .dashboard-action-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#dashboard-panel .dashboard-action-grid :is(a,button){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:78px;margin:0;padding:8px 3px;border-radius:13px;background:#078b4d;color:#fff;text-decoration:none;font-weight:800;text-align:center;font-size:22px}
+#dashboard-panel .dashboard-action-grid span{font-size:11px;line-height:1.25}
+#dashboard-panel .dashboard-action-grid a:nth-child(2){background:#1679df}#dashboard-panel .dashboard-action-grid a:nth-child(3){background:#7c35c7}#dashboard-panel .dashboard-action-grid a:nth-child(4){background:#079c9c}#dashboard-panel .dashboard-action-grid button{background:#ed8a00}
+#dashboard-panel .dashboard-hidden-legacy{display:none!important}
+@media(max-width:520px){#dashboard-panel .dashboard-hero .hero-actions{width:100%}#dashboard-panel .dashboard-hero .hero-actions a{flex:1;justify-content:center;font-size:12px}#dashboard-panel .stockist-summary-heading{align-items:flex-start;flex-wrap:wrap}#dashboard-panel .stockist-summary-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:370px){#dashboard-panel .dashboard-cards,#dashboard-panel .stockist-summary-cards{grid-template-columns:1fr}}
+</style>
+</head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
       <span class="brand-mark" aria-hidden="true"></span>
@@ -814,51 +845,19 @@ body[data-signed-in=true] #view-fab{display:grid}
   </div>
 </section>
 <section id="dashboard-panel" class="dashboard-panel" aria-labelledby="dashboard-heading">
-  <div class="dashboard-hero">
-    <div class="dashboard-medical-mark" aria-hidden="true">✚</div>
-    <h2 id="dashboard-heading">मुख्य डॅशबोर्ड</h2>
-    <div class="hero-actions">
-      <a class="primary-link" href="#ledger-panel"><span aria-hidden="true">+</span> नवीन व्यवहार</a>
-      <a class="quiet-link" href="#period-report">सारांश पहा</a>
-    </div>
-  </div>
-<p class="muted">खालील चार कार्ड्स: जमा–खर्च विभागाचे सर्वकालीन आकडे.</p>  <div class="cards dashboard-cards">
-    <div class="tile metric income"><i class="relief-icon" aria-hidden="true">🪙</i><span>एकूण जमा</span><strong id="sum-income">₹0</strong></div>
-    <div class="tile metric expense"><i class="relief-icon" aria-hidden="true">👛</i><span>एकूण खर्च</span><strong id="sum-expense">₹0</strong></div>
-    <div class="tile metric cash"><i class="relief-icon" aria-hidden="true">🧾</i><span>काउंटरची रोख</span><strong id="sum-cash">₹0</strong></div>
-    <div class="tile metric due"><i class="relief-icon" aria-hidden="true">📄</i><span>उधारी बाकी</span><strong id="sum-due">₹0</strong></div>
-  </div>
-<div class="dashboard-quick-actions">
- <button type="button" class="secondary dashboard-quick-row" id="attendance-pending">
-  <span class="relief-icon" aria-hidden="true">📋</span><span id="dashboard-approval-label">हजेरी मंजुरी</span><span aria-hidden="true">›</span>
- </button>
- <a class="dashboard-quick-row" href="#stock-summary">
-  <span class="relief-icon" aria-hidden="true">📦</span><span id="dashboard-stock-link-label">स्टॉकिस्ट बाकी</span><strong id="dashboard-stock-link-due">—</strong><span aria-hidden="true">›</span>
- </a>
-</div>
-<section id="dashboard-stockist-summary" class="dashboard-stockist-summary" aria-labelledby="dashboard-stockist-title">
- <div class="stockist-summary-heading"><h3 id="dashboard-stockist-title">स्टॉकिस्ट महिन्याचा सारांश</h3><label>महिना<input id="dashboard-stock-month" type="month"></label></div>
- <div class="stockist-summary-cards">
-  <div class="tile"><span>महिन्याची खरेदी</span><strong id="dashboard-stock-purchase">₹0</strong></div>
-  <div class="tile"><span>महिन्याचे पेमेंट</span><strong id="dashboard-stock-payment">₹0</strong></div>
-  <div class="tile"><span>एकूण बाकी (मागील बाकी + खरेदी − पेमेंट)</span><strong id="dashboard-stock-due">₹0</strong></div>
+ <div class="dashboard-hero"><div><div class="dashboard-medical-mark" aria-hidden="true">✚</div><h2 id="dashboard-heading">विघ्नहर्ता मेडिकल</h2><p class="muted">स्टॉकिस्ट खाते आणि व्यवसायाचा आर्थिक आढावा</p></div><div class="hero-actions"><a class="primary-link" href="#stock-records-page">स्टॉकिस्ट खाते</a><a class="quiet-link" href="#combined-finance">नफा-तोटा रिपोर्ट</a></div></div>
+ <p class="muted">निवडलेल्या महिन्याचा स्टॉकिस्ट हिशेब</p>
+ <div class="cards dashboard-cards dashboard-stock-cards">
+  <div class="tile metric income"><span>🛒 एकूण खरेदी</span><strong id="dashboard-stock-purchase">₹0</strong><small>निवडलेल्या महिन्यात</small></div>
+  <div class="tile metric expense"><span>💳 एकूण पेमेंट</span><strong id="dashboard-stock-payment">₹0</strong><small>निवडलेल्या महिन्यात</small></div>
+  <div class="tile metric due"><span>₹ सर्व स्टॉकिस्टची देणे बाकी</span><strong id="dashboard-stock-due">₹0</strong><small>महिनाअखेरची एकूण बाकी</small></div>
  </div>
- <p class="muted">मागील महिन्याची अंतिम बाकी पुढील महिन्यात सुरुवातीची बाकी म्हणून आपोआप जोडली जाते. त्यात चालू महिन्याची खरेदी जोडली जाते आणि प्रत्यक्ष पेमेंट वजा होते. त्यामुळे येथे निवडलेल्या महिन्याच्या अखेरची एकूण देय रक्कम दिसते.</p>
- <a href="#stock-records-page" class="stockist-detail-link">स्टॉकिस्ट व्यवहार पहा</a>
-</section>
-  <section class="trend-panel" aria-labelledby="trend-title">
-    <div class="trend-heading">
-      <div><h3 id="trend-title">जमा–खर्चाचा कल</h3><p id="trend-period" class="muted"></p></div>
-      <div class="trend-legend"><span class="legend-income">जमा</span><span class="legend-expense">खर्च</span></div>
-    </div>
-    <p class="muted" id="trend-state" role="status">व्यवहार लोड होत आहेत…</p>
-    <div id="trend-chart" class="hidden"></div>
-    <details class="trend-values hidden" id="trend-values">
-      <summary>महिनानिहाय आकडे</summary>
-      <div id="trend-values-table"></div>
-    </details>
-  </section>
-  <p class="cash-note muted">काउंटरची रोख = सुरुवातीची रोख + रोख जमा व वसुली − रोख खर्च, परतावे व हस्तांतरण.</p>
+ <div class="dashboard-quick-actions"><button type="button" class="secondary dashboard-quick-row" id="attendance-pending"><span>📋</span><span id="dashboard-approval-label">हजेरी मंजुरी</span><span>›</span></button><a class="dashboard-quick-row" href="#stock-records-page"><span>📒</span><span id="dashboard-stock-link-label">स्टॉकिस्ट व्यवहार</span><strong id="dashboard-stock-link-due">—</strong><span>›</span></a></div>
+ <section id="dashboard-stockist-summary" class="dashboard-stockist-summary" aria-labelledby="dashboard-stockist-title"><div class="stockist-summary-heading"><h3 id="dashboard-stockist-title">स्टॉकिस्ट महिन्याचा सारांश</h3><label>महिना<input id="dashboard-stock-month" type="month"></label></div><div class="stockist-summary-cards"><div class="tile"><span>महिन्याची खरेदी</span><strong id="dashboard-stock-purchase-copy">₹0</strong></div><div class="tile"><span>महिन्याचे पेमेंट</span><strong id="dashboard-stock-payment-copy">₹0</strong></div><div class="tile"><span>एकूण देणे बाकी</span><strong id="dashboard-stock-due-copy">₹0</strong></div></div><p class="muted">मागील महिन्याची बाकी पुढे येते + नवीन खरेदी − प्रत्यक्ष पेमेंट = महिनाअखेरची देय बाकी.</p><a href="#stock-records-page" class="stockist-detail-link">स्टॉकिस्टनिहाय खाते पहा</a></section>
+ <section class="trend-panel" aria-labelledby="trend-title"><div class="trend-heading"><div><h3 id="trend-title">जमा–खर्चाचा कल</h3><p id="trend-period" class="muted"></p></div><div class="trend-legend"><span class="legend-income">जमा</span><span class="legend-expense">खर्च</span></div></div><p class="muted" id="trend-state" role="status">व्यवहार लोड होत आहेत…</p><div id="trend-chart" class="hidden"></div><details class="trend-values hidden" id="trend-values"><summary>महिनानिहाय आकडे</summary><div id="trend-values-table"></div></details></section>
+ <section class="dashboard-profit-teaser"><div><h3>📈 Profit &amp; Loss · नफा-तोटा</h3><p>विक्री, मालाची किंमत आणि स्टॉक मूल्यावर आधारित मासिक नफा-तोटा रिपोर्ट.</p></div><a href="#combined-finance" class="stockist-detail-link">मासिक नफा-तोटा तपासा →</a></section>
+ <div class="dashboard-action-grid"><a href="#stock-records-page">＋<span>नवीन खरेदी</span></a><a href="#stock-records-page">▣<span>पेमेंट नोंद</span></a><a href="#stock-summary">♙<span>स्टॉकिस्ट खाते</span></a><a href="#combined-finance">▥<span>रिपोर्ट्स</span></a><button type="button" id="dashboard-print">⇩<span>प्रिंट / PDF</span></button></div>
+ <div class="dashboard-hidden-legacy" aria-hidden="true"><strong id="sum-income">₹0</strong><strong id="sum-expense">₹0</strong><strong id="sum-cash">₹0</strong><strong id="sum-due">₹0</strong></div>
 </section>
 <section id="combined-finance" class="combined-finance hidden" aria-labelledby="finance-title">
  <div class="standalone-eyebrow">संपूर्ण दुकानाचा महिन्याचा हिशोब</div><div class="stockist-summary-heading"><h2 id="finance-title"><span aria-hidden="true" class="screen-emblem">🪙</span><span>एकत्र मासिक जमा–खर्च</span></h2><label>महिना<input id="finance-month" type="month" required></label></div>
@@ -2493,8 +2492,9 @@ function updateDashboard(){
  for(const r of cloudStock){let n=Number(r.amount)||0;if(r.date?.slice(0,7)===month){if(r.type==='purchase')buys+=n;if(r.type==='payment')pays+=n}if(r.date?.slice(0,7)<=month){if(['purchase','opening'].includes(r.type))owed+=n;if(r.type==='payment')owed-=n}}
  el('sum-purchase').textContent=fmt(buys);el('sum-payment').textContent=fmt(pays);el('sum-stockdue').textContent=fmt(owed);
  renderSupplierBalances(month);
- el('dashboard-stock-purchase').textContent=fmt(buys);el('dashboard-stock-payment').textContent=fmt(pays);el('dashboard-stock-due').textContent=fmt(owed);el('dashboard-stock-link-due').textContent=el('dashboard-stock-due').textContent;el('dashboard-stock-month').value=month;renderFinanceSummary();
+ el('dashboard-stock-purchase').textContent=fmt(buys);el('dashboard-stock-payment').textContent=fmt(pays);el('dashboard-stock-due').textContent=fmt(owed);el('dashboard-stock-link-due').textContent=el('dashboard-stock-due').textContent;['purchase','payment','due'].forEach(k=>{const target=el('dashboard-stock-'+k+'-copy');if(target)target.textContent=el('dashboard-stock-'+k).textContent});el('dashboard-stock-month').value=month;renderFinanceSummary();
 }
+el('dashboard-print').onclick=()=>window.print();
 el('month-filter').value=new Date().toLocaleDateString('en-CA').slice(0,7);el('month-filter').onchange=updateDashboard;
 el('dashboard-stock-month').value=el('month-filter').value;
 el('dashboard-stock-month').onchange=()=>{el('month-filter').value=el('dashboard-stock-month').value;updateDashboard()};
