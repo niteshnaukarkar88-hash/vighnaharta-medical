@@ -713,6 +713,79 @@ body[data-signed-in=true] #view-fab{display:grid}
 @media(max-width:520px){#dashboard-panel .dashboard-cards{grid-template-columns:repeat(2,minmax(0,1fr))}#dashboard-panel .dashboard-cards .due{grid-column:1/-1}#dashboard-panel .stockist-summary-cards{grid-template-columns:repeat(3,minmax(0,1fr))}#dashboard-panel .dashboard-action-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:370px){#dashboard-panel .dashboard-cards,#dashboard-panel .stockist-summary-cards{grid-template-columns:1fr}}
 </style>
+
+<style id="vighnaharta-green-dashboard-theme">
+/* VIGHNAHARTA GREEN DASHBOARD THEME */
+#dashboard-panel{--vd-green:#07883f;--vd-deep:#056b35;--vd-blue:#0875df;--vd-red:#df1734;--vd-gold:#f5a400;--vd-ink:#123d2b;display:block;width:100%;max-width:1200px;margin:0 auto;padding:12px;background:#f4fbf5;color:var(--vd-ink);border-radius:18px;box-sizing:border-box}
+#dashboard-panel .dashboard-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 20px;margin:0 0 14px;border:0;border-radius:16px;background:linear-gradient(115deg,#006b32,#12a34d);color:#fff;box-shadow:0 4px 14px #064c2b30}
+#dashboard-panel .dashboard-hero h2,#dashboard-panel .dashboard-hero p{color:#fff;margin:4px 0}
+#dashboard-panel .dashboard-medical-mark{display:inline-flex;width:52px;height:52px;align-items:center;justify-content:center;margin-right:10px;border-radius:14px;background:#fff;color:#07883f;font-size:38px;vertical-align:middle}
+#dashboard-panel .hero-actions{display:flex;flex-wrap:wrap;gap:8px}
+#dashboard-panel .hero-actions a{border-radius:12px;padding:10px 13px;text-decoration:none;font-weight:800}
+#dashboard-panel .hero-actions .primary-link{background:#fff;color:#08783d}
+#dashboard-panel .hero-actions .quiet-link{border:1px solid #d8f8e5;color:#fff;background:#075e35}
+#dashboard-panel>p.muted{color:#52685a}
+#dashboard-panel .dashboard-stock-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+#dashboard-panel .dashboard-stock-cards .tile{min-width:0;padding:16px 13px;border:0;border-radius:15px;color:#fff;box-shadow:0 4px 10px #183d2b24}
+#dashboard-panel .dashboard-stock-cards .income{background:linear-gradient(140deg,#19bd4b,#07823b)}
+#dashboard-panel .dashboard-stock-cards .expense{background:linear-gradient(140deg,#2495f3,#075dc7)}
+#dashboard-panel .dashboard-stock-cards .due{background:linear-gradient(140deg,#ff4a55,#c90024)}
+#dashboard-panel .dashboard-stock-cards .tile :is(span,strong,small){display:block;color:inherit;overflow-wrap:anywhere}
+#dashboard-panel .dashboard-stock-cards .tile strong{font-size:clamp(20px,3vw,30px);margin:8px 0}
+#dashboard-panel .dashboard-quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+#dashboard-panel .dashboard-quick-row{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 13px;border:0;border-radius:12px;background:#078d47;color:#fff;text-decoration:none;font-weight:800}
+#dashboard-panel .dashboard-quick-row strong{margin-left:auto;background:#fff;color:#08783d;padding:5px 9px;border-radius:8px}
+#dashboard-panel .dashboard-stockist-summary{margin:14px 0;padding:15px;border:1px solid #b9dfc5;border-radius:16px;background:#fff;color:#153e2b;box-shadow:0 3px 12px #123d2b12}
+#dashboard-panel .stockist-summary-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#dashboard-panel .stockist-summary-heading h3{color:#fff}
+#dashboard-panel .dashboard-stockist-summary .stockist-summary-heading h3{color:#08783d}
+#dashboard-panel .stockist-summary-heading label{color:inherit}
+#dashboard-panel .stockist-summary-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+#dashboard-panel .stockist-summary-cards .tile{padding:12px;border:1px solid #d4e9da;border-radius:12px;background:#f4fbf5;color:#234a35;min-width:0}
+#dashboard-panel .stockist-summary-cards .tile strong{display:block;color:#07883f;font-size:clamp(17px,2.8vw,24px);overflow-wrap:anywhere}
+#dashboard-panel .dashboard-stock-table{margin:14px 0;background:#fff;border:1px solid #b8ddc5;border-radius:16px;overflow:hidden;color:#153e2b;box-shadow:0 3px 12px #123d2b12}
+#dashboard-panel .dashboard-stock-table h3{margin:0;padding:14px 16px;background:linear-gradient(100deg,#08783d,#12a34d);color:#fff;font-size:clamp(17px,2.6vw,23px)}
+#dashboard-panel .dashboard-table-scroll{overflow-x:auto}
+#dashboard-panel .dashboard-stock-table table{width:100%;min-width:620px;border-collapse:collapse}
+#dashboard-panel .dashboard-stock-table th,#dashboard-panel .dashboard-stock-table td{padding:10px 8px;border:1px solid #d4e6da;text-align:center;font-size:14px}
+#dashboard-panel .dashboard-stock-table th{background:#e7f6eb;color:#123b2d}
+#dashboard-panel .dashboard-stock-table tbody tr:nth-child(even){background:#f7fcf8}
+#dashboard-panel .dashboard-stock-table tfoot{font-weight:900;background:#d6f5df}
+#dashboard-panel .trend-panel{margin:14px 0;padding:15px;border:1px solid #b8ddc5;border-radius:16px;background:#fff;color:#153e2b;box-shadow:0 3px 12px #123d2b12}
+#dashboard-panel .trend-panel h3{color:#fff}
+#dashboard-panel .trend-heading{margin:-15px -15px 12px;padding:12px 15px;border-radius:15px 15px 0 0;background:linear-gradient(100deg,#08783d,#12a34d)}
+#dashboard-panel .trend-heading :is(h3,p){color:#fff;margin:0}
+#dashboard-panel .trend-legend{color:#fff}
+#dashboard-panel #trend-state{color:#4c6655}
+#dashboard-panel #trend-chart{color:#153e2b}
+#dashboard-panel .dashboard-profit-teaser{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;padding:16px;border-radius:16px;background:linear-gradient(110deg,#55208b,#8d39c8);color:#fff;box-shadow:0 4px 12px #54208030}
+#dashboard-panel .dashboard-profit-teaser :is(h3,p,a){color:#fff}
+#dashboard-panel .dashboard-profit-teaser h3{margin:0 0 7px}
+#dashboard-panel .dashboard-profit-teaser p{margin:0}
+#dashboard-panel .dashboard-action-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:14px 0}
+#dashboard-panel .dashboard-action-grid :is(a,button){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:88px;padding:9px 4px;border:0;border-radius:14px;background:linear-gradient(145deg,#18c747,#07823b);color:#fff;text-decoration:none;font-size:26px;font-weight:900;text-align:center;box-shadow:0 3px 9px #153d2924}
+#dashboard-panel .dashboard-action-grid a:nth-child(2){background:linear-gradient(145deg,#2698f4,#075fc8)}
+#dashboard-panel .dashboard-action-grid a:nth-child(3){background:linear-gradient(145deg,#a13be3,#6422a5)}
+#dashboard-panel .dashboard-action-grid a:nth-child(4){background:linear-gradient(145deg,#13c6bd,#078b8c)}
+#dashboard-panel .dashboard-action-grid button{background:linear-gradient(145deg,#ffad19,#e77900)}
+#dashboard-panel .dashboard-action-grid span{font-size:clamp(11px,1.5vw,14px);line-height:1.25}
+#dashboard-panel .dashboard-hidden-legacy{display:none!important}
+@media(max-width:650px){
+ #dashboard-panel{padding:9px;border-radius:12px}
+ #dashboard-panel .dashboard-hero{align-items:flex-start;padding:13px;flex-direction:column}
+ #dashboard-panel .dashboard-hero h2{font-size:22px}
+ #dashboard-panel .hero-actions{width:100%}
+ #dashboard-panel .dashboard-stock-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #dashboard-panel .dashboard-stock-cards .due{grid-column:1/-1}
+ #dashboard-panel .dashboard-quick-actions{grid-template-columns:1fr}
+ #dashboard-panel .dashboard-stock-table th,#dashboard-panel .dashboard-stock-table td{font-size:12px;padding:8px 6px}
+ #dashboard-panel .dashboard-action-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ #dashboard-panel .dashboard-action-grid :is(a,button){min-height:76px;font-size:21px;padding:7px 2px}
+ #dashboard-panel .dashboard-action-grid span{font-size:10px}
+ #dashboard-panel .dashboard-profit-teaser{align-items:flex-start;flex-direction:column}
+}
+@media(max-width:370px){#dashboard-panel .stockist-summary-cards{grid-template-columns:1fr}}
+</style>
 </head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
