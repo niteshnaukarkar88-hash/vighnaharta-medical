@@ -4695,6 +4695,14 @@ function renderFinanceSummary(){
  const profitSources=[reportSources.get('transactions'),reportSources.get('stockistTransactions'),attendanceMeta];
  const localPending=localAttendanceEntries().some(([key])=>!attendanceCloud.has(key));
  renderMonthlyProfit(stats,accruedSalary,!unknown&&!localPending&&profitSources.every(meta=>meta&&!meta.fromCache&&!meta.hasPendingWrites));
+ const profitNodes=[...el('profit-results').querySelectorAll('p')],profitValue=label=>{const row=profitNodes.find(p=>p.textContent.includes(label));return row?.querySelector('strong')?.textContent||''};
+ el('dashboard-profit-month-label').textContent=month;
+ el('dashboard-profit-sales').textContent=complete?financeMoney(stats.sales):'—';
+ el('dashboard-profit-purchases').textContent=complete?financeMoney(stats.purchases):'—';
+ const netProfit=profitValue('निव्वळ नफा / तोटा');
+ el('dashboard-profit-net').textContent=netProfit||'स्टॉक मूल्य नोंदवा';
+ el('dashboard-profit-status').textContent=netProfit?'तपासलेला नफा/तोटा':(unknown?'हजेरी माहिती अपूर्ण':'स्टॉक मूल्य / सिंक बाकी');
+
  if(unknown)notes.push(unknown+' कर्मचारी / हजेरी-पगार माहिती अपूर्ण; पूर्ण पगार बाकी मोजता आलेली नाही.');
  if(attendanceMeta?.fromCache||attendanceMeta?.hasPendingWrites)notes.push('हजेरी व पगाराचे सिंक / पडताळणी बाकी आहे.');
  try{if(localAttendanceEntries().some(([key])=>!attendanceCloud.has(key)))notes.push('जुन्या हजेरीच्या स्थानिक नोंदी क्लाउडवर कॉपी करणे बाकी.')}catch{}
