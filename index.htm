@@ -1330,6 +1330,46 @@ body{background:#edf6ef!important}
  #dashboard-stock-table-card .dashboard-table-scroll th,#dashboard-stock-table-card .dashboard-table-scroll td{font-size:11px!important;padding:8px 7px!important}
  #dashboard-stock-table-card .dashboard-table-scroll th:nth-child(2),#dashboard-stock-table-card .dashboard-table-scroll td:nth-child(2){min-width:160px!important;width:160px!important}
 }
+</style><style id="dashboard-reference-layout-final">
+#dashboard-panel.reference-dashboard{width:100%!important;max-width:1280px!important;margin:0 auto!important;box-sizing:border-box!important;gap:14px!important;padding:12px!important;background:#edf6ef!important}
+.reference-dashboard .reference-dashboard-kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+.reference-dashboard .reference-kpi{min-height:112px!important;padding:12px!important;flex-direction:row!important;text-align:left!important}
+.reference-dashboard-chart-alerts{grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr)!important;gap:12px!important}
+.reference-dashboard .dashboard-stock-trend-bars{min-height:220px!important}
+.reference-dashboard .dashboard-trend-bar-group{height:165px!important}
+#dashboard-stock-table-card.reference-stock-table{width:100%!important;min-width:0!important;overflow:hidden!important}
+#dashboard-stock-table-card.reference-stock-table>h2{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;flex-wrap:nowrap!important;padding:12px 15px!important;font-size:clamp(15px,2vw,21px)!important;line-height:1.25!important}
+#dashboard-stock-table-card.reference-stock-table>h2 button#dashboard-stock-expand{flex:0 0 auto!important;min-width:100px!important;width:auto!important;margin:0 0 0 auto!important;padding:8px 14px!important;border-radius:24px!important;background:#fff!important;color:#075d32!important;font-size:14px!important;white-space:nowrap!important}
+#dashboard-stock-table-card .dashboard-table-scroll{display:block!important;position:relative!important;width:100%!important;max-width:100%!important;height:auto!important;max-height:420px!important;overflow-x:auto!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;scrollbar-width:thin!important;scrollbar-color:#0b9850 #e3f3e8!important}
+#dashboard-stock-table-card.dashboard-stock-expanded .dashboard-table-scroll{max-height:min(65vh,620px)!important;overflow:auto!important}
+#dashboard-stock-table-card .dashboard-table-scroll table{width:max-content!important;min-width:920px!important;max-width:none!important;table-layout:auto!important;border-collapse:collapse!important;border-spacing:0!important}
+#dashboard-stock-table-card .dashboard-table-scroll th,#dashboard-stock-table-card .dashboard-table-scroll td{box-sizing:border-box!important;min-width:112px!important;padding:10px 9px!important;font-size:14px!important;line-height:1.25!important;white-space:normal!important;overflow-wrap:anywhere!important;vertical-align:middle!important;text-align:center!important;border:1px solid #cbded1!important}
+#dashboard-stock-table-card .dashboard-table-scroll thead th{position:static!important;background:#dff1e5!important;color:#123824!important;font-weight:900!important}
+#dashboard-stock-table-card .dashboard-table-scroll th:first-child,#dashboard-stock-table-card .dashboard-table-scroll td:first-child{min-width:48px!important;width:48px!important}
+#dashboard-stock-table-card .dashboard-table-scroll th:nth-child(2),#dashboard-stock-table-card .dashboard-table-scroll td:nth-child(2){min-width:185px!important;width:185px!important;text-align:left!important;font-weight:850!important;position:static!important;left:auto!important;box-shadow:none!important}
+#dashboard-stock-table-card .dashboard-table-scroll tbody tr:nth-child(even) td{background:#eef7f0!important}
+#dashboard-stock-table-card .dashboard-table-scroll tbody td:nth-child(6){background:#d8f3df!important;color:#075d32!important;font-weight:900!important}
+#dashboard-stock-table-card .dashboard-table-scroll tbody td:last-child{background:#eff8f0!important;color:#52685a!important}
+#dashboard-stock-table-card .dashboard-table-scroll tfoot td{background:#c9efd4!important;color:#07552b!important;font-weight:950!important}
+#dashboard-stock-table-card .dashboard-table-scroll tbody tr.dashboard-stock-extra-row{display:none!important}
+#dashboard-stock-table-card.dashboard-stock-expanded .dashboard-table-scroll tbody tr.dashboard-stock-extra-row{display:table-row!important}
+@media(max-width:700px){
+ #dashboard-panel.reference-dashboard{padding:9px!important;gap:11px!important}
+ .reference-dashboard .reference-kpi{min-height:94px!important;padding:8px 5px!important;flex-direction:column!important;text-align:center!important;gap:5px!important}
+ .reference-dashboard .reference-kpi b{font-size:clamp(10px,2.7vw,13px)!important;min-height:26px}
+ .reference-dashboard .reference-kpi strong{font-size:clamp(14px,3.8vw,20px)!important}
+ .reference-dashboard-chart-alerts{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)!important;gap:7px!important}
+ .reference-dashboard .reference-chart-card,.reference-dashboard .reference-alert-card{border-radius:12px!important}
+ .reference-dashboard .reference-chart-card h2,.reference-dashboard .reference-alert-card h2{font-size:12px!important;padding:9px 7px!important}
+ .reference-dashboard .dashboard-stock-trend-bars{min-height:165px!important;padding:8px 5px!important;gap:5px!important}
+ .reference-dashboard .dashboard-trend-bar-group{height:118px!important}
+ #dashboard-stock-table-card.reference-stock-table>h2{padding:10px 9px!important;font-size:12px!important;gap:5px!important}
+ #dashboard-stock-table-card.reference-stock-table>h2 button#dashboard-stock-expand{min-width:82px!important;padding:7px 9px!important;font-size:12px!important}
+ #dashboard-stock-table-card .dashboard-table-scroll{max-height:340px!important}
+ #dashboard-stock-table-card.dashboard-stock-expanded .dashboard-table-scroll{max-height:62vh!important}
+ #dashboard-stock-table-card .dashboard-table-scroll table{min-width:900px!important}
+ #dashboard-stock-table-card .dashboard-table-scroll th,#dashboard-stock-table-card .dashboard-table-scroll td{font-size:12px!important;padding:9px 8px!important}
+}
 </style></head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
@@ -1504,7 +1544,7 @@ body{background:#edf6ef!important}
   <section class="reference-chart-card" aria-labelledby="dashboard-trend-title"><h2 id="dashboard-trend-title"><span>▥</span> महिन्यानुसार खरेदी व पेमेंट</h2><div class="reference-legend"><span><i class="legend-purchase"></i> खरेदी</span><span><i class="legend-payment"></i> पेमेंट</span><span><i class="legend-due"></i> बाकी</span></div><div id="dashboard-stock-trend" class="dashboard-stock-trend-bars" aria-live="polite"></div></section>
   <aside class="reference-alert-card" aria-labelledby="dashboard-alerts-title"><h2 id="dashboard-alerts-title">🔔 महत्त्वाच्या सूचना</h2><div id="dashboard-stock-alerts"><p>व्यवहार लोड होत आहेत…</p></div></aside>
  </div>
- <section class="reference-stock-table" id="dashboard-stock-table-card" aria-labelledby="dashboard-stock-table-title"><h2 id="dashboard-stock-table-title">👥 स्टॉकिस्टनिहाय खाते विवरण <button type="button" id="dashboard-stock-expand" aria-expanded="false">सर्व पहा →</button></h2><div class="dashboard-table-scroll"><table><thead><tr><th>स्टॉकिस्टचे नाव</th><th>मागील बाकी</th><th>नवीन खरेदी</th><th>केलेले पेमेंट</th><th>सध्याची बाकी</th></tr></thead><tbody id="dashboard-stock-table-body"><tr><td colspan="5">हिशेब लोड होत आहे…</td></tr></tbody><tfoot id="dashboard-stock-table-foot"></tfoot></table></div></section>
+ <section class="reference-stock-table" id="dashboard-stock-table-card" aria-labelledby="dashboard-stock-table-title"><h2 id="dashboard-stock-table-title">👥 स्टॉकिस्टनिहाय खाते विवरण <button type="button" id="dashboard-stock-expand" aria-expanded="false">सर्व पहा →</button></h2><div class="dashboard-table-scroll"><table><thead><tr><th>#</th><th>स्टॉकिस्टचे नाव</th><th>मागील बाकी</th><th>नवीन खरेदी</th><th>केलेले पेमेंट</th><th>सध्याची बाकी</th><th>Profit/Loss</th></tr></thead><tbody id="dashboard-stock-table-body"><tr><td colspan="7">हिशेब लोड होत आहे…</td></tr></tbody><tfoot id="dashboard-stock-table-foot"></tfoot></table></div></section>
  <section class="reference-profit" aria-labelledby="dashboard-profit-title"><h2 id="dashboard-profit-title">📈 Profit &amp; Loss सारांश (या महिन्यात) <small id="dashboard-profit-month-label"></small></h2><div class="reference-profit-grid"><div class="profit-sales"><span>↗</span><b>एकूण विक्री</b><strong id="dashboard-profit-sales">—</strong></div><div class="profit-purchase"><span>🛒</span><b>एकूण खरेदी</b><strong id="dashboard-profit-purchases">—</strong></div><div class="profit-net"><span>▤</span><b>एकूण नफा</b><strong id="dashboard-profit-net">स्टॉक मूल्य नोंदवा</strong></div><div class="profit-status"><b>मागील महिन्याच्या तुलनेत नफा</b><strong id="dashboard-profit-status">तपासणी बाकी</strong></div></div><a href="#combined-finance">मासिक नफा-तोटा तपासा →</a></section>
  <nav class="reference-dashboard-actions" aria-label="डॅशबोर्ड शॉर्टकट"><a href="#stock-records-page"><b>＋</b><span>नवीन खरेदी नोंदवा</span></a><a href="#stock-records-page"><b>▣</b><span>पेमेंट नोंदवा</span></a><a href="#stock-summary"><b>♙</b><span>स्टॉकिस्ट खाते उघडा</span></a><a href="#combined-finance"><b>▥</b><span>रिपोर्ट्स पाहा</span></a><button type="button" id="dashboard-print"><b>⇩</b><span>PDF / Excel डाउनलोड</span></button></nav>
  <div class="reference-dashboard-footer"><span class="footer-check">✓</span><span>डेटा सुरक्षित ठेवा · सर्व आकडे नोंदीनुसार</span><strong>🌿 विघ्नहर्ता मेडिकल, वर्धा</strong></div>
@@ -3151,10 +3191,10 @@ function updateDashboard(){
  el('dashboard-stock-month').value=month;
  const tbody=el('dashboard-stock-table-body'),tfoot=el('dashboard-stock-table-foot'),rows=ledger.stockistRows;
  tbody.replaceChildren();
- for(const [rowIndex,row] of rows.entries()){const tr=document.createElement('tr');if(rowIndex>=3)tr.classList.add('dashboard-stock-extra-row');for(const value of [row.name,fmt(row.prior),fmt(row.purchases+row.opening),fmt(row.payments),fmt(row.balance)]){const td=document.createElement('td');td.textContent=value;tr.append(td)}tbody.append(tr)}
- if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='या महिन्यासाठी स्टॉकिस्ट व्यवहार उपलब्ध नाहीत.';tr.append(td);tbody.append(tr)}
+ for(const [rowIndex,row] of rows.entries()){const tr=document.createElement('tr');if(rowIndex>=3)tr.classList.add('dashboard-stock-extra-row');for(const value of [String(rowIndex+1),row.name,fmt(row.prior),fmt(row.purchases+row.opening),fmt(row.payments),fmt(row.balance),'—']){const td=document.createElement('td');td.textContent=value;tr.append(td)}tbody.append(tr)}
+ if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='या महिन्यासाठी स्टॉकिस्ट व्यवहार उपलब्ध नाहीत.';tr.append(td);tbody.append(tr)}
  const totals=rows.reduce((a,r)=>({prior:a.prior+r.prior,purchases:a.purchases+r.purchases,payments:a.payments+r.payments,balance:a.balance+r.balance}),{prior:0,purchases:0,payments:0,balance:0});
- tfoot.replaceChildren();const totalRow=document.createElement('tr');for(const value of ['एकूण',fmt(totals.prior),fmt(totals.purchases),fmt(totals.payments),fmt(totals.balance)]){const td=document.createElement('td');td.textContent=value;totalRow.append(td)}tfoot.append(totalRow);
+ tfoot.replaceChildren();const totalRow=document.createElement('tr');for(const value of ['','एकूण',fmt(totals.prior),fmt(totals.purchases),fmt(totals.payments),fmt(totals.balance),'—']){const td=document.createElement('td');td.textContent=value;totalRow.append(td)}tfoot.append(totalRow);
  renderDashboardStockTrend(month);
  renderDashboardStockAlerts(rows);
  renderFinanceSummary();
@@ -3176,7 +3216,7 @@ function renderDashboardStockAlerts(rows){
  for(const [title,detail] of items){const p=document.createElement('p');p.className='dashboard-alert-item';const b=document.createElement('strong');b.textContent=title;p.append(b,document.createTextNode(detail));host.append(p)}
 }
 
-el('dashboard-stock-expand').onclick=()=>{const card=el('dashboard-stock-table-card'),button=el('dashboard-stock-expand'),expanded=card.classList.toggle('dashboard-stock-expanded');button.setAttribute('aria-expanded',String(expanded));button.textContent=expanded?'कमी पहा ↑':'सर्व पहा →'};
+el('dashboard-stock-expand').onclick=()=>{const card=el('dashboard-stock-table-card'),button=el('dashboard-stock-expand'),scroller=card.querySelector('.dashboard-table-scroll'),expanded=card.classList.toggle('dashboard-stock-expanded');if(scroller){scroller.scrollLeft=0;scroller.scrollTop=0}button.setAttribute('aria-expanded',String(expanded));button.textContent=expanded?'कमी पहा ↑':'सर्व पहा →'};
 el('dashboard-print').onclick=()=>window.print();
 el('month-filter').value=new Date().toLocaleDateString('en-CA').slice(0,7);el('month-filter').onchange=updateDashboard;
 el('dashboard-stock-month').value=el('month-filter').value;
