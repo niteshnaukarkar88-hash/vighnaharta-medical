@@ -7632,6 +7632,40 @@ document.getElementById('medical-account-toggle').addEventListener('click',event
  #dashboard-panel.reference-dashboard>.reference-dashboard-footer{order:7!important;flex:0 0 auto!important}
 }
 </style>
+
+<style id="vighnaharta-chart-restore-after-simple-design">
+/* The simple-dashboard preset hid the chart with a more specific selector.
+   Restore it explicitly and retain the chart + alerts pair on mobile. */
+@media(max-width:700px){
+ #dashboard-panel .reference-dashboard-chart-alerts{
+  display:grid!important;visibility:visible!important;opacity:1!important;
+  grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important;
+  align-items:stretch!important;gap:7px!important;
+  width:100%!important;height:auto!important;min-height:220px!important;
+  max-height:none!important;overflow:visible!important;flex:0 0 auto!important
+ }
+ #dashboard-panel .reference-chart-card{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;order:0!important;min-width:0!important;
+  width:auto!important;height:auto!important;min-height:220px!important;
+  max-height:none!important;overflow:hidden!important
+ }
+ #dashboard-panel .reference-alert-card{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;order:0!important;min-width:0!important;
+  width:auto!important;height:auto!important;min-height:220px!important;
+  max-height:none!important;overflow:hidden!important
+ }
+ #dashboard-panel .reference-chart-card h2{display:flex!important;min-height:42px!important;height:auto!important;padding:8px 6px!important;font-size:clamp(10px,2.8vw,13px)!important;line-height:1.15!important}
+ #dashboard-panel .reference-chart-card .reference-legend{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:5px!important;padding:7px 3px!important;font-size:8px!important}
+ #dashboard-panel #dashboard-stock-trend{display:grid!important;visibility:visible!important;opacity:1!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;height:155px!important;min-height:155px!important;padding:6px 3px!important;gap:3px!important}
+ #dashboard-panel .reference-alert-card h2{display:block!important;min-height:42px!important;height:auto!important;padding:9px 6px!important;font-size:12px!important}
+ #dashboard-panel #dashboard-stock-alerts{display:block!important;visibility:visible!important;max-height:165px!important;overflow:auto!important}
+}
+@media(max-width:340px){
+ #dashboard-panel .reference-dashboard-chart-alerts{grid-template-columns:1fr!important}
+}
+</style>
 </body></html>
 
 
