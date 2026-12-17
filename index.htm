@@ -1462,36 +1462,122 @@ body{background:#edf6ef!important}
  .reference-dashboard .reference-dashboard-actions :is(a,button){min-height:82px!important;padding:6px 3px!important;gap:4px!important;border-radius:11px!important;font-size:10px!important;line-height:1.15!important}
  .reference-dashboard .reference-dashboard-actions :is(a,button)>b{font-size:22px!important}
 }
-</style><style id="dashboard-remove-broken-month-chart">
-/* Monthly bar chart removed at user request; show useful alerts in a clean full-width panel. */
-#dashboard-panel.reference-dashboard .reference-dashboard-chart-alerts.reference-alerts-only{
- display:block!important;width:100%!important;min-height:0!important;height:auto!important;flex:0 0 auto!important;
+</style><style id="dashboard-exact-reference-photo">
+/* Visual-only match to supplied dashboard reference. Existing app/data behavior is unchanged. */
+#dashboard-panel.reference-dashboard{max-width:1200px;margin:0 auto;padding:12px;background:#f3fbf5;color:#102f20;border-radius:0 0 18px 18px}
+#dashboard-panel .reference-dashboard-month{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:8px 4px}
+#dashboard-panel .reference-dashboard-month h1{margin:0;color:#075b30;font-size:clamp(18px,2vw,25px);font-weight:900}
+#dashboard-panel .reference-dashboard-month label{display:flex;align-items:center;gap:7px;color:#28543a;font-weight:700}
+#dashboard-panel .reference-dashboard-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+#dashboard-panel .reference-kpi{display:flex;align-items:center;gap:12px;min-width:0;min-height:112px;padding:14px 16px;border:0;border-radius:16px;color:#fff;box-shadow:0 3px 9px #153b2828}
+#dashboard-panel .reference-kpi.purchase{background:linear-gradient(135deg,#19d44c,#078a37)}
+#dashboard-panel .reference-kpi.payment{background:linear-gradient(135deg,#179cf4,#075bc4)}
+#dashboard-panel .reference-kpi.due{background:linear-gradient(135deg,#ff414b,#d00020)}
+#dashboard-panel .reference-kpi .kpi-icon{font-size:clamp(30px,4vw,48px);line-height:1}
+#dashboard-panel .reference-kpi>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+#dashboard-panel .reference-kpi b{font-size:clamp(14px,1.8vw,21px);line-height:1.15;color:#fff}
+#dashboard-panel .reference-kpi strong{font-size:clamp(23px,3vw,37px);line-height:1.1;color:#fff;overflow-wrap:anywhere}
+#dashboard-panel .reference-kpi small{font-size:clamp(11px,1.2vw,15px);color:#fff}
+#dashboard-panel .reference-dashboard-chart-alerts{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr);gap:12px;margin:0 0 14px;align-items:stretch}
+#dashboard-panel .reference-chart-card,#dashboard-panel .reference-alert-card{min-width:0;overflow:hidden;border:1px solid #c2ddcc;border-radius:16px;background:#fff;box-shadow:0 3px 12px #17492b18}
+#dashboard-panel .reference-chart-card h2{display:flex;align-items:center;gap:10px;margin:0;padding:13px 16px;background:linear-gradient(100deg,#07833c,#11a54c);color:#fff;font-size:clamp(16px,2vw,22px);font-weight:900}
+#dashboard-panel .reference-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:clamp(10px,2vw,24px);padding:10px 6px 4px;color:#173b2a;font-size:clamp(11px,1.4vw,16px);font-weight:850}
+#dashboard-panel .reference-legend span{display:flex;align-items:center;gap:6px}
+#dashboard-panel .reference-legend i{width:13px;height:13px;border-radius:50%;display:inline-block;flex:none}
+#dashboard-panel .legend-purchase{background:#14b94b}#dashboard-panel .legend-payment{background:#1689e9}#dashboard-panel .legend-due{background:#f6ad16}
+#dashboard-panel .dashboard-stock-trend-bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:10px 14px 12px;min-height:230px}
+#dashboard-panel .dashboard-trend-month{display:flex;flex-direction:column;justify-content:flex-end;gap:7px;min-width:0;text-align:center}
+#dashboard-panel .dashboard-trend-bar-group{height:165px;display:flex;align-items:flex-end;justify-content:center;gap:6px;border-bottom:2px solid #365b44}
+#dashboard-panel .dashboard-trend-bar-wrap{height:100%;display:flex;flex:1;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-width:0}
+#dashboard-panel .dashboard-trend-bar-wrap small{max-width:100%;font-size:clamp(8px,.95vw,12px);font-weight:800;line-height:1.15;color:#192b20;white-space:normal;overflow-wrap:anywhere}
+#dashboard-panel .dashboard-trend-bar-wrap i{display:block;width:82%;min-height:3px;border-radius:7px 7px 0 0}
+#dashboard-panel .bar-purchase{background:linear-gradient(#3de76b,#08a63e)}#dashboard-panel .bar-payment{background:linear-gradient(#42b1ff,#0872d2)}#dashboard-panel .bar-due{background:linear-gradient(#ffdc65,#f1a400)}
+#dashboard-panel .dashboard-trend-month>b{font-size:clamp(11px,1.25vw,15px);line-height:1.2;color:#142e20}
+#dashboard-panel .reference-alert-card h2{margin:0;padding:13px 15px;background:#ffedb1;color:#914000;font-size:clamp(16px,2vw,22px);font-weight:950}
+#dashboard-panel .dashboard-alert-item{display:flex;flex-direction:column;gap:5px;padding:14px 15px;margin:0;border-bottom:1px solid #f0dca5;color:#142b1e;font-size:clamp(12px,1.25vw,15px);font-weight:650;line-height:1.3}
+#dashboard-panel .dashboard-alert-item strong{color:#b44312;font-size:clamp(13px,1.4vw,17px);font-weight:950}
+#dashboard-panel .reference-stock-table{margin:0 0 14px}
+#dashboard-panel .reference-stock-table>h2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:13px 16px;background:linear-gradient(100deg,#07833c,#11a54c);color:#fff;font-size:clamp(16px,2vw,22px);font-weight:900}
+#dashboard-panel .reference-stock-table>h2 button{flex:none;border:0;border-radius:22px;padding:8px 17px;background:#fff;color:#075d32;font-size:clamp(12px,1.2vw,15px);font-weight:900}
+#dashboard-panel .dashboard-table-scroll{max-width:100%;overflow:auto}
+#dashboard-panel .reference-stock-table table{width:100%;min-width:760px;border-collapse:collapse}
+#dashboard-panel .reference-stock-table th,#dashboard-panel .reference-stock-table td{padding:9px 8px;border:1px solid #c9d9cf;text-align:center;white-space:nowrap;font-size:clamp(12px,1.3vw,17px)}
+#dashboard-panel .reference-stock-table th{background:#e2f2e7;color:#102e20;font-weight:950}
+#dashboard-panel .reference-stock-table tbody tr:nth-child(even){background:#f5faf6}
+#dashboard-panel .reference-stock-table tfoot{background:#d2f4dc;color:#075a2c;font-weight:950}
+#dashboard-panel .reference-stock-table tfoot td{font-weight:950}
+#dashboard-panel .reference-stock-table tbody td:nth-last-child(2){background:#fff0ed;font-weight:900}
+#dashboard-panel .reference-stock-table tbody td:last-child{background:#e4f9e8;font-weight:900}
+#dashboard-panel .reference-profit{margin:0 0 14px;overflow:hidden;border:1px solid #c8a9e2;border-radius:16px;background:#fff;box-shadow:0 4px 13px #55218c18;padding-bottom:10px}
+#dashboard-panel .reference-profit>h2{margin:0;padding:13px 16px;background:linear-gradient(100deg,#541b8a,#8a2cc0);color:#fff;font-size:clamp(17px,2vw,22px);font-weight:950}
+#dashboard-panel .reference-profit>h2 small{float:right;font-size:13px;color:#fff}
+#dashboard-panel .reference-profit-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:10px}
+#dashboard-panel .reference-profit-grid>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:120px;padding:10px;border-radius:14px;text-align:center;color:#fff}
+#dashboard-panel .reference-profit-grid>div span{font-size:27px;font-weight:950}
+#dashboard-panel .reference-profit-grid>div b{font-size:clamp(12px,1.5vw,17px);color:inherit}
+#dashboard-panel .reference-profit-grid>div strong{font-size:clamp(17px,2vw,26px);color:inherit;overflow-wrap:anywhere}
+#dashboard-panel .profit-sales{background:linear-gradient(135deg,#18d34b,#07873a)}
+#dashboard-panel .profit-purchase{background:linear-gradient(135deg,#159cf1,#075fc5)}
+#dashboard-panel .profit-net{background:linear-gradient(135deg,#ffb000,#ef6500)}
+#dashboard-panel .profit-status{background:#c9f4d4;color:#07532d!important}
+#dashboard-panel .profit-status b,#dashboard-panel .profit-status strong{color:#07532d!important}
+#dashboard-panel .reference-profit>a{display:none}
+#dashboard-panel .reference-dashboard-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 14px}
+#dashboard-panel .reference-dashboard-actions :is(a,button){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:118px;padding:10px 7px;border:0;border-radius:14px;color:#fff;text-align:center;text-decoration:none;font-size:clamp(12px,1.35vw,17px);font-weight:850;box-shadow:0 3px 9px #123d2b24}
+#dashboard-panel .reference-dashboard-actions :is(a,button)>b{font-size:clamp(24px,3vw,36px);line-height:1;color:#fff}
+#dashboard-panel .reference-dashboard-actions a:nth-child(1){background:linear-gradient(135deg,#18d34b,#07873a)}
+#dashboard-panel .reference-dashboard-actions a:nth-child(2){background:linear-gradient(135deg,#159cf1,#075fc5)}
+#dashboard-panel .reference-dashboard-actions a:nth-child(3){background:linear-gradient(135deg,#b52be8,#7614a8)}
+#dashboard-panel .reference-dashboard-actions a:nth-child(4){background:linear-gradient(135deg,#0cc7b6,#00958b)}
+#dashboard-panel .reference-dashboard-actions :is(a,button):nth-child(5){background:linear-gradient(135deg,#ffb000,#ef6500)}
+#dashboard-panel .reference-dashboard-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:12px 16px;border:1px solid #b5dfc3;border-radius:18px;background:#dcf7e3;color:#123d2b;font-size:clamp(11px,1.3vw,15px);font-weight:700}
+#dashboard-panel .reference-dashboard-footer .footer-check{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:50%;background:#08a844;color:#fff;font-size:25px}
+#dashboard-panel .reference-dashboard-footer strong{color:#08783a;font-size:clamp(12px,1.5vw,18px)}
+.app-header{background:linear-gradient(100deg,#006b32,#07983f)!important;color:#fff!important;box-shadow:0 3px 12px #003d1d35!important}
+.app-header .brand{color:#fff!important;gap:12px}.app-header .brand strong,.app-header .brand small{color:#fff!important}
+.app-header .brand strong{font-size:clamp(19px,3vw,30px)}.app-header .brand small{font-size:clamp(12px,1.5vw,17px)}
+.app-header .brand-mark{width:58px;height:58px;border-radius:50%;background:#00c83d;box-shadow:0 0 18px #7cff9b;position:relative}
+.app-header .brand-mark:after{content:"✚";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:42px;font-weight:900;text-shadow:0 0 7px #fff}
+.app-header #header-more{font-size:0!important}.app-header #header-more:after{content:"☰";font-size:30px;color:#fff}
+.app-header #medical-account-toggle{border:1px solid #fff!important;border-radius:50%!important;color:#fff!important;background:#ffffff20!important}
+.app-header #medical-theme-toggle{color:#fff!important;border-color:#ffffff80!important}
+@media(max-width:700px){
+ #dashboard-panel.reference-dashboard{padding:8px}
+ #dashboard-panel .reference-dashboard-month h1{font-size:16px}
+ #dashboard-panel .reference-dashboard-month{gap:6px;padding:5px 2px}
+ #dashboard-panel .reference-dashboard-month label{font-size:11px}
+ #dashboard-panel .reference-dashboard-month input{max-width:112px;padding:5px}
+ #dashboard-panel .reference-dashboard-kpis{gap:6px}
+ #dashboard-panel .reference-kpi{min-height:94px;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding:9px}
+ #dashboard-panel .reference-kpi .kpi-icon{font-size:24px}
+ #dashboard-panel .reference-kpi b{font-size:11px}
+ #dashboard-panel .reference-kpi strong{font-size:clamp(16px,4.6vw,22px)}
+ #dashboard-panel .reference-kpi small{font-size:10px}
+ #dashboard-panel .reference-dashboard-chart-alerts{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:7px}
+ #dashboard-panel .reference-chart-card h2,#dashboard-panel .reference-alert-card h2{padding:9px 8px;font-size:12px}
+ #dashboard-panel .reference-legend{gap:7px;font-size:9px;padding:7px 3px 3px}
+ #dashboard-panel .reference-legend i{width:8px;height:8px}
+ #dashboard-panel .dashboard-stock-trend-bars{gap:3px;padding:7px 4px;min-height:165px}
+ #dashboard-panel .dashboard-trend-bar-group{height:105px;gap:2px}
+ #dashboard-panel .dashboard-trend-bar-wrap small{font-size:7px}
+ #dashboard-panel .dashboard-trend-month>b{font-size:9px}
+ #dashboard-panel .dashboard-alert-item{padding:9px 7px;font-size:10px;gap:4px}
+ #dashboard-panel .dashboard-alert-item strong{font-size:11px}
+ #dashboard-panel .reference-stock-table>h2{padding:9px;font-size:13px}
+ #dashboard-panel .reference-stock-table>h2 button{padding:6px 10px;font-size:11px}
+ #dashboard-panel .reference-profit-grid{gap:5px;padding:7px}
+ #dashboard-panel .reference-profit-grid>div{min-height:90px;padding:6px 3px;gap:4px}
+ #dashboard-panel .reference-profit-grid>div span{font-size:20px}
+ #dashboard-panel .reference-profit-grid>div b{font-size:9px}
+ #dashboard-panel .reference-profit-grid>div strong{font-size:12px}
+ #dashboard-panel .reference-dashboard-actions{gap:5px}
+ #dashboard-panel .reference-dashboard-actions :is(a,button){min-height:86px;padding:6px 3px;gap:4px;border-radius:10px;font-size:10px;line-height:1.15}
+ #dashboard-panel .reference-dashboard-actions :is(a,button)>b{font-size:22px}
+ #dashboard-panel .reference-dashboard-footer{gap:6px;padding:8px;font-size:9px}
+ #dashboard-panel .reference-dashboard-footer .footer-check{width:25px;height:25px;font-size:17px}
+ #dashboard-panel .reference-dashboard-footer strong{font-size:10px}
 }
-#dashboard-panel.reference-dashboard .reference-alerts-only .reference-alert-card{
- display:block!important;width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;
- max-height:none!important;overflow:visible!important;border:1px solid #e8d28c!important;border-radius:16px!important;
- background:#fffdf5!important;box-shadow:0 3px 12px #72551b18!important;
-}
-#dashboard-panel.reference-dashboard .reference-alerts-only .reference-alert-card h2{
- display:flex!important;align-items:center!important;min-height:48px!important;height:auto!important;
- padding:11px 15px!important;background:#ffe79a!important;color:#843300!important;
- font-size:clamp(16px,2vw,21px)!important;line-height:1.2!important;
-}
-#dashboard-panel.reference-dashboard .reference-alerts-only #dashboard-stock-alerts{
- display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;padding:10px!important;
-}
-#dashboard-panel.reference-dashboard .reference-alerts-only .dashboard-alert-item{
- display:flex!important;flex-direction:column!important;gap:5px!important;margin:0!important;padding:12px!important;
- min-width:0!important;border:1px solid #f0dfa9!important;border-radius:12px!important;
- background:#fff8df!important;color:#253c30!important;font-size:14px!important;line-height:1.35!important;overflow-wrap:anywhere!important;
-}
-#dashboard-panel.reference-dashboard .reference-alerts-only .dashboard-alert-item strong{font-size:15px!important;color:#914000!important}
-@media(max-width:600px){
- #dashboard-panel.reference-dashboard .reference-alerts-only .reference-alert-card h2{min-height:42px!important;padding:9px 10px!important;font-size:14px!important}
- #dashboard-panel.reference-dashboard .reference-alerts-only #dashboard-stock-alerts{grid-template-columns:1fr!important;gap:6px!important;padding:7px!important}
- #dashboard-panel.reference-dashboard .reference-alerts-only .dashboard-alert-item{padding:9px!important;font-size:12px!important}
- #dashboard-panel.reference-dashboard .reference-alerts-only .dashboard-alert-item strong{font-size:13px!important}
-}
+@media(max-width:390px){#dashboard-panel .reference-dashboard-chart-alerts{grid-template-columns:1fr}}
 </style></head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
@@ -1662,7 +1748,8 @@ body{background:#edf6ef!important}
   <div class="reference-kpi payment"><span class="kpi-icon">▣</span><div><b>एकूण पेमेंट</b><strong id="dashboard-stock-payment">₹0</strong><small>या महिन्यात</small></div></div>
   <div class="reference-kpi due"><span class="kpi-icon">💰</span><div><b>सर्व स्टॉकिस्टची एकूण बाकी</b><strong id="dashboard-stock-due">₹0</strong><small>सध्याची बाकी</small></div></div>
  </div>
- <div class="reference-dashboard-chart-alerts reference-alerts-only">
+ <div class="reference-dashboard-chart-alerts">
+  <section class="reference-chart-card" aria-labelledby="dashboard-trend-title"><h2 id="dashboard-trend-title"><span>▥</span> महिन्यानुसार खरेदी व पेमेंट</h2><div class="reference-legend"><span><i class="legend-purchase"></i> Purchase</span><span><i class="legend-payment"></i> Payment</span><span><i class="legend-due"></i> Outstanding</span></div><div id="dashboard-stock-trend" class="dashboard-stock-trend-bars" aria-live="polite"></div></section>
   <aside class="reference-alert-card" aria-labelledby="dashboard-alerts-title"><h2 id="dashboard-alerts-title">🔔 महत्त्वाच्या सूचना</h2><div id="dashboard-stock-alerts"><p>व्यवहार लोड होत आहेत…</p></div></aside>
  </div>
  <section class="reference-stock-table" id="dashboard-stock-table-card" aria-labelledby="dashboard-stock-table-title"><h2 id="dashboard-stock-table-title">👥 स्टॉकिस्टनिहाय खाते विवरण <button type="button" id="dashboard-stock-expand" aria-expanded="false">सर्व पहा →</button></h2><div class="dashboard-table-scroll"><table><thead><tr><th>#</th><th>स्टॉकिस्टचे नाव</th><th>मागील बाकी</th><th>नवीन खरेदी</th><th>केलेले पेमेंट</th><th>सध्याची बाकी</th><th>Profit/Loss</th></tr></thead><tbody id="dashboard-stock-table-body"><tr><td colspan="7">हिशेब लोड होत आहे…</td></tr></tbody><tfoot id="dashboard-stock-table-foot"></tfoot></table></div></section>
