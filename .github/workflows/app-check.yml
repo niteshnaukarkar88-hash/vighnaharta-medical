@@ -1,0 +1,32 @@
+name: Vighnaharta Safe App Checks
+
+on:
+  push:
+    branches:
+      - safe-work/vighnaharta-updates-2026-12-17
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vighnaharta-safe-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-checks:
+    name: HTML and JavaScript static checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate app markup and scripts
+        run: node scripts/check-app.mjs
