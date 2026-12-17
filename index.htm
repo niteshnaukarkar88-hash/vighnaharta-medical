@@ -1201,6 +1201,28 @@ body{background:#edf6ef!important}
  .reference-dashboard .reference-stock-table th:not(:first-child),.reference-dashboard .reference-stock-table td:not(:first-child){width:17%}
  .reference-dashboard .reference-stock-table.dashboard-stock-expanded .dashboard-table-scroll{max-height:55vh;overflow-y:auto}
 }
+</style><style id="vighnaharta-dashboard-natural-scroll-fix">
+@media(max-width:700px){
+ /* Restore normal page scrolling: the dashboard can extend below the viewport. */
+ html:has(body[data-signed-in=true] #dashboard-panel:not(.hidden)),
+ body:has(#dashboard-panel:not(.hidden)){height:auto!important;min-height:100%;overflow-x:hidden!important;overflow-y:auto!important}
+ body:has(#dashboard-panel:not(.hidden)) main{height:auto!important;min-height:0!important;overflow:visible!important;padding:8px 8px 14px!important}
+ body:has(#dashboard-panel:not(.hidden)) #cloud-panel:not(.hidden){height:auto!important;min-height:0!important;overflow:visible!important}
+ body:has(#dashboard-panel:not(.hidden)) .workspace{height:auto!important;min-height:0!important;overflow:visible!important}
+ #dashboard-panel.reference-dashboard{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;justify-content:flex-start!important;gap:9px!important}
+ .reference-dashboard .reference-stock-table{flex:none!important;height:auto!important;min-height:0!important}
+ .reference-dashboard .dashboard-table-scroll{height:auto!important;max-height:none!important;overflow:visible!important}
+ .reference-dashboard .reference-stock-table tbody tr.dashboard-stock-extra-row{display:table-row!important}
+ .reference-dashboard .reference-stock-table.dashboard-stock-expanded .dashboard-table-scroll{height:auto!important;max-height:none!important;overflow:visible!important}
+ .reference-dashboard .reference-stock-table table{width:100%!important;min-width:620px!important;table-layout:auto!important;border-collapse:collapse}
+ .reference-dashboard .reference-stock-table th,.reference-dashboard .reference-stock-table td{color:#173b2b!important;background:#f7fbf8!important;text-shadow:none!important;opacity:1!important;padding:7px 6px!important;font-size:10px!important;line-height:1.25!important;white-space:normal!important;overflow-wrap:anywhere}
+ .reference-dashboard .reference-stock-table th{background:#dff1e5!important;color:#123824!important}
+ .reference-dashboard .reference-stock-table tbody tr:nth-child(even) td{background:#eef7f0!important;color:#173b2b!important}
+ .reference-dashboard .reference-stock-table tbody td:first-child{color:#123824!important;font-weight:900!important;min-width:118px}
+ .reference-dashboard .reference-stock-table tbody td:last-child{background:#d8f3df!important;color:#075d32!important;font-weight:900!important}
+ .reference-dashboard .reference-stock-table tfoot td{background:#c9efd4!important;color:#07552b!important;font-weight:950!important}
+ .reference-dashboard .reference-stock-table>h2 button#dashboard-stock-expand{padding:6px 12px}
+}
 </style></head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
