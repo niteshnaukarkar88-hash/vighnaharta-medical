@@ -1183,6 +1183,24 @@ body{background:#edf6ef!important}
  .reference-dashboard .reference-dashboard-actions,.reference-dashboard .reference-dashboard-actions :is(a,button){height:48px;min-height:48px;flex-basis:48px}
  .reference-dashboard .reference-dashboard-footer{height:24px;min-height:24px;flex-basis:24px}
 }
+</style><style id="vighnaharta-stock-table-contrast-expand">
+.reference-dashboard .reference-stock-table>h2 button#dashboard-stock-expand{flex:none;border:0;cursor:pointer;padding:7px 14px;border-radius:22px;background:#fff;color:#075d32;font-size:14px;font-weight:900}
+.reference-dashboard .reference-stock-table table{min-width:0;width:100%;table-layout:fixed}
+.reference-dashboard .reference-stock-table th,.reference-dashboard .reference-stock-table td{color:#163b2c!important;background-color:#f7fbf8!important;white-space:normal;overflow-wrap:anywhere}
+.reference-dashboard .reference-stock-table th{background:#e2f2e7!important;color:#102e20!important}
+.reference-dashboard .reference-stock-table tbody tr:nth-child(even) td{background:#f0f8f2!important;color:#163b2c!important}
+.reference-dashboard .reference-stock-table tbody td:first-child{color:#123d29!important;text-align:left;font-weight:850}
+.reference-dashboard .reference-stock-table tbody td:last-child{background:#e1f7e7!important;color:#075d32!important;font-weight:900}
+.reference-dashboard .reference-stock-table tfoot td{background:#d2f4dc!important;color:#075a2c!important;font-weight:950}
+.reference-dashboard .reference-stock-table tbody tr.dashboard-stock-extra-row{display:none}
+.reference-dashboard .reference-stock-table.dashboard-stock-expanded tbody tr.dashboard-stock-extra-row{display:table-row}
+.reference-dashboard .reference-stock-table.dashboard-stock-expanded .dashboard-table-scroll{max-height:min(55vh,420px);overflow-y:auto;overflow-x:hidden}
+@media(max-width:700px){
+ .reference-dashboard .reference-stock-table th,.reference-dashboard .reference-stock-table td{padding:5px 3px;font-size:9px;line-height:1.15}
+ .reference-dashboard .reference-stock-table th:first-child,.reference-dashboard .reference-stock-table td:first-child{width:32%}
+ .reference-dashboard .reference-stock-table th:not(:first-child),.reference-dashboard .reference-stock-table td:not(:first-child){width:17%}
+ .reference-dashboard .reference-stock-table.dashboard-stock-expanded .dashboard-table-scroll{max-height:55vh;overflow-y:auto}
+}
 </style></head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
@@ -1357,7 +1375,7 @@ body{background:#edf6ef!important}
   <section class="reference-chart-card" aria-labelledby="dashboard-trend-title"><h2 id="dashboard-trend-title"><span>▥</span> महिन्यानुसार खरेदी व पेमेंट</h2><div class="reference-legend"><span><i class="legend-purchase"></i> खरेदी</span><span><i class="legend-payment"></i> पेमेंट</span><span><i class="legend-due"></i> बाकी</span></div><div id="dashboard-stock-trend" class="dashboard-stock-trend-bars" aria-live="polite"></div></section>
   <aside class="reference-alert-card" aria-labelledby="dashboard-alerts-title"><h2 id="dashboard-alerts-title">🔔 महत्त्वाच्या सूचना</h2><div id="dashboard-stock-alerts"><p>व्यवहार लोड होत आहेत…</p></div></aside>
  </div>
- <section class="reference-stock-table" aria-labelledby="dashboard-stock-table-title"><h2 id="dashboard-stock-table-title">👥 स्टॉकिस्टनिहाय खाते विवरण <a href="#stock-records-page">सर्व पहा →</a></h2><div class="dashboard-table-scroll"><table><thead><tr><th>स्टॉकिस्टचे नाव</th><th>मागील बाकी</th><th>नवीन खरेदी</th><th>केलेले पेमेंट</th><th>सध्याची बाकी</th></tr></thead><tbody id="dashboard-stock-table-body"><tr><td colspan="5">हिशेब लोड होत आहे…</td></tr></tbody><tfoot id="dashboard-stock-table-foot"></tfoot></table></div></section>
+ <section class="reference-stock-table" id="dashboard-stock-table-card" aria-labelledby="dashboard-stock-table-title"><h2 id="dashboard-stock-table-title">👥 स्टॉकिस्टनिहाय खाते विवरण <button type="button" id="dashboard-stock-expand" aria-expanded="false">सर्व पहा →</button></h2><div class="dashboard-table-scroll"><table><thead><tr><th>स्टॉकिस्टचे नाव</th><th>मागील बाकी</th><th>नवीन खरेदी</th><th>केलेले पेमेंट</th><th>सध्याची बाकी</th></tr></thead><tbody id="dashboard-stock-table-body"><tr><td colspan="5">हिशेब लोड होत आहे…</td></tr></tbody><tfoot id="dashboard-stock-table-foot"></tfoot></table></div></section>
  <section class="reference-profit" aria-labelledby="dashboard-profit-title"><h2 id="dashboard-profit-title">📈 Profit &amp; Loss सारांश (या महिन्यात) <small id="dashboard-profit-month-label"></small></h2><div class="reference-profit-grid"><div class="profit-sales"><span>↗</span><b>एकूण विक्री</b><strong id="dashboard-profit-sales">—</strong></div><div class="profit-purchase"><span>🛒</span><b>एकूण खरेदी</b><strong id="dashboard-profit-purchases">—</strong></div><div class="profit-net"><span>▤</span><b>एकूण नफा</b><strong id="dashboard-profit-net">स्टॉक मूल्य नोंदवा</strong></div><div class="profit-status"><b>मागील महिन्याच्या तुलनेत नफा</b><strong id="dashboard-profit-status">तपासणी बाकी</strong></div></div><a href="#combined-finance">मासिक नफा-तोटा तपासा →</a></section>
  <nav class="reference-dashboard-actions" aria-label="डॅशबोर्ड शॉर्टकट"><a href="#stock-records-page"><b>＋</b><span>नवीन खरेदी नोंदवा</span></a><a href="#stock-records-page"><b>▣</b><span>पेमेंट नोंदवा</span></a><a href="#stock-summary"><b>♙</b><span>स्टॉकिस्ट खाते उघडा</span></a><a href="#combined-finance"><b>▥</b><span>रिपोर्ट्स पाहा</span></a><button type="button" id="dashboard-print"><b>⇩</b><span>PDF / Excel डाउनलोड</span></button></nav>
  <div class="reference-dashboard-footer"><span class="footer-check">✓</span><span>डेटा सुरक्षित ठेवा · सर्व आकडे नोंदीनुसार</span><strong>🌿 विघ्नहर्ता मेडिकल, वर्धा</strong></div>
@@ -3004,7 +3022,7 @@ function updateDashboard(){
  el('dashboard-stock-month').value=month;
  const tbody=el('dashboard-stock-table-body'),tfoot=el('dashboard-stock-table-foot'),rows=ledger.stockistRows;
  tbody.replaceChildren();
- for(const row of rows){const tr=document.createElement('tr');for(const value of [row.name,fmt(row.prior),fmt(row.purchases+row.opening),fmt(row.payments),fmt(row.balance)]){const td=document.createElement('td');td.textContent=value;tr.append(td)}tbody.append(tr)}
+ for(const [rowIndex,row] of rows.entries()){const tr=document.createElement('tr');if(rowIndex>=3)tr.classList.add('dashboard-stock-extra-row');for(const value of [row.name,fmt(row.prior),fmt(row.purchases+row.opening),fmt(row.payments),fmt(row.balance)]){const td=document.createElement('td');td.textContent=value;tr.append(td)}tbody.append(tr)}
  if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='या महिन्यासाठी स्टॉकिस्ट व्यवहार उपलब्ध नाहीत.';tr.append(td);tbody.append(tr)}
  const totals=rows.reduce((a,r)=>({prior:a.prior+r.prior,purchases:a.purchases+r.purchases,payments:a.payments+r.payments,balance:a.balance+r.balance}),{prior:0,purchases:0,payments:0,balance:0});
  tfoot.replaceChildren();const totalRow=document.createElement('tr');for(const value of ['एकूण',fmt(totals.prior),fmt(totals.purchases),fmt(totals.payments),fmt(totals.balance)]){const td=document.createElement('td');td.textContent=value;totalRow.append(td)}tfoot.append(totalRow);
@@ -3029,6 +3047,7 @@ function renderDashboardStockAlerts(rows){
  for(const [title,detail] of items){const p=document.createElement('p');p.className='dashboard-alert-item';const b=document.createElement('strong');b.textContent=title;p.append(b,document.createTextNode(detail));host.append(p)}
 }
 
+el('dashboard-stock-expand').onclick=()=>{const card=el('dashboard-stock-table-card'),button=el('dashboard-stock-expand'),expanded=card.classList.toggle('dashboard-stock-expanded');button.setAttribute('aria-expanded',String(expanded));button.textContent=expanded?'कमी पहा ↑':'सर्व पहा →'};
 el('dashboard-print').onclick=()=>window.print();
 el('month-filter').value=new Date().toLocaleDateString('en-CA').slice(0,7);el('month-filter').onchange=updateDashboard;
 el('dashboard-stock-month').value=el('month-filter').value;
