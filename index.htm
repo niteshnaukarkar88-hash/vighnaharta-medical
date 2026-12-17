@@ -1370,6 +1370,31 @@ body{background:#edf6ef!important}
  #dashboard-stock-table-card .dashboard-table-scroll table{min-width:900px!important}
  #dashboard-stock-table-card .dashboard-table-scroll th,#dashboard-stock-table-card .dashboard-table-scroll td{font-size:12px!important;padding:9px 8px!important}
 }
+</style><style id="stockist-table-width-repair">
+/* Repair column sizing: prevent the first amount column from swallowing the table. */
+#dashboard-stock-table-card .dashboard-table-scroll{
+ width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-y:auto!important;
+}
+#dashboard-stock-table-card .dashboard-table-scroll table{
+ table-layout:fixed!important;width:1010px!important;min-width:1010px!important;max-width:none!important;
+}
+#dashboard-stock-table-card .dashboard-table-scroll thead th,
+#dashboard-stock-table-card .dashboard-table-scroll tbody td,
+#dashboard-stock-table-card .dashboard-table-scroll tfoot td{
+ box-sizing:border-box!important;min-width:0!important;max-width:none!important;
+ overflow-wrap:anywhere!important;white-space:normal!important;
+}
+#dashboard-stock-table-card .dashboard-table-scroll tr>*:nth-child(1){width:48px!important;min-width:48px!important;max-width:48px!important;text-align:center!important}
+#dashboard-stock-table-card .dashboard-table-scroll tr>*:nth-child(2){width:190px!important;min-width:190px!important;max-width:190px!important;text-align:left!important}
+#dashboard-stock-table-card .dashboard-table-scroll tr>*:nth-child(n+3){width:154px!important;min-width:154px!important;max-width:154px!important;text-align:center!important}
+#dashboard-stock-table-card .dashboard-table-scroll thead th{height:auto!important;min-height:52px!important}
+#dashboard-stock-table-card .dashboard-table-scroll tbody td{height:auto!important;min-height:48px!important}
+@media(max-width:700px){
+ #dashboard-stock-table-card .dashboard-table-scroll table{width:970px!important;min-width:970px!important}
+ #dashboard-stock-table-card .dashboard-table-scroll tr>*:nth-child(1){width:44px!important;min-width:44px!important;max-width:44px!important}
+ #dashboard-stock-table-card .dashboard-table-scroll tr>*:nth-child(2){width:170px!important;min-width:170px!important;max-width:170px!important}
+ #dashboard-stock-table-card .dashboard-table-scroll tr>*:nth-child(n+3){width:151px!important;min-width:151px!important;max-width:151px!important}
+}
 </style></head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
