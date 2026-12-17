@@ -24,16 +24,16 @@ for (const [ , attrs, source ] of blocks) {
   if (/\bsrc\s*=/.test(attrs) || !source.trim()) continue;
   if (/type\s*=\s*["']application\/(?:ld\+json|json)["']/i.test(attrs)) continue;
   const isModule = /type\s*=\s*["']module["']/i.test(attrs);
-  const file = path.join(os.tmpdir(), \`vighnaharta-inline-\${checked}.\${isModule ? 'mjs' : 'js'}\`);
+  const file = path.join(os.tmpdir(), 'vighnaharta-inline-' + checked + '.' + (isModule ? 'mjs' : 'js'));
   fs.writeFileSync(file, source);
   const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
   fs.rmSync(file, { force: true });
   if (result.status !== 0) {
-    console.error(\`JavaScript syntax error in inline script #\${checked + 1}:\`);
+    console.error('JavaScript syntax error in inline script #' + (checked + 1) + ':');
     console.error(result.stderr || result.stdout);
     process.exitCode = 1;
   }
   checked++;
 }
 if (process.exitCode) process.exit(process.exitCode);
-console.log(\`PASS: \${ids.length} HTML IDs; no duplicates; \${new Set(refs).size} literal el() targets resolve; \${checked} inline scripts parse.\`);
+console.log('PASS: ' + ids.length + ' HTML IDs; no duplicates; ' + new Set(refs).size + ' literal el() targets resolve; ' + checked + ' inline scripts parse.');
