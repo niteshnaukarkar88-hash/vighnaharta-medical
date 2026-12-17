@@ -1103,6 +1103,12 @@ body{background:#edf6ef!important}
  .reference-dashboard .reference-dashboard-footer strong{font-size:9px}
 }
 @media print{.app-header{background:#07833c!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}.reference-dashboard .reference-kpi,.reference-dashboard .reference-profit-grid>div,.reference-dashboard .reference-dashboard-actions :is(a,button),.reference-dashboard .reference-stock-table>h2,.reference-dashboard .reference-chart-card h2{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style><style id="vighnaharta-reference-monthbar">
+.reference-dashboard .reference-dashboard-month{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 3px}
+.reference-dashboard .reference-dashboard-month h1{margin:0;color:#075d31;font-size:clamp(17px,2.1vw,24px);font-weight:950}
+.reference-dashboard .reference-dashboard-month label{display:flex;align-items:center;gap:7px;color:#24583a;font-size:12px;font-weight:850}
+.reference-dashboard .reference-dashboard-month input{max-width:145px;padding:6px 8px;border:1px solid #b9d9c2;border-radius:9px;background:#fff;color:#17452b;font-weight:750}
+@media(max-width:700px){.reference-dashboard .reference-dashboard-month h1{font-size:14px}.reference-dashboard .reference-dashboard-month label{font-size:10px}.reference-dashboard .reference-dashboard-month input{max-width:125px;padding:5px}}
 </style></head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
@@ -1267,6 +1273,7 @@ body{background:#edf6ef!important}
   </div>
 </section>
 <section id="dashboard-panel" class="dashboard-panel reference-dashboard" aria-labelledby="dashboard-heading">
+ <div class="reference-dashboard-month"><h1 id="dashboard-heading">विघ्नहर्ता मेडिकल · महिन्याचा आढावा</h1><label>महिना <input id="dashboard-stock-month" type="month" aria-label="डॅशबोर्डसाठी महिना निवडा"></label></div>
  <div class="reference-dashboard-kpis">
   <div class="reference-kpi purchase"><span class="kpi-icon">🛒</span><div><b>एकूण खरेदी रक्कम</b><strong id="dashboard-stock-purchase">₹0</strong><small id="dashboard-month-purchase-caption">या महिन्यात</small></div></div>
   <div class="reference-kpi payment"><span class="kpi-icon">▣</span><div><b>एकूण पेमेंट</b><strong id="dashboard-stock-payment">₹0</strong><small>या महिन्यात</small></div></div>
@@ -1280,7 +1287,7 @@ body{background:#edf6ef!important}
  <section class="reference-profit" aria-labelledby="dashboard-profit-title"><h2 id="dashboard-profit-title">📈 Profit &amp; Loss सारांश (या महिन्यात) <small id="dashboard-profit-month-label"></small></h2><div class="reference-profit-grid"><div class="profit-sales"><span>↗</span><b>एकूण विक्री</b><strong id="dashboard-profit-sales">—</strong></div><div class="profit-purchase"><span>🛒</span><b>एकूण खरेदी</b><strong id="dashboard-profit-purchases">—</strong></div><div class="profit-net"><span>▤</span><b>एकूण नफा</b><strong id="dashboard-profit-net">स्टॉक मूल्य नोंदवा</strong></div><div class="profit-status"><b>मागील महिन्याच्या तुलनेत नफा</b><strong id="dashboard-profit-status">तपासणी बाकी</strong></div></div><a href="#combined-finance">मासिक नफा-तोटा तपासा →</a></section>
  <nav class="reference-dashboard-actions" aria-label="डॅशबोर्ड शॉर्टकट"><a href="#stock-records-page"><b>＋</b><span>नवीन खरेदी नोंदवा</span></a><a href="#stock-records-page"><b>▣</b><span>पेमेंट नोंदवा</span></a><a href="#stock-summary"><b>♙</b><span>स्टॉकिस्ट खाते उघडा</span></a><a href="#combined-finance"><b>▥</b><span>रिपोर्ट्स पाहा</span></a><button type="button" id="dashboard-print"><b>⇩</b><span>PDF / Excel डाउनलोड</span></button></nav>
  <div class="reference-dashboard-footer"><span class="footer-check">✓</span><span>डेटा सुरक्षित ठेवा · सर्व आकडे नोंदीनुसार</span><strong>🌿 विघ्नहर्ता मेडिकल, वर्धा</strong></div>
- <div class="dashboard-hidden-legacy" aria-hidden="true"><strong id="sum-income">₹0</strong><strong id="sum-expense">₹0</strong><strong id="sum-cash">₹0</strong><strong id="sum-due">₹0</strong><div id="trend-chart"></div><details id="trend-values"><summary>जमा-खर्च तपशील</summary><div id="trend-values-table"></div></details><p id="trend-state"></p><p id="trend-period"></p><button id="attendance-pending" type="button">हजेरी मंजुरी</button><strong id="dashboard-stock-link-due">—</strong><strong id="dashboard-stock-purchase-copy">₹0</strong><strong id="dashboard-stock-payment-copy">₹0</strong><strong id="dashboard-stock-due-copy">₹0</strong></div>
+ <div class="dashboard-hidden-legacy" aria-hidden="true"><span id="dashboard-approval-label">हजेरी मंजुरी</span><span id="dashboard-stock-link-label">स्टॉकिस्ट बाकी</span><strong id="sum-income">₹0</strong><strong id="sum-expense">₹0</strong><strong id="sum-cash">₹0</strong><strong id="sum-due">₹0</strong><div id="trend-chart"></div><details id="trend-values"><summary>जमा-खर्च तपशील</summary><div id="trend-values-table"></div></details><p id="trend-state"></p><p id="trend-period"></p><button id="attendance-pending" type="button">हजेरी मंजुरी</button><strong id="dashboard-stock-link-due">—</strong><strong id="dashboard-stock-purchase-copy">₹0</strong><strong id="dashboard-stock-payment-copy">₹0</strong><strong id="dashboard-stock-due-copy">₹0</strong></div>
 </section>
 <section id="combined-finance" class="combined-finance hidden" aria-labelledby="finance-title">
  <div class="standalone-eyebrow">संपूर्ण दुकानाचा महिन्याचा हिशोब</div><div class="stockist-summary-heading"><h2 id="finance-title"><span aria-hidden="true" class="screen-emblem">🪙</span><span>एकत्र मासिक जमा–खर्च</span></h2><label>महिना<input id="finance-month" type="month" required></label></div>
