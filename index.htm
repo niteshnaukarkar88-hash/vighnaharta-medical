@@ -852,6 +852,100 @@ body[data-signed-in=true] #view-fab{display:grid}
 .app-header button:hover,.app-header select:focus{background:#ffffff30}
 @media(max-width:650px){.app-header .header-inner{min-height:68px;padding:0 10px;gap:7px}.app-header .brand{gap:8px}.app-header .brand-mark{width:40px;height:40px}.app-header .brand strong{font-size:16px}.app-header .brand small{font-size:10px}.app-header .header-date,.app-header .workspace-view-control{display:none}.app-header .header-preferences{gap:5px}.app-header .language-control span{display:none}.app-header select{max-width:88px;padding:6px 5px;font-size:11px}.app-header button{min-width:32px;min-height:32px}}
 </style>
+<style id="vighnaharta-green-dashboard">
+/* Vighnaharta green dashboard refresh — presentation only; no data or app logic changes */
+:root{--paper:#eef7f0;--surface:#fff;--ink:#18352b;--text-muted:#526d60;--edge:#cfe3d4;--green:#078342;--deep:#075d35;--accent:#d7f3a1;--radius:16px;--header-height:74px}
+body{background:linear-gradient(180deg,#eaf6ed 0,#f5faf6 260px,var(--paper) 100%);color:var(--ink)}
+.app-header{background:linear-gradient(110deg,#087b37,#005a31 65%,#064b2c);border:0;box-shadow:0 4px 18px #063e2526}
+.header-inner{min-height:var(--header-height)}
+.brand,.brand strong,.brand small{color:#fff}
+.brand small{opacity:.88}
+.brand-mark{background:#fff;border-radius:50%;box-shadow:0 0 0 5px #ffffff22,0 0 22px #d6ff9a66}
+.brand-mark:before,.brand-mark:after{background:#078342}
+.header-date,.language-control{color:#fff}
+.language-control select,.workspace-view-control select{background:#ffffffed;color:#075d35;border:0}
+.app-header button{background:#ffffff20;color:#fff;border:1px solid #ffffff45}
+#app-nav{border-color:#cfe3d4;background:#fff;box-shadow:0 5px 18px #164b2a12}
+#app-nav a{color:#315b42}
+#app-nav a[aria-current]{background:#dff4e4;color:#075d35}
+#dashboard-panel .dashboard-hero{background:linear-gradient(115deg,#087d3b,#07552f);border:1px solid #0a8c46;box-shadow:0 8px 22px #075d3528;color:#fff}
+#dashboard-panel .dashboard-hero .muted{color:#e0f4e5}
+#dashboard-panel .dashboard-medical-mark{color:#e5ffb7;text-shadow:0 0 18px #baff7a80}
+#dashboard-panel .primary-link{background:#e4f7a9;color:#19472b}
+#dashboard-panel .quiet-link{background:#ffffff16;border-color:#ffffff72;color:#fff}
+#dashboard-panel>.muted{font-weight:700;color:#28633d}
+#dashboard-panel .dashboard-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+#dashboard-panel .dashboard-cards .metric{border:0;border-radius:15px;color:#fff;box-shadow:0 6px 16px #173c251e;padding:16px 14px;min-height:112px}
+#dashboard-panel .dashboard-cards .metric span,#dashboard-panel .dashboard-cards .metric small{color:#ffffffed}
+#dashboard-panel .dashboard-cards .metric strong{color:#fff;font-size:clamp(21px,3vw,32px)}
+#dashboard-panel .dashboard-cards .metric:before{display:none}
+#dashboard-panel .dashboard-cards .metric.income{background:linear-gradient(135deg,#16a34a,#087c39)}
+#dashboard-panel .dashboard-cards .metric.expense{background:linear-gradient(135deg,#1689e8,#0755b7)}
+#dashboard-panel .dashboard-cards .metric.due{background:linear-gradient(135deg,#f04438,#b91c1c)}
+#dashboard-panel .dashboard-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#dashboard-panel .dashboard-quick-row{border:1px solid #b9dfc5;background:#e8f8ed;color:#075d35;border-radius:12px;box-shadow:0 3px 9px #17482a0c}
+#dashboard-panel .dashboard-stockist-summary,#dashboard-panel .dashboard-purchase-trend,#dashboard-panel .dashboard-alerts,#dashboard-panel .dashboard-stock-table{border:1px solid #cce4d2;border-radius:15px;box-shadow:0 4px 14px #18472a10}
+#dashboard-panel .dashboard-stockist-summary{background:linear-gradient(145deg,#f4fff5,#e5f6e9)}
+#dashboard-panel .stockist-summary-heading h3,#dashboard-panel .dashboard-purchase-trend h3,#dashboard-panel .dashboard-stock-table h3{color:#08783b}
+#dashboard-panel .stockist-summary-cards .tile{border:1px solid #cfe5d4;border-radius:12px;background:#fff}
+#dashboard-panel .stockist-summary-cards .tile strong{color:#08783b}
+#dashboard-panel .stockist-detail-link{color:#08783b;font-weight:800}
+#dashboard-panel .dashboard-visual-row{gap:12px}
+#dashboard-panel .dashboard-purchase-trend{background:#fff}
+#dashboard-panel .dashboard-alerts{background:#fff8df;border-color:#f2dfa2}
+#dashboard-panel .dashboard-alerts h3{background:#ffedb4;color:#80500a;border-radius:12px 12px 0 0;padding:11px;margin:-1px -1px 10px}
+#dashboard-panel .dashboard-stock-table{background:#fff;overflow:hidden}
+#dashboard-panel .dashboard-stock-table h3{background:linear-gradient(90deg,#078342,#0c9b50);color:#fff;padding:12px 14px;margin:-1px -1px 12px}
+#dashboard-panel .dashboard-stock-table th{background:#e0f2e4;color:#174a2b}
+#dashboard-panel .dashboard-stock-table td,#dashboard-panel .dashboard-stock-table th{border-color:#d6e8da}
+#dashboard-panel .dashboard-profit-summary{background:linear-gradient(135deg,#5d21a6,#7b2bc0);color:#fff;border:0;border-radius:16px;box-shadow:0 7px 18px #55218c2a}
+#dashboard-panel .dashboard-profit-summary h3{color:#fff}
+#dashboard-panel .dashboard-profit-summary h3 small{color:#eadcff}
+#dashboard-panel .dashboard-profit-cards>div{background:#fff;color:#18352b;border-radius:12px;border:1px solid #e5d8f6;box-shadow:0 3px 9px #24103b14}
+#dashboard-panel .dashboard-profit-cards>div:nth-child(1){background:linear-gradient(145deg,#e6ffed,#c9f5d6)}
+#dashboard-panel .dashboard-profit-cards>div:nth-child(2){background:linear-gradient(145deg,#e5f3ff,#c8e6ff)}
+#dashboard-panel .dashboard-profit-cards>div:nth-child(3){background:linear-gradient(145deg,#fff2c9,#ffdf8a)}
+#dashboard-panel .dashboard-profit-cards>div:nth-child(4){background:linear-gradient(145deg,#e8ffe5,#d0f5c8)}
+#dashboard-panel .dashboard-profit-summary>a{color:#fff}
+#dashboard-panel .dashboard-action-grid a,#dashboard-panel .dashboard-action-grid button{border:0;border-radius:13px;color:#fff;box-shadow:0 5px 12px #123d251b;background:linear-gradient(145deg,#16a34a,#087b3a)}
+#dashboard-panel .dashboard-action-grid a:nth-child(2){background:linear-gradient(145deg,#1689e8,#0755b7)}
+#dashboard-panel .dashboard-action-grid a:nth-child(3){background:linear-gradient(145deg,#a333e8,#7020ae)}
+#dashboard-panel .dashboard-action-grid a:nth-child(4){background:linear-gradient(145deg,#14b8a6,#087f79)}
+#dashboard-panel .dashboard-action-grid button{background:linear-gradient(145deg,#f59e0b,#d97706)}
+#dashboard-panel .dashboard-hidden-legacy{display:none!important}
+#combined-finance .finance-quick-links a{color:#08783b}
+#combined-finance .finance-featured .tile{border-color:#cce4d2}
+#combined-finance .finance-net-card{background:#e4f7e9}
+#combined-finance .finance-stock-balance{background:#fff1e8}
+button{box-shadow:0 2px 7px #123d2510}
+@media(max-width:680px){
+ :root{--header-height:66px}
+ .header-inner{padding-inline:10px}
+ .brand{gap:8px}
+ .brand strong{font-size:16px}
+ .brand small{font-size:10px}
+ #dashboard-panel .dashboard-hero{min-height:118px;padding:17px;border-radius:15px}
+ #dashboard-panel .dashboard-hero h2{font-size:24px}
+ #dashboard-panel .dashboard-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #dashboard-panel .dashboard-cards .metric:last-child{grid-column:1/-1}
+ #dashboard-panel .dashboard-quick-actions{grid-template-columns:1fr}
+ #dashboard-panel .stockist-summary-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #dashboard-panel .stockist-summary-cards .tile{padding:9px 7px}
+ #dashboard-panel .stockist-summary-cards .tile span{font-size:11px}
+ #dashboard-panel .stockist-summary-cards .tile strong{font-size:16px;overflow-wrap:anywhere}
+ #dashboard-panel .dashboard-profit-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #dashboard-panel .dashboard-action-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:no-preference){
+ #dashboard-panel .dashboard-action-grid a,#dashboard-panel .dashboard-action-grid button{transition:transform .16s ease,filter .16s ease}
+ #dashboard-panel .dashboard-action-grid a:active,#dashboard-panel .dashboard-action-grid button:active{transform:translateY(1px)}
+}
+@media print{
+ .app-header{background:#fff!important;color:#000!important;box-shadow:none}
+ .brand,.brand strong,.brand small{color:#000!important}
+ #dashboard-panel .dashboard-hero,#dashboard-panel .dashboard-profit-summary{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
 </head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
