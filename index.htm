@@ -1462,6 +1462,36 @@ body{background:#edf6ef!important}
  .reference-dashboard .reference-dashboard-actions :is(a,button){min-height:82px!important;padding:6px 3px!important;gap:4px!important;border-radius:11px!important;font-size:10px!important;line-height:1.15!important}
  .reference-dashboard .reference-dashboard-actions :is(a,button)>b{font-size:22px!important}
 }
+</style><style id="dashboard-remove-broken-month-chart">
+/* Monthly bar chart removed at user request; show useful alerts in a clean full-width panel. */
+#dashboard-panel.reference-dashboard .reference-dashboard-chart-alerts.reference-alerts-only{
+ display:block!important;width:100%!important;min-height:0!important;height:auto!important;flex:0 0 auto!important;
+}
+#dashboard-panel.reference-dashboard .reference-alerts-only .reference-alert-card{
+ display:block!important;width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;
+ max-height:none!important;overflow:visible!important;border:1px solid #e8d28c!important;border-radius:16px!important;
+ background:#fffdf5!important;box-shadow:0 3px 12px #72551b18!important;
+}
+#dashboard-panel.reference-dashboard .reference-alerts-only .reference-alert-card h2{
+ display:flex!important;align-items:center!important;min-height:48px!important;height:auto!important;
+ padding:11px 15px!important;background:#ffe79a!important;color:#843300!important;
+ font-size:clamp(16px,2vw,21px)!important;line-height:1.2!important;
+}
+#dashboard-panel.reference-dashboard .reference-alerts-only #dashboard-stock-alerts{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;padding:10px!important;
+}
+#dashboard-panel.reference-dashboard .reference-alerts-only .dashboard-alert-item{
+ display:flex!important;flex-direction:column!important;gap:5px!important;margin:0!important;padding:12px!important;
+ min-width:0!important;border:1px solid #f0dfa9!important;border-radius:12px!important;
+ background:#fff8df!important;color:#253c30!important;font-size:14px!important;line-height:1.35!important;overflow-wrap:anywhere!important;
+}
+#dashboard-panel.reference-dashboard .reference-alerts-only .dashboard-alert-item strong{font-size:15px!important;color:#914000!important}
+@media(max-width:600px){
+ #dashboard-panel.reference-dashboard .reference-alerts-only .reference-alert-card h2{min-height:42px!important;padding:9px 10px!important;font-size:14px!important}
+ #dashboard-panel.reference-dashboard .reference-alerts-only #dashboard-stock-alerts{grid-template-columns:1fr!important;gap:6px!important;padding:7px!important}
+ #dashboard-panel.reference-dashboard .reference-alerts-only .dashboard-alert-item{padding:9px!important;font-size:12px!important}
+ #dashboard-panel.reference-dashboard .reference-alerts-only .dashboard-alert-item strong{font-size:13px!important}
+}
 </style></head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
@@ -1632,8 +1662,7 @@ body{background:#edf6ef!important}
   <div class="reference-kpi payment"><span class="kpi-icon">▣</span><div><b>एकूण पेमेंट</b><strong id="dashboard-stock-payment">₹0</strong><small>या महिन्यात</small></div></div>
   <div class="reference-kpi due"><span class="kpi-icon">💰</span><div><b>सर्व स्टॉकिस्टची एकूण बाकी</b><strong id="dashboard-stock-due">₹0</strong><small>सध्याची बाकी</small></div></div>
  </div>
- <div class="reference-dashboard-chart-alerts">
-  <section class="reference-chart-card" aria-labelledby="dashboard-trend-title"><h2 id="dashboard-trend-title"><span>▥</span> महिन्यानुसार खरेदी व पेमेंट</h2><div class="reference-legend"><span><i class="legend-purchase"></i> खरेदी</span><span><i class="legend-payment"></i> पेमेंट</span><span><i class="legend-due"></i> बाकी</span></div><div id="dashboard-stock-trend" class="dashboard-stock-trend-bars" aria-live="polite"></div></section>
+ <div class="reference-dashboard-chart-alerts reference-alerts-only">
   <aside class="reference-alert-card" aria-labelledby="dashboard-alerts-title"><h2 id="dashboard-alerts-title">🔔 महत्त्वाच्या सूचना</h2><div id="dashboard-stock-alerts"><p>व्यवहार लोड होत आहेत…</p></div></aside>
  </div>
  <section class="reference-stock-table" id="dashboard-stock-table-card" aria-labelledby="dashboard-stock-table-title"><h2 id="dashboard-stock-table-title">👥 स्टॉकिस्टनिहाय खाते विवरण <button type="button" id="dashboard-stock-expand" aria-expanded="false">सर्व पहा →</button></h2><div class="dashboard-table-scroll"><table><thead><tr><th>#</th><th>स्टॉकिस्टचे नाव</th><th>मागील बाकी</th><th>नवीन खरेदी</th><th>केलेले पेमेंट</th><th>सध्याची बाकी</th><th>Profit/Loss</th></tr></thead><tbody id="dashboard-stock-table-body"><tr><td colspan="7">हिशेब लोड होत आहे…</td></tr></tbody><tfoot id="dashboard-stock-table-foot"></tfoot></table></div></section>
@@ -3292,7 +3321,7 @@ function updateDashboard(){
  renderFinanceSummary();
 }
 function renderDashboardStockTrend(month){
- const host=el('dashboard-stock-trend');host.replaceChildren();
+ const host=el('dashboard-stock-trend');if(!host)return;host.replaceChildren();
  const months=Array.from({length:3},(_,i)=>reportMonthAt(month,-2+i)),data=months.map(m=>{const l=reportLedger(m,reportMonthAt(m,1),[],cloudStock);return {month:m,purchase:l.total.purchases,payment:l.total.payments,due:l.total.stockBalance}});
  const max=Math.max(1,...data.flatMap(x=>[x.purchase,x.payment,x.due]));
  for(const d of data){const group=document.createElement('div');group.className='dashboard-trend-month';const bars=document.createElement('div');bars.className='dashboard-trend-bar-group';for(const [key,val,color,label] of [['purchase',d.purchase,'purchase','खरेदी'],['payment',d.payment,'payment','पेमेंट'],['due',d.due,'due','बाकी']]){const wrap=document.createElement('div');wrap.className='dashboard-trend-bar-wrap';const value=document.createElement('small');value.textContent=val?reportMoney(val):'₹0';const bar=document.createElement('i');bar.className='bar-'+color;bar.style.height=Math.max(3,Math.round(Math.abs(val)/max*100))+'%';bar.title=label+' '+reportMoney(val);wrap.append(value,bar);bars.append(wrap)}const caption=document.createElement('b');caption.textContent=new Intl.DateTimeFormat('mr-IN',{month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(d.month+'-01T00:00:00Z'));group.append(bars,caption);host.append(group)}
