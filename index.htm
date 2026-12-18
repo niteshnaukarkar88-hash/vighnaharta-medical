@@ -1652,7 +1652,7 @@ body{background:#edf6ef!important}
 </style></head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
-      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#fff" stroke="#20e56c" stroke-width="4"/><path d="M26 11h12v15h15v12H38v15H26V38H11V26h15z" fill="#07883b"/></svg></span>
       <span><strong>विघ्नहर्ता मेडिकल</strong><small>Bachelor Road, Wardha</small></span>
     </a>
     <div class="header-preferences"><time id="workspace-date" class="header-date"></time>
@@ -8671,6 +8671,13 @@ document.getElementById('medical-account-toggle').addEventListener('click',event
 })();
 </script>
 
+<style id="vighnaharta-header-markup-fix">
+.app-header .brand-mark{background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+.app-header .brand-mark svg{display:block;width:100%;height:100%}
+.app-header .brand-mark:before,.app-header .brand-mark:after{display:none!important;content:none!important}
+.app-header #vighnaharta-header-notifications{font-size:0!important}
+.app-header #vighnaharta-header-notifications:before{content:"";display:block;width:25px;height:25px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2Zm6-6V11a6 6 0 0 0-5-5.91V4a1 1 0 0 0-2 0v1.09A6 6 0 0 0 6 11v5l-2 2v1h16v-1l-2-2Z'/%3E%3C/svg%3E") center/contain no-repeat}
+</style>
 </body></html>
 
 
