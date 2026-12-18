@@ -9240,6 +9240,40 @@ input,select{
 [data-medical-theme="light"] #stock-monthly-account>h3{color:#805e18}
 </style>
 
+<style id="vighnaharta-stockist-form-list-premium-v1">
+/* Stockist transaction form + records: presentation only */
+#stock-panel{border:1px solid rgba(202,166,83,.58);border-radius:22px;background:linear-gradient(145deg,#073e2e 0%,#0b5b40 48%,#082f25 100%);box-shadow:0 12px 30px rgba(3,35,25,.22);color:#fff;padding:clamp(14px,3vw,24px)}
+#stock-panel>#stock-panel-title{color:#f6d98f;text-shadow:0 2px 10px #001d14}
+#stock-panel .ledger-page-nav{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 18px}
+#stock-panel .ledger-page-nav a{flex:1 1 120px;min-height:42px;display:grid;place-items:center;padding:9px 12px;border:1px solid #d9b968;border-radius:13px;background:linear-gradient(145deg,#f7e8bd,#d9b96c);color:#17452f;text-decoration:none;font-weight:800;box-shadow:0 4px 0 #94743a}
+#stock-panel #stock-rename{margin:10px 0;padding:12px;border:1px solid rgba(231,201,128,.55);border-radius:15px;background:rgba(1,35,25,.45)}
+#stock-panel #stock-rename>summary,#stock-panel #cs-suppliers>summary{color:#f6d98f;font-weight:800;cursor:pointer;padding:5px}
+#stock-panel .ledger-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+#cloud-stock-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;padding:clamp(13px,2.5vw,20px);border:1px solid #d8b86c;border-radius:19px;background:linear-gradient(145deg,#fff9e9,#e8d7a9);color:#244634;box-shadow:0 7px 0 rgba(3,42,29,.35),0 12px 25px rgba(0,0,0,.13)}
+#cloud-stock-form>label{display:flex;flex-direction:column;gap:6px;min-width:0;font-weight:800;color:#174b34}
+#cloud-stock-form>label.ledger-wide{grid-column:1/-1}
+#cloud-stock-form :is(input,select){width:100%;min-width:0;min-height:47px;padding:10px 12px;border:1px solid #c5a45b;border-radius:12px;background:#fff;color:#183e2d;font:inherit;box-shadow:inset 0 1px 3px rgba(38,57,35,.08)}
+#cloud-stock-form :is(input,select):focus{outline:3px solid rgba(12,125,77,.2);border-color:#08784a}
+#cloud-stock-form #cs-suppliers,#cloud-stock-form #cs-supplier-balance{grid-column:1/-1;border:1px solid #d4b66d;border-radius:13px;background:#fffdf5;color:#244634;padding:10px 12px}
+#cloud-stock-form #cs-supplier-list{gap:7px;max-height:220px;overflow:auto}
+#cloud-stock-form #cs-supplier-list button{border:1px solid #d5bd7b;border-radius:10px;background:#f2e6c5;color:#204a34;padding:9px;text-align:left}
+#cloud-stock-form button[type=submit],#cloud-stock-form #cs-cancel{min-height:48px;border:1px solid #e4c879;border-radius:13px;padding:10px 14px;font-weight:900}
+#cloud-stock-form button[type=submit]{background:linear-gradient(135deg,#087b4b,#06452f);color:#fff;box-shadow:0 4px 0 #043322}
+#cloud-stock-form #cs-cancel{background:#f5e8c8;color:#684c20}
+#stock-panel #recent-stock,#stock-panel .ledger-records{min-width:0;padding:15px;border:1px solid rgba(220,190,112,.65);border-radius:18px;background:linear-gradient(145deg,#fff9e9,#e9dcb9);color:#244634;box-shadow:0 7px 0 rgba(2,38,26,.25)}
+#stock-panel #recent-stock h3,#stock-panel .ledger-records h3{color:#15543a}
+#stock-panel .search-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0, .7fr) auto;align-items:end;gap:10px;margin:12px 0;padding:12px;border:1px solid #d7bd7a;border-radius:14px;background:#f8efd8}
+#stock-panel .search-filters label{display:grid;gap:5px;min-width:0;color:#244634;font-weight:800}
+#stock-panel .search-filters input{width:100%;min-width:0;min-height:42px;padding:8px 10px;border:1px solid #c7a85f;border-radius:10px;background:#fff;color:#193d2d}
+#stock-panel #cs-list{display:grid;gap:10px;min-width:0}
+#stock-panel #cs-list>*{min-width:0;overflow-wrap:anywhere;border:1px solid #d9c58e;border-radius:13px;background:linear-gradient(145deg,#fff,#f4ebd5);color:#254735;padding:12px;box-shadow:0 3px 0 rgba(150,119,54,.22)}
+#stock-panel #export-stock,#stock-panel #stock-server-backup{min-height:40px;border:1px solid #c9a85f;border-radius:11px;background:linear-gradient(145deg,#f5e8c7,#dfc47f);color:#214832;font-weight:800;padding:8px 12px}
+@media(min-width:900px){#stock-panel .ledger-layout{grid-template-columns:minmax(300px,.9fr) minmax(0,1.1fr);align-items:start}#stock-panel #recent-stock,#stock-panel .ledger-records{grid-column:2}}
+@media(max-width:600px){#stock-panel{padding:12px!important;border-radius:16px}#cloud-stock-form{grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}#cloud-stock-form>label.ledger-wide,#cloud-stock-form #cs-suppliers,#cloud-stock-form #cs-supplier-balance{grid-column:1}#cloud-stock-form :is(input,select){min-height:44px}#stock-panel .search-filters{grid-template-columns:minmax(0,1fr)}#stock-panel .search-filters .filter-clear{width:100%}#stock-panel .ledger-page-nav a{flex:1 1 calc(50% - 9px);font-size:13px}}
+[data-medical-theme=light] #stock-panel{background:linear-gradient(145deg,#e8f5eb,#cfe8d6);color:#204b36}
+[data-medical-theme=light] #stock-panel>#stock-panel-title{color:#15543a;text-shadow:none}
+[data-medical-theme=light] #stock-panel #stock-rename{background:#f5f9ef}
+</style>
 </body></html>
 
 
