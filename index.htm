@@ -8208,6 +8208,37 @@ document.getElementById('medical-account-toggle').addEventListener('click',event
 #dashboard-panel.reference-dashboard .reference-dashboard-chart-alerts>.reference-alert-card{display:flex!important;position:relative!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:8px 12px!important;overflow:visible!important}
 #dashboard-panel.reference-dashboard .dashboard-hidden-legacy #dashboard-stock-trend{display:none!important}
 </style>
+
+<style id="vighnaharta-alert-compact-v7">
+/* Compact the important-notices panel; content remains live and readable. */
+#dashboard-panel.reference-dashboard .reference-dashboard-chart-alerts{
+ display:block!important;box-sizing:border-box!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;
+}
+#dashboard-panel.reference-dashboard .reference-alert-card{
+ display:flex!important;box-sizing:border-box!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:5px!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:8px 11px!important;overflow:visible!important;border-radius:13px!important;
+}
+#dashboard-panel.reference-dashboard .reference-alert-card h2{
+ display:flex!important;align-items:center!important;gap:5px!important;width:auto!important;margin:0!important;padding:0!important;font-size:clamp(12px,2vw,16px)!important;line-height:1.2!important;
+}
+#dashboard-panel.reference-dashboard #dashboard-stock-alerts{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:3px!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;
+}
+#dashboard-panel.reference-dashboard #dashboard-stock-alerts>*{
+ display:block!important;box-sizing:border-box!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:4px 7px!important;border-radius:8px!important;font-size:clamp(10px,1.6vw,13px)!important;line-height:1.25!important;overflow-wrap:anywhere!important;
+}
+#dashboard-panel.reference-dashboard #dashboard-stock-alerts h3,
+#dashboard-panel.reference-dashboard #dashboard-stock-alerts h4{
+ margin:0 0 2px!important;font-size:clamp(11px,1.7vw,14px)!important;line-height:1.2!important;
+}
+@media(max-width:600px){
+ #dashboard-panel.reference-dashboard .reference-alert-card{gap:4px!important;padding:6px 8px!important}
+ #dashboard-panel.reference-dashboard .reference-alert-card h2{font-size:11px!important}
+ #dashboard-panel.reference-dashboard #dashboard-stock-alerts{gap:2px!important}
+ #dashboard-panel.reference-dashboard #dashboard-stock-alerts>*{padding:3px 5px!important;font-size:10px!important;line-height:1.2!important}
+ #dashboard-panel.reference-dashboard #dashboard-stock-alerts h3,
+ #dashboard-panel.reference-dashboard #dashboard-stock-alerts h4{font-size:11px!important}
+}
+</style>
 </body></html>
 
 
