@@ -3136,11 +3136,20 @@ body{background:#edf6ef!important}
   } catch {}
   const t = value => {
     if (typeof value !== 'string') return value;
+    const translations = {en:english,hi:hindi,mr:marathi}[language] || {};
     const normalized = value.trim();
-    const translations = {en:english,hi:hindi,mr:marathi}[language];
-    if (!Object.hasOwn(translations, normalized)) return value;
-    const first = value.indexOf(normalized);
-    return value.slice(0, first) + translations[normalized] + value.slice(first + normalized.length);
+    if (Object.hasOwn(translations, normalized)) {
+      const first = value.indexOf(normalized);
+      return value.slice(0, first) + translations[normalized] + value.slice(first + normalized.length);
+    }
+    /* Also translate phrases embedded in mixed text nodes, not only exact whole-node matches. */
+    let output = value;
+    const keys = Object.keys(translations).sort((a,b) => b.length-a.length);
+    for (const key of keys) {
+      if (!key || !output.includes(key)) continue;
+      output = output.split(key).join(translations[key]);
+    }
+    return output;
   };
   const locale = () => language + '-IN';
   const staticText = [];
@@ -8548,6 +8557,30 @@ document.getElementById('medical-account-toggle').addEventListener('click',event
  #dashboard-panel.reference-dashboard .reference-dashboard-actions a{transition:none!important}
 }
 </style>
+
+<style id="vighnaharta-language-consistency-v14">
+/* Keep the language selector available on every workspace view and prevent navigation from visually resetting it. */
+#app-language{min-width:88px!important;font-weight:800!important}
+.language-control{display:inline-flex!important;align-items:center!important;gap:5px!important}
+</style>
+<script id="vighnaharta-language-consistency-events-v14">
+(()=> {
+  const selector=document.getElementById('app-language');
+  if(!selector)return;
+  const key='vighnaharta-ui-language-v1';
+  const allowed=['mr','en','hi'];
+  const apply=()=>{
+    const saved=localStorage.getItem(key);
+    if(allowed.includes(saved)&&selector.value!==saved){
+      selector.value=saved;
+      selector.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+  };
+  apply();
+  window.addEventListener('pageshow',apply);
+  window.addEventListener('hashchange',()=>queueMicrotask(apply));
+})();
+</script>
 </body></html>
 
 
