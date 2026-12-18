@@ -8948,7 +8948,28 @@ document.getElementById('medical-account-toggle').addEventListener('click',event
   .app-header #header-more:after{content:none!important;display:none!important}
   .app-header #header-more:before{content:"☰"!important}
 }
-</style></body></html>
+</style><style id="vighnaharta-ledger-compact-v20">
+@media (min-width:351px) and (max-width:849px){
+ html body #ledger-panel #cloud-main-form{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  gap:8px!important;align-items:start!important;
+ }
+ html body #ledger-panel #cloud-main-form>label:has(#cm-date){grid-column:1!important;grid-row:1!important}
+ html body #ledger-panel #cloud-main-form>.ledger-kind-field{grid-column:2!important;grid-row:1!important}
+ html body #ledger-panel #cloud-main-form>label:has(#cm-note){grid-column:1!important;grid-row:2!important}
+ html body #ledger-panel #cloud-main-form>label:has(#cm-amount){grid-column:2!important;grid-row:2!important}
+ html body #ledger-panel #cloud-main-form>label:has(#cm-mode){grid-column:1/-1!important;grid-row:3!important}
+ html body #ledger-panel #cloud-main-form>#cm-expense-fields{grid-column:1/-1!important;grid-row:4!important}
+ html body #ledger-panel #cloud-main-form>#cm-submit{grid-column:1/-1!important;grid-row:5!important}
+ html body #ledger-panel #cloud-main-form>#cm-cancel{grid-column:1/-1!important;grid-row:6!important}
+ html body #ledger-panel #cloud-main-form>label.ledger-wide:has(#cm-note){grid-column:1!important}
+ html body #ledger-panel #cloud-main-form .ledger-kind-pills{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body #ledger-panel #cloud-main-form .payment-pills{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ html body #ledger-panel #cloud-main-form input,html body #ledger-panel #cloud-main-form select{width:100%!important;min-width:0!important;box-sizing:border-box!important}
+}
+</style>
+
+</body></html>
 
 
 
