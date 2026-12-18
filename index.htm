@@ -7886,6 +7886,145 @@ document.getElementById('medical-account-toggle').addEventListener('click',event
  #dashboard-panel .reference-stock-table tr>:nth-child(7){display:none!important}
 }
 </style>
+
+<style id="vighnaharta-dashboard-reference-match-2026-12">
+/* Dashboard presentation alignment only. No data, calculations, Firebase or auth code changed. */
+:root{--header-height:82px}
+.app-header{background:linear-gradient(105deg,#006b2d 0%,#078b3e 58%,#0a9b43 100%)!important;color:#fff!important}
+.app-header .header-inner{min-height:82px!important;padding:8px 16px!important}
+.app-header .brand{gap:13px!important;min-width:0}
+.app-header .brand-mark{width:64px!important;height:64px!important;flex:0 0 64px!important;border-radius:50%!important;background:#fff!important;border:5px solid #19c65b!important;box-shadow:0 0 0 2px #caffd6,0 0 16px #00ef65!important}
+.app-header .brand-mark:before,.app-header .brand-mark:after{background:#078b3d!important;border-radius:2px!important}
+.app-header .brand-mark:before{width:35px!important;height:10px!important}
+.app-header .brand-mark:after{width:10px!important;height:35px!important}
+.app-header .brand strong,.app-header .brand small{color:#fff!important}
+.app-header .brand strong{font-size:clamp(18px,3.2vw,29px)!important;font-weight:900!important}
+.app-header .brand small{font-size:clamp(11px,2vw,17px)!important;font-weight:700!important}
+.app-header .header-preferences{gap:7px!important}
+.app-header .header-preferences button{min-width:38px!important;min-height:38px!important;border-radius:50%!important}
+#medical-account-toggle{font-size:0!important;position:relative}
+#medical-account-toggle:after{content:"👤";font-size:23px;line-height:1}
+#dashboard-panel.reference-dashboard{display:flex!important;flex-direction:column!important;gap:12px!important;padding:0!important;background:transparent!important}
+.workspace{display:flex!important;flex-direction:column!important;gap:12px!important}
+.workspace>#dashboard-panel{order:1!important}
+.workspace>#account-panel{order:2!important}
+.workspace>#bill-scanner-panel{order:3!important}
+.workspace>:not(#dashboard-panel):not(#account-panel):not(#bill-scanner-panel){order:4!important}
+#dashboard-panel .reference-dashboard-kpis{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+#dashboard-panel .reference-kpi{min-width:0;min-height:116px!important;padding:12px 8px!important;border:0!important;border-radius:16px!important;box-shadow:0 4px 11px #153d2928!important}
+#dashboard-panel .reference-kpi.purchase{background:linear-gradient(145deg,#18bf4b,#07813d)!important;color:white!important}
+#dashboard-panel .reference-kpi.payment{background:linear-gradient(145deg,#2797f4,#075fc8)!important;color:white!important}
+#dashboard-panel .reference-kpi.due{background:linear-gradient(145deg,#ff4a43,#c90020)!important;color:white!important}
+#dashboard-panel .reference-kpi :is(.kpi-icon,b,strong,small){color:inherit!important}
+#dashboard-panel .reference-kpi .kpi-icon{font-size:32px!important}
+#dashboard-panel .reference-kpi b{font-size:clamp(12px,1.8vw,18px)!important}
+#dashboard-panel .reference-kpi strong{font-size:clamp(18px,2.8vw,28px)!important;font-variant-numeric:tabular-nums!important;overflow-wrap:anywhere!important}
+#dashboard-panel .reference-dashboard-chart-alerts{display:block!important;height:auto!important;min-height:0!important}
+#dashboard-panel .reference-chart-card{display:none!important}
+#dashboard-panel .reference-alert-card{display:block!important;width:100%!important;min-height:0!important;max-height:none!important;overflow:visible!important;border:1px solid #f0cf56!important;border-radius:13px!important;background:#fff2b8!important;box-shadow:0 3px 9px #9c791d20!important}
+#dashboard-panel .reference-alert-card h2{display:inline-flex!important;align-items:center!important;min-height:48px!important;margin:0!important;padding:9px 13px!important;background:transparent!important;color:#9b3500!important;font-size:clamp(14px,2vw,20px)!important}
+#dashboard-panel .reference-alert-card #dashboard-stock-alerts{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:7px!important;min-height:0!important;padding:5px 12px 10px!important;color:#172b20!important;font-size:14px!important}
+#dashboard-panel .reference-alert-card #dashboard-stock-alerts>*{flex:1 1 220px!important;min-width:0!important;margin:0!important;padding:7px 9px!important;border:0!important;border-radius:8px!important;background:#fff9df!important;line-height:1.35!important}
+#dashboard-panel .reference-stock-table{width:100%!important;min-width:0!important;border:1px solid #c8dfd0!important;border-radius:16px!important;overflow:hidden!important}
+#dashboard-panel .reference-stock-table>h2{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-height:58px!important;margin:0!important;padding:10px 15px!important;background:linear-gradient(100deg,#006d39,#078c48)!important;color:#fff!important;font-size:clamp(16px,2.4vw,22px)!important}
+#dashboard-panel .reference-stock-table>h2 button{width:auto!important;min-width:105px!important;min-height:39px!important;margin:0!important;padding:6px 13px!important;border:0!important;border-radius:28px!important;background:#f1fff4!important;color:#08753e!important;font-weight:900!important}
+#dashboard-panel .dashboard-table-scroll{width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}
+#dashboard-panel .reference-stock-table table{width:100%!important;min-width:680px!important;border-collapse:collapse!important;table-layout:fixed!important}
+#dashboard-panel .reference-stock-table th,#dashboard-panel .reference-stock-table td{padding:10px 7px!important;border:1px solid #d9e3dc!important;text-align:center!important;font-size:clamp(11px,1.45vw,15px)!important;line-height:1.25!important;font-variant-numeric:tabular-nums!important;overflow-wrap:anywhere!important}
+#dashboard-panel .reference-stock-table thead th{background:#dff3df!important;color:#14251b!important;font-weight:900!important}
+#dashboard-panel .reference-stock-table tbody td{background:#fff!important;color:#14251b!important;font-weight:650!important}
+#dashboard-panel .reference-stock-table tr>:nth-child(1){width:7%!important}
+#dashboard-panel .reference-stock-table tr>:nth-child(2){width:22%!important;text-align:start!important}
+#dashboard-panel .reference-stock-table tr>:nth-child(3),
+#dashboard-panel .reference-stock-table tr>:nth-child(4),
+#dashboard-panel .reference-stock-table tr>:nth-child(5){width:16%!important}
+#dashboard-panel .reference-stock-table tr>:nth-child(6){width:23%!important}
+#dashboard-panel .reference-stock-table tr>:nth-child(7){display:none!important}
+#dashboard-panel .reference-profit{width:100%!important;margin:0!important;border:1px solid #d8b6ef!important;border-radius:16px!important;overflow:hidden!important;background:#fff!important}
+#dashboard-panel .reference-profit>h2{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-height:58px!important;margin:0!important;padding:10px 15px!important;background:linear-gradient(100deg,#6810a5,#9b18c7)!important;color:#fff!important;font-size:clamp(16px,2.4vw,22px)!important}
+#dashboard-panel .reference-profit>h2 small{font-size:13px!important;color:#fff!important}
+#dashboard-panel .reference-profit-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;padding:12px!important}
+#dashboard-panel .reference-profit-grid>div{display:flex!important;min-width:0!important;min-height:100px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:9px 5px!important;border-radius:11px!important;text-align:center!important}
+#dashboard-panel .reference-profit-grid>.profit-sales{background:#e7f5eb!important;color:#08602d!important}
+#dashboard-panel .reference-profit-grid>.profit-purchase{background:#e8f1ff!important;color:#075cba!important}
+#dashboard-panel .reference-profit-grid>.profit-net{background:#f5eafa!important;color:#70149a!important}
+#dashboard-panel .reference-profit-grid>div span{font-size:22px!important}
+#dashboard-panel .reference-profit-grid>div b{font-size:clamp(11px,1.7vw,16px)!important}
+#dashboard-panel .reference-profit-grid>div strong{font-size:clamp(15px,2.3vw,24px)!important;overflow-wrap:anywhere!important}
+#dashboard-panel .reference-profit-grid>.profit-status,#dashboard-panel .reference-profit>a{display:none!important}
+#dashboard-panel .reference-dashboard-actions{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:9px!important;width:100%!important}
+#dashboard-panel .reference-dashboard-actions :is(a,button){display:flex!important;min-width:0!important;min-height:112px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;margin:0!important;padding:9px 4px!important;border:0!important;border-radius:15px!important;color:#fff!important;text-decoration:none!important;text-align:center!important}
+#dashboard-panel .reference-dashboard-actions a:nth-child(1){background:linear-gradient(145deg,#18bf4b,#07813d)!important}
+#dashboard-panel .reference-dashboard-actions a:nth-child(2){background:linear-gradient(145deg,#2797f4,#075fc8)!important}
+#dashboard-panel .reference-dashboard-actions a:nth-child(3){background:linear-gradient(145deg,#9b37db,#6121a3)!important}
+#dashboard-panel .reference-dashboard-actions a:nth-child(4){background:linear-gradient(145deg,#ffad19,#e77900)!important}
+#dashboard-panel .reference-dashboard-actions button{background:linear-gradient(145deg,#13c5b8,#07898a)!important}
+#dashboard-panel .reference-dashboard-actions b{font-size:32px!important;line-height:1!important;color:#fff!important}
+#dashboard-panel .reference-dashboard-actions span{font-size:clamp(10px,1.5vw,15px)!important;line-height:1.2!important;font-weight:900!important;color:#fff!important}
+#account-panel{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin:0!important;padding:10px 14px!important;border:1px solid #b8e2bd!important;border-radius:14px!important;background:#dff5df!important;box-shadow:none!important}
+#account-panel .account-main{min-width:0!important;gap:8px!important}
+#account-panel .account-avatar{background:#0b9848!important;color:white!important;border-radius:50%!important}
+#account-panel #cloud-identity{font-size:12px!important}
+#account-panel .sync-details{margin:0!important;flex:1!important}
+#account-panel .sync-details summary{color:#075c2d!important;font-weight:800!important}
+#sync-state{display:inline-block!important;margin:0!important;padding:5px 8px!important;border-radius:8px!important;background:#c7edc9!important;color:#075c2d!important;font-size:12px!important}
+#compact-nav{background:linear-gradient(100deg,#004c29,#006b37)!important;border-color:#0c9b51!important}
+#compact-nav a[aria-current]{background:linear-gradient(135deg,#00b84f,#087b3d)!important}
+@media(max-width:600px){
+ .app-header .header-inner{min-height:74px!important;padding:6px 8px!important;gap:5px!important}
+ .app-header .brand{gap:8px!important}
+ .app-header .brand-mark{width:45px!important;height:45px!important;flex-basis:45px!important;border-width:4px!important}
+ .app-header .brand-mark:before{width:25px!important;height:7px!important}
+ .app-header .brand-mark:after{width:7px!important;height:25px!important}
+ .app-header .brand strong{font-size:clamp(15px,4vw,18px)!important}
+ .app-header .brand small{font-size:10px!important}
+ .app-header .header-preferences{gap:3px!important}
+ .app-header .header-preferences button{width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;padding:2px!important;font-size:14px!important}
+ #medical-account-toggle:after{font-size:19px!important}
+ main{padding:8px 7px 135px!important}
+ #dashboard-panel.reference-dashboard{gap:9px!important}
+ #dashboard-panel .reference-dashboard-kpis{gap:5px!important}
+ #dashboard-panel .reference-kpi{min-height:96px!important;padding:6px 3px!important;border-radius:11px!important}
+ #dashboard-panel .reference-kpi .kpi-icon{font-size:23px!important}
+ #dashboard-panel .reference-kpi b{font-size:10px!important}
+ #dashboard-panel .reference-kpi strong{font-size:clamp(12px,3.4vw,16px)!important}
+ #dashboard-panel .reference-kpi small{font-size:9px!important}
+ #dashboard-panel .reference-alert-card h2{min-height:36px!important;padding:6px 9px!important;font-size:13px!important}
+ #dashboard-panel .reference-alert-card #dashboard-stock-alerts{gap:4px!important;padding:4px 7px 7px!important;font-size:11px!important}
+ #dashboard-panel .reference-alert-card #dashboard-stock-alerts>*{flex-basis:100%!important;padding:6px 7px!important;font-size:11px!important}
+ #dashboard-panel .reference-stock-table>h2{min-height:44px!important;padding:7px 8px!important;font-size:13px!important}
+ #dashboard-panel .reference-stock-table>h2 button{min-width:72px!important;min-height:30px!important;padding:4px 7px!important;font-size:10px!important}
+ #dashboard-panel .reference-stock-table table{min-width:0!important;table-layout:fixed!important}
+ #dashboard-panel .reference-stock-table th,#dashboard-panel .reference-stock-table td{padding:7px 2px!important;font-size:clamp(8px,2.25vw,10px)!important;line-height:1.18!important;overflow-wrap:anywhere!important}
+ #dashboard-panel .reference-stock-table tr>:nth-child(1){width:6%!important}
+ #dashboard-panel .reference-stock-table tr>:nth-child(2){width:23%!important}
+ #dashboard-panel .reference-stock-table tr>:nth-child(3),
+ #dashboard-panel .reference-stock-table tr>:nth-child(4),
+ #dashboard-panel .reference-stock-table tr>:nth-child(5){width:16%!important}
+ #dashboard-panel .reference-stock-table tr>:nth-child(6){width:23%!important}
+ #dashboard-panel .reference-profit>h2{min-height:42px!important;padding:7px 9px!important;font-size:13px!important}
+ #dashboard-panel .reference-profit-grid{gap:4px!important;padding:6px!important}
+ #dashboard-panel .reference-profit-grid>div{min-height:78px!important;padding:5px 2px!important}
+ #dashboard-panel .reference-profit-grid>div span{font-size:17px!important}
+ #dashboard-panel .reference-profit-grid>div b{font-size:9px!important}
+ #dashboard-panel .reference-profit-grid>div strong{font-size:clamp(11px,3vw,14px)!important}
+ #dashboard-panel .reference-dashboard-actions{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important}
+ #dashboard-panel .reference-dashboard-actions :is(a,button){min-height:78px!important;padding:5px 2px!important;border-radius:10px!important;gap:4px!important}
+ #dashboard-panel .reference-dashboard-actions b{font-size:22px!important}
+ #dashboard-panel .reference-dashboard-actions span{font-size:clamp(8px,2.2vw,10px)!important;line-height:1.15!important}
+ #account-panel{gap:6px!important;padding:7px 8px!important}
+ #account-panel .account-avatar{width:25px!important;height:25px!important;font-size:12px!important}
+ #account-panel #cloud-identity{font-size:9px!important;max-width:75px!important;overflow:hidden!important}
+ #account-panel .sync-details summary{font-size:10px!important}
+ #sync-state{font-size:9px!important;padding:4px 5px!important}
+ #compact-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ #compact-nav #compact-add,#compact-nav #compact-more{display:none!important}
+}
+@media(max-width:370px){
+ #dashboard-panel .reference-dashboard-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #dashboard-panel .reference-dashboard-actions :is(a,button){min-height:68px!important}
+}
+</style>
 </body></html>
 
 
