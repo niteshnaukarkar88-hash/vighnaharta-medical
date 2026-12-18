@@ -3997,7 +3997,8 @@ ledgerResetButton.onclick=async()=>{
   // Employee profiles, attendance, salary records and attendance requests are preserved.
   const collections={
    transactions:collection(db,'transactions'),
-   stockistTransactions:collection(db,'stockistTransactions')
+   stockistTransactions:collection(db,'stockistTransactions'),
+   scanBills:collection(db,'scanBills')
   };
   const settingsRef=resetSettingsRef(uid);
   const [settings,...snapshots]=await Promise.all([getDocFromServer(settingsRef),...Object.values(collections).map(ref=>getDocsFromServer(ref))]);
@@ -4025,7 +4026,7 @@ ledgerResetButton.onclick=async()=>{
    stockistNames,deviceAttendance,
    records:Object.fromEntries(Object.entries(documents).map(([name,rows])=>[name,rows.map(entry=>({id:entry.id,data:entry.data()}))]))
   });
-  const count='जमा-खर्च: '+documents.transactions.length+'\nस्टॉकिस्ट व्यवहार: '+documents.stockistTransactions.length+'\nकर्मचारी माहिती, हजेरी आणि पगार: सुरक्षित ठेवले जातील.';
+  const count='जमा-खर्च / खरेदी-विक्री व्यवहार: '+documents.transactions.length+'\nस्टॉकिस्ट व्यवहार: '+documents.stockistTransactions.length+'\nस्कॅन केलेली खरेदी-विक्री बिले: '+documents.scanBills.length+'\nकर्मचारी माहिती, हजेरी आणि पगार: सुरक्षित ठेवले जातील.';
   preparedReset={uid,settingsRef,entries,settings,stockistNames,keys,count};
   ledgerResetButton.textContent='रीसेटची पुष्टी करा';
   ledgerResetAck.checked=false;
