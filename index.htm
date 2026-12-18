@@ -9095,6 +9095,108 @@ input,select{
 }
 </style>
 
+
+<style id="vighnaharta-ledger-premium-v1">
+/* Ledger entry form: presentation-only styling; form IDs, options and submit behavior remain unchanged. */
+#ledger-panel{
+ background:linear-gradient(145deg,#fffef8 0%,#f0f8f1 100%)!important;
+ color:#153d29!important;border:2px solid #d9bc58!important;border-radius:22px!important;
+ box-shadow:0 6px 0 #003a24,0 12px 22px #002b1b35,inset 0 1px 0 #fff!important;
+ padding:clamp(13px,3vw,24px)!important;
+}
+#ledger-panel>.section-title{
+ color:#fff!important;background:linear-gradient(135deg,#003d26,#078246)!important;
+ border:1px solid #e8c65d!important;border-radius:16px!important;
+ padding:14px 16px!important;text-shadow:0 1px 2px #00331e;
+ box-shadow:0 4px 0 #00321e,inset 0 1px 3px #ffffff60!important;
+}
+#ledger-panel .ledger-page-nav{
+ display:flex!important;flex-wrap:wrap!important;gap:10px!important;margin:12px 0 18px!important;
+}
+#ledger-panel .ledger-page-nav a{
+ flex:1 1 130px!important;text-align:center!important;text-decoration:none!important;
+ padding:12px 14px!important;border-radius:14px!important;
+ color:#fff!important;background:linear-gradient(145deg,#07884a,#00472a)!important;
+ border:1px solid #e7c45b!important;box-shadow:0 4px 0 #00331e,inset 0 1px 2px #ffffff70!important;
+ font-weight:800!important;
+}
+#ledger-panel .ledger-layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:16px!important}
+#ledger-panel #cloud-main-form{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:13px!important;padding:clamp(13px,3vw,21px)!important;
+ background:linear-gradient(145deg,#ffffff,#edf7ef)!important;
+ border:1.5px solid #d7bd62!important;border-radius:19px!important;
+ box-shadow:0 4px 0 #d0dfd2,0 8px 17px #00351d20,inset 0 1px 0 #fff!important;
+ color:#173c2a!important;
+}
+#ledger-panel #cloud-main-form>label,
+#ledger-panel #cloud-main-form .ledger-kind-field{
+ min-width:0!important;display:flex!important;flex-direction:column!important;gap:7px!important;
+ color:#07552f!important;font-weight:800!important;
+}
+#ledger-panel #cloud-main-form .ledger-wide{grid-column:1/-1!important}
+#ledger-panel #cloud-main-form input,
+#ledger-panel #cloud-main-form select{
+ width:100%!important;min-height:47px!important;box-sizing:border-box!important;
+ border:1.5px solid #c7b45d!important;border-radius:12px!important;
+ background:#fff!important;color:#183d2a!important;padding:11px 12px!important;
+ box-shadow:inset 0 2px 4px #123b1b0d!important;font-size:16px!important;
+}
+#ledger-panel #cloud-main-form input:focus,
+#ledger-panel #cloud-main-form select:focus{
+ outline:3px solid #d6f4df!important;border-color:#078347!important;
+}
+#ledger-panel .ledger-kind-pills,#ledger-panel .payment-pills{
+ display:flex!important;gap:8px!important;flex-wrap:wrap!important;
+}
+#ledger-panel .ledger-kind-pills button,
+#ledger-panel .payment-pills button{
+ flex:1 1 75px!important;min-height:43px!important;border-radius:12px!important;
+ background:linear-gradient(145deg,#087e43,#00472a)!important;color:#fff!important;
+ border:1px solid #e7c45b!important;box-shadow:0 3px 0 #00321e,inset 0 1px 2px #ffffff70!important;
+ font-weight:800!important;
+}
+#ledger-panel #cm-submit{
+ grid-column:1/-1!important;min-height:52px!important;border-radius:15px!important;
+ background:linear-gradient(145deg,#ffe995,#d5a42c)!important;color:#183d25!important;
+ border:2px solid #fff0a8!important;box-shadow:0 5px 0 #876114,0 8px 14px #002d1c30,inset 0 2px 3px #fff!important;
+ font-size:17px!important;font-weight:900!important;
+}
+#ledger-panel #cm-cancel{
+ grid-column:1/-1!important;min-height:45px!important;
+ background:linear-gradient(145deg,#eaf4ed,#cbded0)!important;color:#17442c!important;
+}
+#ledger-panel #cm-expense-fields{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;
+ padding:13px!important;border:1px dashed #c8aa4a!important;border-radius:14px!important;
+ background:#fff9e6!important;
+}
+#ledger-panel #cm-expense-fields[hidden]{display:none!important}
+#ledger-panel #cm-linked-label[hidden]{display:none!important}
+#ledger-panel #main-records-page{
+ background:linear-gradient(145deg,#fffef8,#eff8f0)!important;
+ border:1.5px solid #d9bd5d!important;border-radius:18px!important;
+ padding:14px!important;color:#173c2a!important;
+}
+#ledger-panel #main-records-page h3{color:#07552f!important}
+#ledger-panel .search-filters{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;
+}
+#ledger-panel .search-filters label{color:#07552f!important;font-weight:800!important}
+#ledger-panel .ledger-filter-totals .tile{
+ background:linear-gradient(145deg,#087d43,#00492a)!important;color:#fff!important;
+ border:1px solid #e7c45b!important;border-radius:14px!important;
+}
+@media(max-width:520px){
+ #ledger-panel #cloud-main-form{grid-template-columns:minmax(0,1fr)!important;gap:11px!important}
+ #ledger-panel #cloud-main-form .ledger-wide,
+ #ledger-panel #cm-submit,#ledger-panel #cm-cancel{grid-column:1!important}
+ #ledger-panel #cm-expense-fields{grid-template-columns:minmax(0,1fr)!important}
+ #ledger-panel .search-filters{grid-template-columns:minmax(0,1fr)!important}
+ #ledger-panel .ledger-page-nav a{flex-basis:100%!important}
+}
+</style>
+
 </body></html>
 
 
