@@ -1823,10 +1823,10 @@ body{background:#edf6ef!important}
   <section class="reference-chart-card" aria-labelledby="dashboard-trend-title"><h2 id="dashboard-trend-title"><span>▥</span> महिन्यानुसार खरेदी व पेमेंट</h2><div class="reference-legend"><span><i class="legend-purchase"></i> Purchase</span><span><i class="legend-payment"></i> Payment</span><span><i class="legend-due"></i> Outstanding</span></div><div id="dashboard-stock-trend" class="dashboard-stock-trend-bars" aria-live="polite"></div></section>
   <aside class="reference-alert-card" aria-labelledby="dashboard-alerts-title"><h2 id="dashboard-alerts-title">🔔 महत्त्वाच्या सूचना</h2><div id="dashboard-stock-alerts"><p>व्यवहार लोड होत आहेत…</p></div></aside>
  </div>
- <section class="reference-stock-table" id="dashboard-stock-table-card" aria-labelledby="dashboard-stock-table-title"><h2 id="dashboard-stock-table-title">👥 स्टॉकिस्टनिहाय खाते विवरण <button type="button" id="dashboard-stock-expand" aria-expanded="false">सर्व पहा →</button></h2><div class="dashboard-table-scroll"><table><thead><tr><th>#</th><th>स्टॉकिस्टचे नाव</th><th>मागील बाकी</th><th>नवीन खरेदी</th><th>केलेले पेमेंट</th><th>सध्याची बाकी</th><th>Profit/Loss</th></tr></thead><tbody id="dashboard-stock-table-body"><tr><td colspan="7">हिशेब लोड होत आहे…</td></tr></tbody><tfoot id="dashboard-stock-table-foot"></tfoot></table></div></section>
+ <section class="reference-stock-table" id="dashboard-stock-table-card" aria-labelledby="dashboard-stock-table-title"><h2 id="dashboard-stock-table-title">👥 स्टॉकिस्ट खाते विवरण <button type="button" id="dashboard-stock-expand" aria-expanded="false">सर्व पहा →</button></h2><div class="dashboard-table-scroll"><table><thead><tr><th>#</th><th>स्टॉकिस्टचे नाव</th><th>मागील बाकी</th><th>नवीन खरेदी</th><th>केलेले पेमेंट</th><th>सध्याची बाकी</th><th>Profit/Loss</th></tr></thead><tbody id="dashboard-stock-table-body"><tr><td colspan="7">हिशेब लोड होत आहे…</td></tr></tbody><tfoot id="dashboard-stock-table-foot"></tfoot></table></div></section>
  <section class="reference-profit" aria-labelledby="dashboard-profit-title"><h2 id="dashboard-profit-title">📈 Profit &amp; Loss सारांश (या महिन्यात) <label class="dashboard-profit-month-picker">महिना <input id="dashboard-stock-month" type="month" aria-label="डॅशबोर्डसाठी महिना निवडा"></label><small id="dashboard-profit-month-label"></small></h2><div class="reference-profit-grid"><div class="profit-sales"><span>↗</span><b>एकूण विक्री</b><strong id="dashboard-profit-sales">—</strong></div><div class="profit-purchase"><span>🛒</span><b>एकूण खरेदी</b><strong id="dashboard-profit-purchases">—</strong></div><div class="profit-net"><span>▤</span><b>एकूण नफा</b><strong id="dashboard-profit-net">स्टॉक मूल्य नोंदवा</strong></div><div class="profit-status"><b>मागील महिन्याच्या तुलनेत नफा</b><strong id="dashboard-profit-status">तपासणी बाकी</strong></div></div><a href="#combined-finance">मासिक नफा-तोटा तपासा →</a></section>
  <nav class="reference-dashboard-actions" aria-label="डॅशबोर्ड शॉर्टकट"><a href="#stock-records-page"><b>＋</b><span>नवीन खरेदी नोंदवा</span></a><a href="#stock-records-page"><b>▣</b><span>पेमेंट नोंदवा</span></a><a href="#stock-summary"><b>♙</b><span>स्टॉकिस्ट खाते उघडा</span></a><a href="#combined-finance"><b>▥</b><span>रिपोर्ट्स पाहा</span></a><button type="button" id="dashboard-print"><b>⇩</b><span>PDF / Excel डाउनलोड</span></button></nav>
- <div class="reference-dashboard-footer"><span class="footer-check">✓</span><span>डेटा सुरक्षित ठेवा · सर्व आकडे नोंदीनुसार</span><strong>🌿 विघ्नहर्ता मेडिकल, वर्धा</strong></div>
+ <div class="reference-dashboard-footer"><span class="footer-check">✓</span><span class="dashboard-sync-label">सिंक स्थिती:</span><strong id="dashboard-sync-status" role="status" aria-live="polite">Cloud कनेक्शन तपासत आहे…</strong><span class="dashboard-safe-label">डेटा सुरक्षित ठेवा</span></div>
  <div class="dashboard-hidden-legacy" aria-hidden="true"><span id="dashboard-approval-label">हजेरी मंजुरी</span><span id="dashboard-stock-link-label">स्टॉकिस्ट बाकी</span><strong id="sum-income">₹0</strong><strong id="sum-expense">₹0</strong><strong id="sum-cash">₹0</strong><strong id="sum-due">₹0</strong><div id="trend-chart"></div><details id="trend-values"><summary>जमा-खर्च तपशील</summary><div id="trend-values-table"></div></details><p id="trend-state"></p><p id="trend-period"></p><button id="attendance-pending" type="button">हजेरी मंजुरी</button><strong id="dashboard-stock-link-due">—</strong><strong id="dashboard-stock-purchase-copy">₹0</strong><strong id="dashboard-stock-payment-copy">₹0</strong><strong id="dashboard-stock-due-copy">₹0</strong></div>
 </section>
 <section id="combined-finance" class="combined-finance hidden" aria-labelledby="finance-title">
@@ -8116,6 +8116,47 @@ document.getElementById('medical-account-toggle').addEventListener('click',event
  #dashboard-panel.reference-dashboard .reference-profit-grid>div strong{font-size:clamp(11px,3vw,14px)!important}
 }
 </style>
+
+<style id="vighnaharta-reference-polish-v4">
+/* Match the supplied reference while keeping existing live data and controls intact. */
+#dashboard-panel.reference-dashboard .reference-dashboard-chart-alerts{display:block!important;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important}
+#dashboard-panel.reference-dashboard .reference-chart-card,#dashboard-panel.reference-dashboard #dashboard-stock-trend{display:none!important;width:0!important;height:0!important;min-height:0!important;max-height:0!important;margin:0!important;padding:0!important}
+#dashboard-panel.reference-dashboard .reference-alert-card{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;min-height:54px!important;padding:7px 12px!important;border:1px solid #f1cf55!important;border-radius:13px!important;background:#ffedaa!important;box-shadow:0 3px 9px #9c791d20!important}
+#dashboard-panel.reference-dashboard .reference-alert-card h2{display:flex!important;align-items:center!important;flex:0 0 auto!important;margin:0!important;padding:0!important;background:transparent!important;color:#a23808!important;font-size:clamp(12px,1.7vw,17px)!important;white-space:nowrap!important}
+#dashboard-panel.reference-dashboard #dashboard-stock-alerts{display:flex!important;align-items:center!important;flex:1 1 auto!important;gap:7px!important;min-width:0!important;margin:0!important;padding:0!important;background:transparent!important}
+#dashboard-panel.reference-dashboard #dashboard-stock-alerts .dashboard-alert-item{flex:1 1 220px!important;min-width:0!important;margin:0!important;padding:4px 5px!important;border:0!important;background:transparent!important;color:#171d18!important;font-size:clamp(10px,1.35vw,14px)!important;line-height:1.25!important;overflow-wrap:anywhere!important}
+#dashboard-panel.reference-dashboard #dashboard-stock-alerts .dashboard-alert-item strong{display:inline!important;margin-right:5px!important;color:#8e2c06!important}
+#dashboard-panel.reference-dashboard #dashboard-stock-table-title{font-size:clamp(16px,2.3vw,22px)!important}
+#dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll{overflow-x:hidden!important}
+#dashboard-panel.reference-dashboard #dashboard-stock-table-card table{width:100%!important;min-width:0!important;table-layout:fixed!important}
+#dashboard-panel.reference-dashboard #dashboard-stock-table-card tr>:nth-child(7){display:none!important}
+#dashboard-panel.reference-dashboard #dashboard-stock-table-card th,
+#dashboard-panel.reference-dashboard #dashboard-stock-table-card td{font-variant-numeric:tabular-nums!important;opacity:1!important;visibility:visible!important}
+#dashboard-panel.reference-dashboard .dashboard-profit-month-picker{margin-left:auto!important}
+#dashboard-panel.reference-dashboard .dashboard-profit-month-picker input{border-radius:24px!important;text-align:center!important}
+#dashboard-panel.reference-dashboard .reference-dashboard-footer{display:flex!important;align-items:center!important;gap:9px!important;min-height:54px!important;padding:7px 12px!important;border-radius:15px!important;background:#d8f3d7!important;color:#102d18!important}
+#dashboard-panel.reference-dashboard .reference-dashboard-footer .dashboard-sync-label{font-weight:850!important;white-space:nowrap!important}
+#dashboard-panel.reference-dashboard #dashboard-sync-status{margin:0!important;color:#102d18!important;font-size:clamp(10px,1.4vw,14px)!important;font-weight:900!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#dashboard-panel.reference-dashboard .reference-dashboard-footer .dashboard-safe-label{margin-left:auto!important;color:#075d31!important;font-weight:900!important;white-space:nowrap!important}
+@media(max-width:600px){
+ #dashboard-panel.reference-dashboard .reference-alert-card{min-height:44px!important;gap:5px!important;padding:5px 7px!important}
+ #dashboard-panel.reference-dashboard .reference-alert-card h2{font-size:10px!important}
+ #dashboard-panel.reference-dashboard #dashboard-stock-alerts{gap:2px!important}
+ #dashboard-panel.reference-dashboard #dashboard-stock-alerts .dashboard-alert-item{flex-basis:100%!important;padding:2px!important;font-size:9px!important}
+ #dashboard-panel.reference-dashboard #dashboard-stock-alerts .dashboard-alert-item strong{margin-right:3px!important}
+ #dashboard-panel.reference-dashboard #dashboard-stock-table-title{font-size:13px!important}
+ #dashboard-panel.reference-dashboard .reference-dashboard-footer{gap:5px!important;min-height:42px!important;padding:5px 7px!important}
+ #dashboard-panel.reference-dashboard .footer-check{width:25px!important;height:25px!important;font-size:17px!important}
+ #dashboard-panel.reference-dashboard .reference-dashboard-footer .dashboard-sync-label{font-size:9px!important}
+ #dashboard-panel.reference-dashboard #dashboard-sync-status{font-size:9px!important}
+ #dashboard-panel.reference-dashboard .reference-dashboard-footer .dashboard-safe-label{font-size:9px!important}
+ .app-header .header-date,.app-header .workspace-view-control,.app-header #medical-theme-toggle{display:none!important}
+ .app-header .header-inner{justify-content:space-between!important}
+}
+</style>
+<script id="vighnaharta-dashboard-sync-mirror">
+(()=>{const source=document.getElementById('sync-state'),target=document.getElementById('dashboard-sync-status');if(!source||!target)return;const copy=()=>{target.textContent=(source.textContent||'Cloud स्थिती उपलब्ध नाही').trim();target.dataset.state=source.dataset.state||'unknown'};copy();new MutationObserver(copy).observe(source,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['data-state']})})();
+</script>
 </body></html>
 
 
