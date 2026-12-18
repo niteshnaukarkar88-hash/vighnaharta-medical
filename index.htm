@@ -9197,6 +9197,49 @@ input,select{
 }
 </style>
 
+
+<style id="vighnaharta-stockist-premium-ui-v1">
+/* Stockist module: presentation-only polish; preserve all existing fields and handlers. */
+#stock-summary{position:relative;overflow:hidden;border-radius:22px}
+#stock-summary>.section-title{display:flex;align-items:center;gap:10px;padding-bottom:13px;border-bottom:1px solid rgba(212,175,85,.32)}
+#stock-summary>label{display:block;margin:14px 0 6px;font-weight:700;color:var(--medical-ink,#e8f5ee)}
+#stock-summary>#month-filter{width:min(100%,260px);min-height:46px;border:1px solid rgba(212,175,85,.55);border-radius:12px;padding:10px 12px}
+#stock-summary>.cards{gap:12px;margin:16px 0}
+#stock-summary>.cards .tile{min-height:94px;padding:15px;border:1px solid rgba(212,175,85,.38);border-radius:17px;background:linear-gradient(145deg,#075b3c,#073d30);box-shadow:inset 0 1px 0 #ffffff24,0 4px 0 #042b21,0 9px 18px #001b1433;color:#f5fff8}
+#stock-summary>.cards .tile strong{font-size:clamp(19px,4vw,27px);letter-spacing:.2px;color:#f4d58a}
+#supplier-balances-title{margin:0 0 12px;color:#f2d48b;font-size:clamp(16px,3.8vw,20px)}
+#stock-summary .supplier-balances{margin:16px 0;padding:16px;border:1px solid rgba(212,175,85,.38);border-radius:18px;background:linear-gradient(145deg,#073e2e,#092d25);box-shadow:inset 0 1px 0 #ffffff18,0 5px 14px #001b1433}
+#supplier-balances-list{display:grid;gap:8px;min-width:0}
+#supplier-balances-list>*{min-width:0;overflow-wrap:anywhere}
+#stock-monthly-account{margin-top:16px;padding:17px;border:1px solid rgba(212,175,85,.38);border-radius:18px;background:linear-gradient(145deg,#0a4936,#082f28);color:#f2fff7}
+#stock-monthly-account>h3{margin:0 0 13px;color:#f2d48b}
+#stock-monthly-account>label{display:block;margin:8px 0 6px;font-weight:700}
+#stock-monthly-name{width:100%;max-width:100%;min-height:46px;padding:10px 12px;border:1px solid #caa85e;border-radius:12px;background:#f8fff9;color:#173b2d}
+#stock-monthly-values{gap:9px;margin-top:13px}
+#stock-monthly-values .tile{border:1px solid rgba(212,175,85,.42);border-radius:14px;background:linear-gradient(145deg,#f5e7bd,#fff9e9);color:#244735;box-shadow:0 3px 0 #a88a4b}
+#stock-monthly-payment{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px;padding:16px;border:1px solid #d5b66c;border-radius:17px;background:linear-gradient(145deg,#fff8e7,#f0e3bd);color:#234432}
+#stock-monthly-payment h4{color:#155b3c}
+#stock-monthly-payment label{min-width:0;font-weight:700}
+#stock-monthly-payment input{width:100%;min-width:0;min-height:43px;margin-top:5px;border:1px solid #c4a75f;border-radius:10px;padding:9px;background:#fff}
+#stock-monthly-payment button{grid-column:1/-1;min-height:46px;border:1px solid #e6c879;border-radius:12px;background:linear-gradient(135deg,#087747,#064a35);color:#fff;font-weight:800;box-shadow:0 4px 0 #043b2a}
+#stock-monthly-payment .ledger-wide{grid-column:1/-1}
+#stock-summary .ledger-page-nav{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+#stock-summary .ledger-page-nav a{flex:1 1 145px;text-align:center;padding:12px;border:1px solid rgba(212,175,85,.55);border-radius:13px;background:linear-gradient(145deg,#0a6544,#08432f);color:#fff;text-decoration:none;font-weight:700;box-shadow:0 3px 0 #032e21}
+@media(max-width:600px){
+ #stock-summary{padding:14px!important}
+ #stock-summary>.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #stock-summary>.cards .tile{padding:12px;min-height:88px;font-size:13px}
+ #stock-summary>.cards .tile:last-child{grid-column:1/-1}
+ #stock-monthly-payment{grid-template-columns:1fr}
+ #stock-monthly-payment .ledger-wide,#stock-monthly-payment button{grid-column:1}
+ #stock-summary .ledger-page-nav a{flex-basis:calc(50% - 9px);font-size:13px}
+}
+[data-medical-theme="light"] #stock-summary>.cards .tile{background:linear-gradient(145deg,#e0f4e8,#fff8e7);color:#174d35}
+[data-medical-theme="light"] #stock-summary>.cards .tile strong{color:#956d19}
+[data-medical-theme="light"] #stock-monthly-account{background:linear-gradient(145deg,#e6f5eb,#fff8e8);color:#214a35}
+[data-medical-theme="light"] #stock-monthly-account>h3{color:#805e18}
+</style>
+
 </body></html>
 
 
