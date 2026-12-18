@@ -8622,6 +8622,55 @@ document.getElementById('medical-account-toggle').addEventListener('click',event
   window.addEventListener('hashchange',()=>queueMicrotask(apply));
 })();
 </script>
+
+<style id="vighnaharta-reference-header-v1">
+.app-header{background:linear-gradient(105deg,#007b32 0%,#009b42 100%)!important;color:#fff!important;border:0!important;box-shadow:0 3px 12px #003d1c35!important}
+.app-header .header-inner{min-height:92px!important;height:auto!important;padding:10px 16px!important;gap:10px!important}
+.app-header .brand{gap:12px!important;color:#fff!important;min-width:0}
+.app-header .brand-mark{width:62px!important;height:62px!important;flex:0 0 62px!important;border-radius:50%!important;background:#fff!important;border:4px solid #20e56c!important;box-shadow:0 0 0 3px #ffffff55,0 3px 12px #003c1b55!important}
+.app-header .brand-mark:before,.app-header .brand-mark:after{background:#07883b!important;border-radius:2px!important}
+.app-header .brand-mark:before{width:34px!important;height:10px!important}
+.app-header .brand-mark:after{width:10px!important;height:34px!important}
+.app-header .brand strong{color:#fff!important;font-size:clamp(18px,4.5vw,27px)!important;line-height:1.15!important;letter-spacing:0!important}
+.app-header .brand small{color:#e8fff0!important;font-size:clamp(12px,3vw,16px)!important;font-weight:650!important;margin-top:3px!important}
+.app-header .header-preferences{gap:8px!important}
+.app-header .language-control select{border:2px solid #c8f5d6!important;border-radius:24px!important;padding:9px 12px!important;min-height:42px!important;font-size:14px!important}
+.app-header #header-more{order:5!important;color:#fff!important}
+.app-header #medical-account-toggle{order:4!important;background:transparent!important;color:#fff!important;border:2px solid #d8ffe5!important;font-size:25px!important}
+.app-header #medical-theme-toggle{display:none!important}
+.app-header #vighnaharta-header-notifications{order:3;width:46px;height:46px;position:relative;display:grid;place-items:center;border:0;background:transparent;color:#fff;font-size:29px;line-height:1;padding:0}
+.app-header #vighnaharta-header-notifications:focus-visible{outline:2px solid white;outline-offset:3px;border-radius:50%}
+@media(max-width:540px){
+ .app-header .header-inner{min-height:88px!important;padding:9px 10px!important;gap:7px!important}
+ .app-header .brand{gap:9px!important}
+ .app-header .brand-mark{width:54px!important;height:54px!important;flex-basis:54px!important}
+ .app-header .brand-mark:before{width:30px!important;height:9px!important}
+ .app-header .brand-mark:after{width:9px!important;height:30px!important}
+ .app-header .header-preferences{gap:5px!important}
+ .app-header .language-control select{max-width:104px!important;padding:8px 8px!important;font-size:13px!important}
+ .app-header #vighnaharta-header-notifications{width:35px;height:40px;font-size:24px}
+ .app-header #medical-account-toggle{width:39px!important;height:39px!important;font-size:21px!important}
+ .app-header #header-more{width:36px!important;height:40px!important}
+}
+</style>
+<script id="vighnaharta-reference-header-v1-script">
+(function(){
+ const prefs=document.querySelector('.app-header .header-preferences');
+ const account=document.getElementById('medical-account-toggle');
+ if(!prefs||!account||document.getElementById('vighnaharta-header-notifications'))return;
+ const bell=document.createElement('button');
+ bell.type='button';bell.id='vighnaharta-header-notifications';
+ bell.setAttribute('aria-label','View important notices');
+ bell.title='View important notices';bell.textContent='♧';
+ bell.addEventListener('click',function(){
+   const target=document.getElementById('dashboard-alerts-title')||document.getElementById('dashboard-stock-alerts');
+   if(target){target.scrollIntoView({behavior:'smooth',block:'center'});}
+   else {const dashboard=document.getElementById('dashboard-panel');if(dashboard)dashboard.scrollIntoView({behavior:'smooth',block:'start'});}
+ });
+ prefs.insertBefore(bell,account);
+})();
+</script>
+
 </body></html>
 
 
