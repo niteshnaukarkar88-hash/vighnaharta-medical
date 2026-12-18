@@ -9021,6 +9021,80 @@ input,select{
 }
 </style>
 
+
+<style id="vighnaharta-dashboard-live-color-fix-v3">
+/* Explicit live dashboard selectors: override legacy per-card colors without changing data or logic. */
+#dashboard-panel .reference-dashboard-kpis>.reference-kpi,
+#dashboard-panel .reference-dashboard-kpis>.reference-kpi.purchase,
+#dashboard-panel .reference-dashboard-kpis>.reference-kpi.payment,
+#dashboard-panel .reference-dashboard-kpis>.reference-kpi.due{
+ background:linear-gradient(145deg,#07934b 0%,#006235 58%,#004326 100%)!important;
+ color:#fff!important;border:2px solid #e8c85e!important;border-radius:19px!important;
+ box-shadow:0 5px 0 #00351f,0 9px 16px #002b1b45,inset 0 2px 5px #ffffff70!important;
+}
+#dashboard-panel .reference-kpi b,#dashboard-panel .reference-kpi strong,
+#dashboard-panel .reference-kpi small,#dashboard-panel .reference-kpi .kpi-icon{
+ color:#fff!important;
+}
+#dashboard-panel .reference-stock-table,
+#dashboard-panel .reference-profit{
+ background:linear-gradient(145deg,#fffef8,#eff8f1)!important;
+ border:2px solid #d9bd59!important;border-radius:20px!important;
+ box-shadow:0 5px 0 #c5d8c9,0 9px 18px #00351d30!important;
+}
+#dashboard-panel .reference-stock-table>h2,
+#dashboard-panel .reference-profit>h2{
+ background:linear-gradient(135deg,#00472b,#008044)!important;
+ color:#fff!important;border:1px solid #f0d16b!important;
+ border-radius:14px 14px 0 0!important;
+}
+#dashboard-panel .reference-stock-table>h2 button,
+#dashboard-panel .reference-profit>a{
+ background:linear-gradient(145deg,#ffe995,#d6a52e)!important;
+ color:#173b24!important;border:1px solid #fff0a6!important;
+}
+#dashboard-panel .reference-stock-table table thead th{
+ background:#d8f2df!important;color:#07552f!important;
+}
+#dashboard-panel .reference-stock-table table tfoot td{
+ background:#c4efd3!important;color:#07552f!important;font-weight:900!important;
+}
+#dashboard-panel .reference-stock-table table tbody tr:nth-child(even) td{
+ background:#f0faf2!important;
+}
+#dashboard-panel .reference-profit-grid>.profit-sales,
+#dashboard-panel .reference-profit-grid>.profit-purchase,
+#dashboard-panel .reference-profit-grid>.profit-net,
+#dashboard-panel .reference-profit-grid>.profit-status{
+ background:linear-gradient(145deg,#078a48 0%,#00532f 68%,#003c25 100%)!important;
+ color:#fff!important;border:2px solid #e5c35b!important;border-radius:17px!important;
+ box-shadow:0 4px 0 #00331e,0 7px 13px #002b1b35,inset 0 2px 4px #ffffff60!important;
+}
+#dashboard-panel .reference-profit-grid b,
+#dashboard-panel .reference-profit-grid strong,
+#dashboard-panel .reference-profit-grid span{color:#fff!important}
+#dashboard-panel .reference-profit-grid>.profit-net strong{font-size:clamp(17px,4vw,23px)!important}
+#dashboard-panel .reference-dashboard-actions>a,
+#dashboard-panel .reference-dashboard-actions>button{
+ background:linear-gradient(145deg,#078f4b 0%,#005b34 65%,#003d26 100%)!important;
+ color:#fff!important;border:2px solid #e7c65d!important;border-radius:16px!important;
+ box-shadow:0 5px 0 #00331e,0 8px 14px #002b1b40,inset 0 2px 4px #ffffff65!important;
+}
+#dashboard-panel .reference-dashboard-actions>a b,
+#dashboard-panel .reference-dashboard-actions>a span,
+#dashboard-panel .reference-dashboard-actions>button b,
+#dashboard-panel .reference-dashboard-actions>button span{color:#fff!important}
+#dashboard-panel .reference-dashboard-footer{
+ background:linear-gradient(145deg,#e3f9e9,#c5efd3)!important;
+ color:#07552f!important;border:1px solid #9bd4ae!important;
+}
+@media(max-width:600px){
+ #dashboard-panel .reference-dashboard-kpis>.reference-kpi{min-height:116px!important}
+ #dashboard-panel .reference-profit-grid{gap:8px!important}
+ #dashboard-panel .reference-dashboard-actions{gap:8px!important}
+}
+</style>
+
 </body></html>
 
 
