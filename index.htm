@@ -8025,6 +8025,40 @@ document.getElementById('medical-account-toggle').addEventListener('click',event
  #dashboard-panel .reference-dashboard-actions :is(a,button){min-height:68px!important}
 }
 </style>
+
+<style id="vighnaharta-dashboard-reference-override-v2">
+/* Higher-specificity final mobile layout overrides for existing legacy dashboard rules. */
+#dashboard-panel.reference-dashboard #dashboard-stock-trend,
+#dashboard-panel.reference-dashboard .reference-chart-card{display:none!important;visibility:hidden!important;height:0!important;min-height:0!important;max-height:0!important;overflow:hidden!important}
+#dashboard-panel.reference-dashboard .reference-dashboard-chart-alerts{display:block!important;width:100%!important;height:auto!important;min-height:0!important}
+#dashboard-panel.reference-dashboard .reference-alert-card{display:block!important;width:100%!important;max-width:none!important;min-height:0!important;max-height:none!important}
+#dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll{width:100%!important;max-width:100%!important;max-height:420px!important;overflow-x:hidden!important;overflow-y:auto!important}
+#dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll table{display:table!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important}
+#dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll tr>:nth-child(7){display:none!important}
+#dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll th,
+#dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll td{display:table-cell!important;box-sizing:border-box!important;min-width:0!important;max-width:none!important;padding:8px 4px!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;font-size:clamp(9px,1.25vw,13px)!important;font-variant-numeric:tabular-nums!important;color:#14251b!important;opacity:1!important;text-shadow:none!important}
+#dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll tr>:nth-child(1){width:6%!important}
+#dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll tr>:nth-child(2){width:23%!important;text-align:left!important}
+#dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll tr>:nth-child(3),
+#dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll tr>:nth-child(4),
+#dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll tr>:nth-child(5){width:17%!important}
+#dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll tr>:nth-child(6){width:20%!important}
+#dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll thead th{position:static!important;background:#dff3df!important;color:#14251b!important}
+#dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll tbody td{background:#fff!important;color:#14251b!important}
+#dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll tbody td:nth-child(6){background:#e3f5e7!important;color:#075d32!important;font-weight:900!important}
+#dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll tfoot td{background:#d2f4dc!important;color:#075a2c!important;font-weight:950!important}
+@media(max-width:600px){
+ #dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll{max-height:360px!important;overflow-x:hidden!important}
+ #dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll th,
+ #dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll td{padding:6px 2px!important;font-size:clamp(8px,2.15vw,10px)!important;line-height:1.18!important}
+ #dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll tr>:nth-child(1){width:6%!important}
+ #dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll tr>:nth-child(2){width:23%!important}
+ #dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll tr>:nth-child(3),
+ #dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll tr>:nth-child(4),
+ #dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll tr>:nth-child(5){width:17%!important}
+ #dashboard-panel.reference-dashboard #dashboard-stock-table-card .dashboard-table-scroll tr>:nth-child(6){width:20%!important}
+}
+</style>
 </body></html>
 
 
