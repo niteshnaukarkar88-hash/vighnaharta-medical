@@ -3993,21 +3993,20 @@ ledgerResetButton.onclick=async()=>{
  ledgerResetStatus.textContent='सर्व्हरवरील नोंदी तपासत आहे…';
  try{
   if(!preparedReset||preparedReset.uid!==uid){
+  // This reset is limited to financial transactions and stockist ledger only.
+  // Employee profiles, attendance, salary records and attendance requests are preserved.
   const collections={
    transactions:collection(db,'transactions'),
-   stockistTransactions:collection(db,'stockistTransactions'),
-   attendance:collection(db,'attendanceAccounts',uid,'records'),
-   salaryPayments:collection(db,'attendanceAccounts',uid,'salaryPayments'),
-   attendanceRequests:collection(db,'attendanceRequests')
+   stockistTransactions:collection(db,'stockistTransactions')
   };
   const settingsRef=resetSettingsRef(uid);
   const [settings,...snapshots]=await Promise.all([getDocFromServer(settingsRef),...Object.values(collections).map(ref=>getDocsFromServer(ref))]);
   if([settings,...snapshots].some(snap=>snap.metadata.hasPendingWrites))throw Error('सिंक पूर्ण झाल्यावर पुन्हा प्रयत्न करा.');
   const documents=Object.fromEntries(Object.keys(collections).map((name,i)=>[
-   name,snapshots[i].docs.filter(entry=>name!=='attendance'||isResetAttendanceKey(entry.data().key,uid))
+   name,snapshots[i].docs
   ]));
   const entries=Object.values(documents).flat();
-  const deviceAttendance=localAttendanceEntries().filter(([key])=>isResetAttendanceKey(key,uid));
+  const deviceAttendance=[];
   if(!entries.length&&!deviceAttendance.length){
    ledgerResetStatus.textContent='रीसेट करण्यासाठी जुन्या नोंदी नाहीत.';return;
   }
@@ -4018,7 +4017,7 @@ ledgerResetButton.onclick=async()=>{
    const name=String(entry.data().name??'').trim();
    if(name)names.set(name.toLocaleLowerCase('en-IN'),name);
   }
-  const keys=[...new Set([...(previous.attendanceKeys??[]),...documents.attendance.map(d=>d.data().key),...deviceAttendance.map(([key])=>key)])];
+  const keys=[...(previous.attendanceKeys??[])];
   const stockistNames=[...names.values()];
   if(!owner||user?.uid!==uid)return;
   downloadLedgerResetBackup({
@@ -4026,7 +4025,7 @@ ledgerResetButton.onclick=async()=>{
    stockistNames,deviceAttendance,
    records:Object.fromEntries(Object.entries(documents).map(([name,rows])=>[name,rows.map(entry=>({id:entry.id,data:entry.data()}))]))
   });
-  const count=Object.entries(documents).map(([name,rows],i)=>['जमा-खर्च','स्टॉकिस्ट व्यवहार','हजेरी व पगार नोंदी','पगार पेमेंट','हजेरी विनंत्या'][i]+': '+rows.length).join('\n');
+  const count='जमा-खर्च: '+documents.transactions.length+'\nस्टॉकिस्ट व्यवहार: '+documents.stockistTransactions.length+'\nकर्मचारी माहिती, हजेरी आणि पगार: सुरक्षित ठेवले जातील.';
   preparedReset={uid,settingsRef,entries,settings,stockistNames,keys,count};
   ledgerResetButton.textContent='रीसेटची पुष्टी करा';
   ledgerResetAck.checked=false;
