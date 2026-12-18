@@ -8678,6 +8678,87 @@ document.getElementById('medical-account-toggle').addEventListener('click',event
 .app-header #vighnaharta-header-notifications{font-size:0!important}
 .app-header #vighnaharta-header-notifications:before{content:"";display:block;width:25px;height:25px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2Zm6-6V11a6 6 0 0 0-5-5.91V4a1 1 0 0 0-2 0v1.09A6 6 0 0 0 6 11v5l-2 2v1h16v-1l-2-2Z'/%3E%3C/svg%3E") center/contain no-repeat}
 </style>
+
+<style id="vighnaharta-transaction-demo-theme-v1">
+/* Reference-inspired green dashboard styling; presentation only, no data logic changes */
+#ledger-panel,#stock-summary,#stock-panel,#attendance-panel,#period-report,#combined-finance{
+ background:linear-gradient(180deg,#ffffff 0%,#f5fff8 100%)!important;
+ border:1px solid #ccebd8!important;border-radius:24px!important;
+ box-shadow:0 8px 24px rgba(0,105,48,.12)!important;
+ padding:clamp(12px,3vw,22px)!important;margin:18px auto!important;
+}
+#ledger-panel>.section-title,#stock-panel>.section-title,
+#stock-summary>h2,#attendance-panel .section-title,#report-title,
+#combined-finance .section-title{
+ background:linear-gradient(110deg,#007b36,#00a64b)!important;color:#fff!important;
+ border:0!important;border-radius:17px!important;padding:17px 18px!important;
+ box-shadow:0 5px 14px rgba(0,110,49,.2)!important;
+}
+#ledger-panel .ledger-page-nav,#stock-summary .ledger-page-nav,#stock-panel .ledger-page-nav{
+ display:flex!important;flex-wrap:wrap!important;gap:9px!important;margin:12px 0 16px!important;
+}
+#ledger-panel .ledger-page-nav a,#stock-summary .ledger-page-nav a,#stock-panel .ledger-page-nav a{
+ background:#fff!important;color:#006b34!important;border:1px solid #a8dfbd!important;
+ border-radius:999px!important;padding:10px 15px!important;font-weight:750!important;
+ box-shadow:0 2px 7px rgba(0,90,40,.08)!important;text-decoration:none!important;
+}
+#ledger-panel .ledger-layout{display:block!important}
+#ledger-panel #cloud-main-form,#stock-summary .ledger-form,#stock-panel .ledger-form{
+ background:#f8fffa!important;border:1px solid #c6e8d2!important;border-radius:19px!important;
+ padding:14px!important;box-shadow:0 4px 14px rgba(0,90,40,.07)!important;
+}
+#ledger-panel .ledger-form label,#stock-summary label,#stock-panel .ledger-form label{
+ color:#155b35!important;font-weight:750!important;gap:7px!important;
+}
+#ledger-panel input,#ledger-panel select,#ledger-panel textarea,
+#stock-summary input,#stock-summary select,#stock-panel input,#stock-panel select,
+#attendance-panel input,#attendance-panel select,#period-report input,#period-report select{
+ background:#fff!important;color:#173b2a!important;border:1px solid #b8d9c4!important;
+ border-radius:12px!important;min-height:44px!important;box-shadow:inset 0 1px 2px #003c1710!important;
+}
+#ledger-panel .ledger-kind-pills button,#ledger-panel .payment-pills button{
+ border-radius:14px!important;border:1px solid #b6dfc5!important;min-height:46px!important;
+ font-weight:800!important;box-shadow:0 3px 8px rgba(0,80,35,.08)!important;
+}
+#ledger-panel button:not(.secondary),#stock-summary button:not(.secondary),#stock-panel button:not(.secondary){
+ background:linear-gradient(110deg,#00a94f,#007b39)!important;color:#fff!important;
+ border:0!important;border-radius:14px!important;font-weight:800!important;
+ box-shadow:0 4px 10px rgba(0,120,50,.18)!important;
+}
+#stock-summary .cards,#stock-panel .cards,#ledger-panel .ledger-filter-totals{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important;
+}
+#stock-summary .tile,#stock-panel .tile,#ledger-panel .ledger-filter-totals .tile{
+ background:linear-gradient(145deg,#eafff1,#fff)!important;border:1px solid #bce6ca!important;
+ border-radius:17px!important;padding:15px!important;color:#155b35!important;
+ box-shadow:0 4px 12px rgba(0,100,45,.09)!important;font-weight:750!important;
+}
+#stock-summary .tile strong,#stock-panel .tile strong,#ledger-panel .tile strong{
+ display:block!important;color:#007b3a!important;font-size:clamp(19px,4.8vw,25px)!important;margin-top:8px!important;
+}
+#stock-summary .supplier-balances,#stock-summary #stock-monthly-account{
+ background:#fff!important;border:1px solid #c7e8d2!important;border-radius:18px!important;
+ padding:13px!important;margin-top:15px!important;
+}
+#stock-summary h3,#stock-panel h3{color:#075f31!important}
+#ledger-panel #cm-list,#stock-panel #stock-records-list{
+ border-radius:15px!important;overflow:hidden!important;
+}
+#ledger-panel .ledger-filter-totals{margin:14px 0!important}
+#ledger-panel .demo-actions,#stock-summary .demo-actions{display:flex;flex-wrap:wrap;gap:9px}
+@media(max-width:600px){
+ #ledger-panel,#stock-summary,#stock-panel,#attendance-panel,#period-report,#combined-finance{
+  margin:12px 7px!important;padding:11px!important;border-radius:20px!important;
+ }
+ #ledger-panel>.section-title,#stock-panel>.section-title,#stock-summary>h2,#attendance-panel .section-title,#report-title{
+  padding:14px!important;font-size:clamp(17px,4.5vw,21px)!important;
+ }
+ #ledger-panel #cloud-main-form{grid-template-columns:1fr!important;gap:10px!important}
+ #ledger-panel .ledger-wide{grid-column:1/-1!important}
+ #stock-summary .cards,#stock-panel .cards,#ledger-panel .ledger-filter-totals{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #ledger-panel .ledger-page-nav a,#stock-summary .ledger-page-nav a,#stock-panel .ledger-page-nav a{font-size:13px!important;padding:9px 12px!important}
+}
+</style>
 </body></html>
 
 
