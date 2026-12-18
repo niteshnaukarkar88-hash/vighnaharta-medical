@@ -1662,6 +1662,44 @@ button.primary,.btn-primary,.login-btn{background:linear-gradient(145deg,#f3d783
 input,select,textarea{border-radius:10px}
 @media(max-width:600px){.card,.stat-card,.dashboard-card,.module-card,.menu-card{border-radius:14px}.container,.main-content{padding-left:12px;padding-right:12px}}
 </style>
+
+<style id="vighnaharta-ledger-compact-v19">
+/* V19: compact mobile transaction form; presentation only */
+#cloud-main-form{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ gap:10px!important;
+ align-items:start!important;
+}
+#cloud-main-form>label:has(#cm-date){grid-column:1!important;grid-row:1!important;min-width:0!important}
+#cloud-main-form>.ledger-kind-field{grid-column:2!important;grid-row:1!important;min-width:0!important}
+#cloud-main-form>label:has(#cm-note){grid-column:1!important;grid-row:2!important;min-width:0!important}
+#cloud-main-form>label:has(#cm-amount){grid-column:2!important;grid-row:2!important;min-width:0!important}
+#cloud-main-form>label:has(#cm-mode){grid-column:1/-1!important;grid-row:3!important;min-width:0!important}
+#cloud-main-form>#cm-expense-fields{grid-column:1/-1!important;grid-row:4!important}
+#cloud-main-form>#cm-submit{grid-column:1/-1!important;grid-row:5!important;width:100%!important}
+#cloud-main-form>#cm-cancel{grid-column:1/-1!important;grid-row:6!important}
+#cloud-main-form .ledger-kind-pills,
+#cloud-main-form .payment-pills{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+#cloud-main-form .payment-pills{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#cloud-main-form .ledger-kind-pills button,
+#cloud-main-form .payment-pills button{min-width:0!important;padding:11px 6px!important}
+#cloud-main-form input,#cloud-main-form select{width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#cloud-main-form>label{min-width:0!important}
+@media(max-width:520px){
+ #cloud-main-form{gap:8px!important}
+ #cloud-main-form>label,#cloud-main-form .ledger-kind-field{padding:9px!important}
+ #cloud-main-form input,#cloud-main-form select{font-size:14px!important;padding:10px 8px!important}
+}
+@media(max-width:350px){
+ #cloud-main-form{grid-template-columns:minmax(0,1fr)!important}
+ #cloud-main-form>label:has(#cm-date),#cloud-main-form>.ledger-kind-field,
+ #cloud-main-form>label:has(#cm-note),#cloud-main-form>label:has(#cm-amount),
+ #cloud-main-form>label:has(#cm-mode),#cloud-main-form>#cm-expense-fields,
+ #cloud-main-form>#cm-submit,#cloud-main-form>#cm-cancel{grid-column:1!important}
+}
+</style>
+
 </head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
