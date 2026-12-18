@@ -8901,7 +8901,16 @@ document.getElementById('medical-account-toggle').addEventListener('click',event
   #compact-nav [aria-hidden]{font-size:21px!important}
 }
 </style>
-</body></html>
+<style id="emerald-v17-mobile-menu-cleanup">
+@media (max-width:849px), (pointer:coarse) and (max-width:1100px){
+  /* Mobile already has a More control in the bottom navigation. */
+  #vh3d-launcher,#vh3d-menu{display:none!important}
+  #compact-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+  #compact-nav #compact-more{display:grid!important;position:static!important;inset:auto!important;transform:none!important;width:auto!important;height:auto!important;min-height:52px!important;border-radius:10px!important;background:transparent!important;box-shadow:none!important;color:#fff!important}
+  .app-header #header-more:after{content:none!important;display:none!important}
+  .app-header #header-more:before{content:"☰"!important}
+}
+</style></body></html>
 
 
 
