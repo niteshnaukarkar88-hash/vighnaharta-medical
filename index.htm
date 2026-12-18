@@ -8378,6 +8378,44 @@ document.getElementById('medical-account-toggle').addEventListener('click',event
  #dashboard-panel.reference-dashboard .reference-profit-grid>div strong{font-size:clamp(15px,4vw,21px)!important}
 }
 </style>
+
+<style id="vighnaharta-yellow-alert-height-v11">
+/* Compact yellow important-notices box: fit its height to the actual notice content. */
+#dashboard-panel.reference-dashboard .reference-dashboard-chart-alerts{
+ display:block!important;box-sizing:border-box!important;width:100%!important;
+ height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:visible!important;
+}
+#dashboard-panel.reference-dashboard aside.reference-alert-card{
+ display:block!important;box-sizing:border-box!important;
+ width:100%!important;height:auto!important;min-height:0!important;
+ max-height:none!important;flex:none!important;align-self:start!important;
+ margin:0!important;padding:8px 10px!important;overflow:visible!important;
+}
+#dashboard-panel.reference-dashboard aside.reference-alert-card>h2{
+ display:block!important;width:auto!important;height:auto!important;
+ min-height:0!important;margin:0 0 5px!important;padding:0!important;
+ font-size:14px!important;line-height:1.2!important;
+}
+#dashboard-panel.reference-dashboard aside.reference-alert-card>#dashboard-stock-alerts{
+ display:flex!important;flex-direction:column!important;gap:4px!important;
+ box-sizing:border-box!important;width:100%!important;height:auto!important;
+ min-height:0!important;max-height:none!important;margin:0!important;
+ padding:0!important;overflow:visible!important;
+}
+#dashboard-panel.reference-dashboard aside.reference-alert-card>#dashboard-stock-alerts>*{
+ box-sizing:border-box!important;width:100%!important;height:auto!important;
+ min-height:0!important;max-height:none!important;margin:0!important;
+ padding:4px 7px!important;font-size:12px!important;line-height:1.25!important;
+ overflow-wrap:anywhere!important;
+}
+@media(max-width:600px){
+ #dashboard-panel.reference-dashboard aside.reference-alert-card{padding:6px 8px!important}
+ #dashboard-panel.reference-dashboard aside.reference-alert-card>h2{font-size:11px!important;margin-bottom:3px!important}
+ #dashboard-panel.reference-dashboard aside.reference-alert-card>#dashboard-stock-alerts{gap:3px!important}
+ #dashboard-panel.reference-dashboard aside.reference-alert-card>#dashboard-stock-alerts>*{padding:3px 5px!important;font-size:10px!important;line-height:1.2!important}
+}
+</style>
 </body></html>
 
 
