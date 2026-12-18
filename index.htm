@@ -8342,6 +8342,42 @@ document.getElementById('medical-account-toggle').addEventListener('click',event
  #dashboard-panel.reference-dashboard .reference-profit-grid>div strong{font-size:clamp(12px,3.2vw,17px)!important}
 }
 </style>
+
+<style id="vighnaharta-profit-bold-visibility-v10">
+/* Increase visual prominence and readability of all three Profit & Loss KPI cards. */
+#dashboard-panel.reference-dashboard .reference-profit-grid>div{
+ border:1px solid currentColor!important;
+ box-shadow:0 3px 9px rgba(0,0,0,.12)!important;
+}
+#dashboard-panel.reference-dashboard .reference-profit-grid>div span{
+ font-size:clamp(27px,3vw,34px)!important;
+ font-weight:900!important;
+ line-height:1.05!important;
+ filter:contrast(1.15)!important;
+}
+#dashboard-panel.reference-dashboard .reference-profit-grid>div b{
+ font-size:clamp(15px,2vw,19px)!important;
+ font-weight:900!important;
+ line-height:1.25!important;
+ letter-spacing:.1px!important;
+ text-shadow:0 0 .35px currentColor!important;
+}
+#dashboard-panel.reference-dashboard .reference-profit-grid>div strong{
+ font-size:clamp(20px,2.8vw,28px)!important;
+ font-weight:950!important;
+ line-height:1.15!important;
+ letter-spacing:.1px!important;
+ text-shadow:0 0 .5px currentColor!important;
+}
+#dashboard-panel.reference-dashboard .reference-profit-grid>.profit-sales{color:#005c2a!important;background:#d8f2e1!important}
+#dashboard-panel.reference-dashboard .reference-profit-grid>.profit-purchase{color:#004f9f!important;background:#dceaff!important}
+#dashboard-panel.reference-dashboard .reference-profit-grid>.profit-net{color:#65008c!important;background:#f0def8!important}
+@media(max-width:600px){
+ #dashboard-panel.reference-dashboard .reference-profit-grid>div span{font-size:23px!important}
+ #dashboard-panel.reference-dashboard .reference-profit-grid>div b{font-size:clamp(11px,3vw,14px)!important}
+ #dashboard-panel.reference-dashboard .reference-profit-grid>div strong{font-size:clamp(15px,4vw,21px)!important}
+}
+</style>
 </body></html>
 
 
