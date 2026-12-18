@@ -8798,6 +8798,53 @@ document.getElementById('medical-account-toggle').addEventListener('click',event
  #ledger-panel .ledger-page-nav a,#stock-summary .ledger-page-nav a,#stock-panel .ledger-page-nav a{font-size:13px!important;padding:9px 12px!important}
 }
 </style>
+
+<style id="vighnaharta-3d-quicknav-v1">
+#vh3d-launcher{position:fixed;z-index:10020;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 104px);width:62px;height:62px;border:1px solid #9affc1;border-radius:21px;background:linear-gradient(145deg,#19e982 0%,#00a34b 55%,#006b32 100%);color:#fff;font-size:27px;font-weight:900;box-shadow:inset 0 3px 5px #ffffff9c,0 6px 0 #005328,0 12px 24px #003c2670;cursor:pointer;transition:transform .18s,box-shadow .18s}
+#vh3d-launcher:active{transform:translateY(5px);box-shadow:inset 0 2px 4px #ffffff8a,0 1px 0 #005328,0 5px 12px #003c2670}
+#vh3d-launcher[aria-expanded=true]{background:linear-gradient(145deg,#087c40,#004e2b);transform:rotate(45deg)}
+#vh3d-menu{position:fixed;z-index:10019;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 178px);width:min(350px,calc(100vw - 24px));max-height:min(65vh,520px);overflow:auto;padding:15px;border:1px solid #a8e8c1;border-radius:23px;background:linear-gradient(145deg,#f7fff9,#dff8e9);box-shadow:0 10px 0 #a9d9bb,0 18px 38px #003e2855,inset 0 2px 5px #fff;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(18px) scale(.94);transform-origin:bottom right;transition:opacity .22s,transform .22s,visibility .22s}
+#vh3d-menu.vh3d-open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1)}
+#vh3d-menu .vh3d-heading{font-weight:900;color:#00642f;font-size:17px;margin:1px 2px 12px}
+#vh3d-menu .vh3d-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#vh3d-menu a{min-width:0;min-height:83px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:9px 5px;text-align:center;text-decoration:none;color:#075b32;font-size:12px;line-height:1.25;font-weight:850;border:1px solid #b8e4c8;border-radius:16px;background:linear-gradient(145deg,#fff,#e5fff0);box-shadow:0 4px 0 #b7ddc4,0 7px 12px #00552b18;transition:transform .15s,box-shadow .15s}
+#vh3d-menu a:active{transform:translateY(3px);box-shadow:0 1px 0 #a9d5b8,0 3px 7px #00552b20}
+#vh3d-menu a .vh3d-icon{font-size:25px;line-height:1}
+#vh3d-menu a[aria-current=location]{background:linear-gradient(145deg,#c9ffe0,#fff);border-color:#00a650}
+@media(min-width:900px){#vh3d-launcher{right:24px;bottom:28px}#vh3d-menu{right:24px;bottom:105px}}
+@media(max-width:380px){#vh3d-menu .vh3d-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#vh3d-launcher{width:56px;height:56px;right:12px}}
+</style>
+<div id="vh3d-menu" aria-label="जलद विभाग निवडा" aria-hidden="true">
+ <div class="vh3d-heading">⚡ जलद विभाग निवडा</div><div class="vh3d-grid" id="vh3d-grid"></div>
+</div>
+<button id="vh3d-launcher" type="button" aria-label="3D जलद मेनू उघडा" aria-controls="vh3d-menu" aria-expanded="false">☰</button>
+<script id="vighnaharta-3d-quicknav-script">
+(()=>{
+ const launcher=document.getElementById('vh3d-launcher'),menu=document.getElementById('vh3d-menu'),grid=document.getElementById('vh3d-grid');
+ if(!launcher||!menu||!grid)return;
+ const icons={'dashboard-panel':'🏠','combined-finance':'📊','ledger-panel':'💳','stock-summary':'📦','self-attendance':'🗓️','attendance-panel':'👥','period-report':'📈'};
+ function build(){
+  grid.replaceChildren();
+  document.querySelectorAll('#app-nav a[href^="#"]').forEach(source=>{
+   if(source.classList.contains('hidden')||source.hidden||source.getAttribute('aria-hidden')==='true')return;
+   const id=source.getAttribute('href').slice(1);if(!id)return;
+   const item=document.createElement('a');item.href='#'+id;
+   const icon=document.createElement('span');icon.className='vh3d-icon';icon.textContent=icons[id]||'➜';
+   const label=document.createElement('span');label.textContent=source.textContent.trim();
+   item.append(icon,label);item.addEventListener('click',()=>close());
+   grid.append(item);
+  });
+ }
+ function open(){build();menu.classList.add('vh3d-open');menu.setAttribute('aria-hidden','false');launcher.setAttribute('aria-expanded','true');launcher.setAttribute('aria-label','3D जलद मेनू बंद करा');launcher.textContent='×'}
+ function close(){menu.classList.remove('vh3d-open');menu.setAttribute('aria-hidden','true');launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-label','3D जलद मेनू उघडा');launcher.textContent='☰'}
+ launcher.addEventListener('click',()=>launcher.getAttribute('aria-expanded')==='true'?close():open());
+ document.addEventListener('click',e=>{if(menu.classList.contains('vh3d-open')&&!menu.contains(e.target)&&!launcher.contains(e.target))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ window.addEventListener('ledger-language-change',()=>{if(menu.classList.contains('vh3d-open'))build()});
+ window.addEventListener('hashchange',()=>{grid.querySelectorAll('a').forEach(a=>a.toggleAttribute('aria-current',a.hash===location.hash))});
+})();
+</script>
+
 </body></html>
 
 
