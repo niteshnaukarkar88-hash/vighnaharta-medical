@@ -8858,6 +8858,49 @@ document.getElementById('medical-account-toggle').addEventListener('click',event
 })();
 </script>
 
+
+<style id="emerald-mobile-layout-fix-v16">
+/* Mobile spacing and navigation overlap correction; presentation only. */
+@media screen and (max-width:849px), screen and (pointer:coarse) and (max-width:1100px){
+  body[data-signed-in=true] main{
+    padding-bottom:calc(116px + env(safe-area-inset-bottom))!important;
+  }
+  #compact-nav{
+    z-index:50!important;
+    min-height:66px!important;
+    padding:6px 8px calc(7px + env(safe-area-inset-bottom))!important;
+    box-shadow:0 -7px 24px rgba(4,48,31,.16)!important;
+    border-radius:16px 16px 0 0!important;
+  }
+  #compact-nav a,#compact-nav button{
+    min-height:52px!important;
+  }
+  #compact-nav a[aria-current]{
+    box-shadow:inset 0 -3px 0 #d6eb8d!important;
+  }
+  #app-nav.compact-open{
+    z-index:60!important;
+    inset:auto 10px calc(78px + env(safe-area-inset-bottom))!important;
+    max-height:min(58vh,440px)!important;
+    overflow-y:auto!important;
+    border:1px solid #d6b85e!important;
+    box-shadow:0 14px 36px rgba(0,35,22,.24)!important;
+  }
+  /* Keep header controls in the header, never floating over report filters. */
+  .app-header #header-more{
+    position:relative!important;
+    inset:auto!important;
+    transform:none!important;
+  }
+  #dashboard-panel,#period-report,#ledger-panel,#stock-summary,#stock-panel,#attendance-panel{
+    scroll-margin-bottom:calc(90px + env(safe-area-inset-bottom))!important;
+  }
+}
+@media screen and (max-width:480px){
+  #compact-nav a,#compact-nav button{font-size:11px!important}
+  #compact-nav [aria-hidden]{font-size:21px!important}
+}
+</style>
 </body></html>
 
 
