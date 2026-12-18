@@ -1653,7 +1653,7 @@ body{background:#edf6ef!important}
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
       <span class="brand-mark" aria-hidden="true"></span>
-      <span><strong>विघ्नहर्ता मेडिकल</strong><small>वर्धा · डिजिटल खाता</small></span>
+      <span><strong>विघ्नहर्ता मेडिकल</strong><small>Bachelor Road, Wardha</small></span>
     </a>
     <div class="header-preferences"><time id="workspace-date" class="header-date"></time>
       <label class="language-control"><span>भाषा</span>
@@ -7666,6 +7666,135 @@ document.getElementById('medical-account-toggle').addEventListener('click',event
  #dashboard-panel .reference-dashboard-chart-alerts{grid-template-columns:1fr!important}
 }
 </style>
+
+<style id="vighnaharta-reference-design-exact-v1">
+/* Reference dashboard: clean green pharmacy dashboard, matching the supplied target image. */
+:root{--ref-green:#07833d;--ref-dark:#075b32;--ref-paper:#eff8f2;--ref-edge:#c8dfd0}
+@media screen{
+ html,body{min-height:100%;height:auto!important;overflow-x:hidden!important;overflow-y:auto!important;background:var(--ref-paper)!important;color:#102d20!important}
+ .app-header{position:sticky!important;top:0!important;z-index:50!important;background:linear-gradient(105deg,#07883f,#00602f)!important;color:#fff!important;border:0!important;box-shadow:0 3px 12px #063f2428!important}
+ .app-header .header-inner{height:auto!important;min-height:84px!important;padding:9px 16px!important;gap:8px!important}
+ .app-header .brand{gap:12px!important;color:#fff!important}
+ .app-header .brand strong{font-size:clamp(19px,4vw,28px)!important;color:#fff!important;line-height:1.1!important}
+ .app-header .brand small{font-size:clamp(12px,2.4vw,17px)!important;color:#fff!important;font-weight:650!important}
+ .app-header .brand-mark{width:54px!important;height:54px!important;flex:0 0 54px!important;border-radius:50%!important;background:#fff!important;box-shadow:0 0 0 5px #ffffff25,0 0 22px #caff9b75!important}
+ .app-header .brand-mark:before,.app-header .brand-mark:after{background:#07833d!important}
+ .header-preferences{display:flex!important;align-items:center!important;gap:6px!important}
+ .header-date,.workspace-view-control,.language-control>span{display:none!important}
+ .language-control{margin:0!important}
+ .language-control select{width:auto!important;min-height:38px!important;padding:5px 9px!important;border:1px solid #ffffff80!important;border-radius:22px!important;background:#08753a!important;color:#fff!important;font-weight:750!important}
+ .app-header .header-preferences button{width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important;margin:0!important;padding:0!important;border:1px solid #ffffff75!important;border-radius:50%!important;background:#ffffff18!important;color:#fff!important;font-size:20px!important}
+ #header-more{font-size:23px!important}
+ #medical-account-toggle{font-size:18px!important}
+ #medical-theme-toggle{font-size:20px!important}
+ main{width:100%!important;max-width:1440px!important;margin:0 auto!important;padding:12px clamp(9px,1.6vw,18px) 92px!important}
+ #cloud-panel:not(.hidden){display:block!important;min-height:0!important;background:transparent!important}
+ .workspace{display:flex!important;flex-direction:column!important;gap:12px!important;min-width:0!important;overflow:visible!important}
+ #account-panel{display:block!important;position:fixed!important;left:10px!important;right:10px!important;bottom:calc(66px + env(safe-area-inset-bottom))!important;z-index:38!important;width:auto!important;margin:0!important;padding:7px 12px!important;border:1px solid #a8d6b7!important;border-radius:16px!important;background:#e0f5e6!important;box-shadow:0 3px 12px #063f2425!important}
+ #account-panel .account-main{display:none!important}
+ #account-panel .sync-details{display:block!important;margin:0!important}
+ #account-panel .sync-details summary{display:block!important;list-style:none!important;text-align:center!important;color:#124c2b!important;font-size:12px!important;font-weight:800!important}
+ #account-panel .sync-details summary::-webkit-details-marker{display:none!important}
+ #sync-state{display:inline-block!important;padding:2px 5px!important;background:transparent!important;color:#124c2b!important;font-size:12px!important;font-weight:850!important}
+ #account-panel .sync-details p{display:none!important}
+ #dashboard-panel.reference-dashboard{display:flex!important;flex-direction:column!important;gap:12px!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:0!important;background:transparent!important;color:#102d20!important}
+ .reference-dashboard .reference-dashboard-month{display:none!important}
+ .reference-dashboard .reference-dashboard-kpis{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important;order:1!important;margin:0!important}
+ .reference-dashboard .reference-kpi{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-width:0!important;min-height:122px!important;padding:10px 6px!important;border:1px solid #ffffffa8!important;border-radius:15px!important;text-align:center!important;color:#fff!important;box-shadow:0 4px 10px #16492b25!important}
+ .reference-dashboard .reference-kpi.purchase{background:linear-gradient(145deg,#16c94b,#078333)!important}
+ .reference-dashboard .reference-kpi.payment{background:linear-gradient(145deg,#2397f4,#075ec5)!important}
+ .reference-dashboard .reference-kpi.due{background:linear-gradient(145deg,#ff4a4f,#d00022)!important}
+ .reference-dashboard .kpi-icon{font-size:30px!important;line-height:1!important}
+ .reference-dashboard .reference-kpi>div{display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important;min-width:0!important}
+ .reference-dashboard .reference-kpi b{font-size:clamp(11px,1.7vw,18px)!important;line-height:1.15!important;color:#fff!important}
+ .reference-dashboard .reference-kpi strong{font-size:clamp(16px,2.7vw,28px)!important;line-height:1.12!important;color:#fff!important;overflow-wrap:anywhere!important}
+ .reference-dashboard .reference-kpi small{font-size:10px!important;line-height:1.1!important;color:#fff!important}
+ .reference-dashboard-chart-alerts{display:block!important;order:2!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;margin:0!important}
+ .reference-dashboard .reference-chart-card{display:none!important}
+ .reference-dashboard .reference-alert-card{display:flex!important;flex-direction:row!important;align-items:stretch!important;gap:0!important;width:100%!important;min-height:0!important;height:auto!important;max-height:none!important;overflow:hidden!important;border:1px solid #efcf55!important;border-radius:13px!important;background:#fff8d9!important;box-shadow:0 3px 9px #705a1718!important}
+ .reference-dashboard .reference-alert-card h2{display:flex!important;align-items:center!important;flex:0 0 auto!important;width:auto!important;max-width:34%!important;min-height:58px!important;margin:0!important;padding:10px 12px!important;background:#ffe58a!important;color:#8a3511!important;font-size:clamp(12px,1.8vw,18px)!important;line-height:1.2!important}
+ .reference-dashboard .reference-alert-card #dashboard-stock-alerts{display:flex!important;align-items:center!important;flex:1 1 auto!important;min-width:0!important;max-height:none!important;overflow:auto!important;padding:6px 10px!important;color:#1b2d22!important;font-size:clamp(11px,1.7vw,16px)!important;font-weight:700!important}
+ .reference-dashboard .reference-alert-card #dashboard-stock-alerts p{margin:0!important}
+ .reference-dashboard .dashboard-alert-item{padding:4px 6px!important;font-size:12px!important;line-height:1.2!important}
+ .reference-dashboard .reference-stock-table{display:block!important;order:3!important;width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;overflow:hidden!important;border:1px solid #a9cdb9!important;border-radius:16px!important;background:#fff!important;box-shadow:0 3px 11px #16492b1c!important}
+ .reference-dashboard .reference-stock-table>h2{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-height:56px!important;margin:0!important;padding:10px 14px!important;background:linear-gradient(100deg,#07833c,#079c48)!important;color:#fff!important;font-size:clamp(16px,2.2vw,23px)!important;line-height:1.2!important}
+ .reference-dashboard .reference-stock-table>h2 button#dashboard-stock-expand{flex:none!important;width:auto!important;min-width:104px!important;min-height:39px!important;margin:0!important;padding:6px 13px!important;border:0!important;border-radius:22px!important;background:#effff4!important;color:#075b32!important;font-size:14px!important;font-weight:900!important}
+ .reference-dashboard .dashboard-table-scroll{display:block!important;width:100%!important;height:auto!important;max-height:420px!important;overflow-x:auto!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important}
+ .reference-dashboard .reference-stock-table table{display:table!important;width:100%!important;min-width:820px!important;border-collapse:collapse!important;table-layout:auto!important}
+ .reference-dashboard .reference-stock-table th,.reference-dashboard .reference-stock-table td{display:table-cell!important;padding:10px 9px!important;border:1px solid #cbded3!important;color:#102d20!important;font-size:clamp(12px,1.6vw,17px)!important;line-height:1.25!important;white-space:nowrap!important}
+ .reference-dashboard .reference-stock-table thead th{background:#d9f0dc!important;color:#102d20!important;font-weight:900!important;text-align:center!important}
+ .reference-dashboard .reference-stock-table tbody td{background:#fff!important;font-weight:650!important}
+ .reference-dashboard .reference-stock-table tbody td:nth-child(6){background:#e1f6e6!important;font-weight:900!important}
+ .reference-dashboard .reference-stock-table tfoot{background:#d2f4dc!important;color:#075a2c!important;font-weight:950!important}
+ .reference-dashboard .reference-stock-table th:nth-child(7),.reference-dashboard .reference-stock-table td:nth-child(7){display:none!important}
+ .reference-dashboard .reference-profit{display:block!important;order:4!important;width:100%!important;height:auto!important;min-height:0!important;overflow:hidden!important;padding:0 0 8px!important;border:1px solid #c8a9e2!important;border-radius:16px!important;background:#fff!important;box-shadow:0 4px 12px #55218c18!important}
+ .reference-dashboard .reference-profit>h2{min-height:54px!important;margin:0!important;padding:12px 15px!important;background:linear-gradient(100deg,#541b8a,#8a2cc0)!important;color:#fff!important;font-size:clamp(16px,2.1vw,22px)!important;line-height:1.25!important}
+ .reference-dashboard .reference-profit>h2 small{float:right!important;font-size:12px!important;color:#fff!important}
+ .reference-dashboard .reference-profit-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;padding:10px!important}
+ .reference-dashboard .reference-profit-grid>div{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-width:0!important;min-height:108px!important;padding:9px 5px!important;border-radius:12px!important;text-align:center!important}
+ .reference-dashboard .reference-profit-grid>div span{font-size:24px!important}
+ .reference-dashboard .reference-profit-grid>div b{font-size:clamp(11px,1.5vw,16px)!important;line-height:1.15!important}
+ .reference-dashboard .reference-profit-grid>div strong{font-size:clamp(15px,2.1vw,24px)!important;line-height:1.15!important}
+ .reference-dashboard .reference-profit-grid>.profit-status{display:none!important}
+ .reference-dashboard .reference-profit>a{display:none!important}
+ .reference-dashboard .reference-dashboard-actions{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:9px!important;order:5!important;width:100%!important;height:auto!important}
+ .reference-dashboard .reference-dashboard-actions :is(a,button){display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-width:0!important;min-height:122px!important;margin:0!important;padding:9px 5px!important;border:0!important;border-radius:14px!important;color:#fff!important;text-align:center!important;text-decoration:none!important;white-space:normal!important;box-shadow:0 4px 12px #123d2525!important}
+ .reference-dashboard .reference-dashboard-actions :is(a,button):nth-child(1){background:linear-gradient(145deg,#1fc64b,#07813b)!important}
+ .reference-dashboard .reference-dashboard-actions :is(a,button):nth-child(2){background:linear-gradient(145deg,#2698f3,#075fc8)!important}
+ .reference-dashboard .reference-dashboard-actions :is(a,button):nth-child(3){background:linear-gradient(145deg,#9b37db,#6121a3)!important}
+ .reference-dashboard .reference-dashboard-actions :is(a,button):nth-child(4){background:linear-gradient(145deg,#17c5b6,#07898a)!important}
+ .reference-dashboard .reference-dashboard-actions :is(a,button):nth-child(5){background:linear-gradient(145deg,#ffb21a,#e77900)!important}
+ .reference-dashboard .reference-dashboard-actions b{font-size:36px!important;line-height:1!important;color:#fff!important}
+ .reference-dashboard .reference-dashboard-actions span{font-size:clamp(10px,1.35vw,15px)!important;line-height:1.15!important;font-weight:900!important;color:#fff!important}
+ .reference-dashboard .reference-dashboard-footer{display:none!important}
+ #compact-nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;position:fixed!important;inset:auto 0 0!important;z-index:40!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important;border-radius:17px 17px 0 0!important;background:#073f28!important;border-top:1px solid #2d8757!important}
+ #compact-nav #compact-add,#compact-nav #compact-more{display:none!important}
+ #compact-nav a{display:grid!important;place-items:center!important;gap:2px!important;min-height:58px!important;margin:0!important;padding:4px 2px!important;border-radius:11px!important;background:transparent!important;color:#f3fff6!important;font-size:clamp(10px,2.5vw,14px)!important;font-weight:800!important;line-height:1.1!important;text-decoration:none!important}
+ #compact-nav a[aria-current]{background:#087d4b!important;color:#fff!important;box-shadow:inset 0 -3px #6cf0b2!important}
+ #compact-nav a>span:first-child{font-size:23px!important}
+ #compact-nav a>span:last-child{font-size:clamp(10px,2.4vw,13px)!important}
+ body[data-signed-in=true] main{padding-bottom:145px!important}
+}
+@media(max-width:600px){
+ .app-header .header-inner{min-height:78px!important;padding:8px 10px!important}
+ .app-header .brand-mark{width:44px!important;height:44px!important;flex-basis:44px!important}
+ .app-header .brand strong{font-size:18px!important}
+ .app-header .brand small{font-size:11px!important}
+ .header-preferences{gap:4px!important}
+ .app-header .header-preferences button{width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;font-size:17px!important}
+ .language-control select{max-width:78px!important;min-height:32px!important;font-size:11px!important;padding:3px 5px!important}
+ main{padding:8px 7px 145px!important}
+ .workspace{gap:9px!important}
+ #dashboard-panel.reference-dashboard{gap:9px!important}
+ .reference-dashboard .reference-dashboard-kpis{gap:5px!important}
+ .reference-dashboard .reference-kpi{min-height:96px!important;padding:7px 3px!important;border-radius:11px!important}
+ .reference-dashboard .kpi-icon{font-size:23px!important}
+ .reference-dashboard .reference-kpi b{font-size:10px!important}
+ .reference-dashboard .reference-kpi strong{font-size:clamp(13px,3.5vw,17px)!important}
+ .reference-dashboard .reference-kpi small{font-size:9px!important}
+ .reference-dashboard .reference-alert-card{display:block!important}
+ .reference-dashboard .reference-alert-card h2{max-width:none!important;width:100%!important;min-height:34px!important;padding:7px 10px!important;font-size:13px!important}
+ .reference-dashboard .reference-alert-card #dashboard-stock-alerts{min-height:42px!important;padding:7px 9px!important;font-size:11px!important}
+ .reference-dashboard .reference-stock-table>h2{min-height:46px!important;padding:8px 9px!important;font-size:14px!important}
+ .reference-dashboard .reference-stock-table>h2 button#dashboard-stock-expand{min-width:78px!important;min-height:32px!important;padding:5px 8px!important;font-size:11px!important}
+ .reference-dashboard .reference-stock-table table{min-width:760px!important}
+ .reference-dashboard .reference-stock-table th,.reference-dashboard .reference-stock-table td{padding:8px 7px!important;font-size:11px!important}
+ .reference-dashboard .reference-profit>h2{min-height:42px!important;padding:9px 10px!important;font-size:14px!important}
+ .reference-dashboard .reference-profit-grid{gap:5px!important;padding:7px!important}
+ .reference-dashboard .reference-profit-grid>div{min-height:82px!important;padding:6px 3px!important;border-radius:9px!important}
+ .reference-dashboard .reference-profit-grid>div span{font-size:18px!important}
+ .reference-dashboard .reference-profit-grid>div b{font-size:10px!important}
+ .reference-dashboard .reference-profit-grid>div strong{font-size:clamp(12px,3.2vw,16px)!important}
+ .reference-dashboard .reference-dashboard-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+ .reference-dashboard .reference-dashboard-actions :is(a,button){min-height:86px!important;padding:7px 3px!important;border-radius:10px!important;gap:5px!important}
+ .reference-dashboard .reference-dashboard-actions b{font-size:27px!important}
+ .reference-dashboard .reference-dashboard-actions span{font-size:10px!important}
+ #account-panel{bottom:calc(66px + env(safe-area-inset-bottom))!important;padding:5px 7px!important}
+ #sync-state{font-size:10px!important}
+ #compact-nav a{min-height:52px!important}
+}
+</style>
+
 </body></html>
 
 
