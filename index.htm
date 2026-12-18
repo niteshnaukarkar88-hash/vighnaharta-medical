@@ -3251,6 +3251,92 @@ body{background:#edf6ef!important}
   ]
 };
   const csvHeaders = columns => columns.map(column => language === 'en' ? column : csvColumns[column]?.[language === 'hi' ? 1 : 0] ?? column);
+
+  /* vighnaharta-live-language-refresh-v13
+     Translate dynamically rendered text/controls as well as the initial page.
+     Keep each node's source text so switching languages repeatedly is reversible. */
+  const languageTextRecords = new Map();
+  const languageAttributeRecords = new Map();
+  for (const [node, original] of staticText) {
+    languageTextRecords.set(node, {source: original, last: node.nodeValue});
+  }
+  for (const [node, attribute, original] of labels) {
+    let record = languageAttributeRecords.get(node);
+    if (!record) languageAttributeRecords.set(node, record = new Map());
+    record.set(attribute, {source: original, last: node.getAttribute(attribute)});
+  }
+  function translateTextNode(node) {
+    if (!node || !node.parentElement || node.parentElement.closest('script,style')) return;
+    let record = languageTextRecords.get(node);
+    const current = node.nodeValue;
+    if (!record || current !== record.last) {
+      record = {source: current, last: current};
+      languageTextRecords.set(node, record);
+    }
+    const translated = t(record.source);
+    if (current !== translated) node.nodeValue = translated;
+    record.last = translated;
+  }
+  function translateElementAttributes(element) {
+    if (!(element instanceof Element)) return;
+    for (const attribute of ['aria-label','placeholder','alt','title']) {
+      if (!element.hasAttribute(attribute)) continue;
+      let record = languageAttributeRecords.get(element);
+      if (!record) languageAttributeRecords.set(element, record = new Map());
+      const current = element.getAttribute(attribute);
+      let item = record.get(attribute);
+      if (!item || current !== item.last) {
+        item = {source: current, last: current};
+        record.set(attribute, item);
+      }
+      const translated = t(item.source);
+      if (current !== translated) element.setAttribute(attribute, translated);
+      item.last = translated;
+    }
+  }
+  function translateLanguageTree(root) {
+    if (!root) return;
+    if (root.nodeType === Node.TEXT_NODE) {
+      translateTextNode(root);
+      return;
+    }
+    if (root.nodeType === Node.ELEMENT_NODE) translateElementAttributes(root);
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) translateTextNode(node);
+    if (root.querySelectorAll) root.querySelectorAll('*').forEach(translateElementAttributes);
+  }
+  function refreshAllLanguageNodes() {
+    for (const [node, record] of languageTextRecords) {
+      if (!node.isConnected) { languageTextRecords.delete(node); continue; }
+      const translated = t(record.source);
+      if (node.nodeValue !== translated) node.nodeValue = translated;
+      record.last = translated;
+    }
+    for (const [element, attributes] of languageAttributeRecords) {
+      if (!element.isConnected) { languageAttributeRecords.delete(element); continue; }
+      for (const [attribute, record] of attributes) {
+        if (!element.hasAttribute(attribute)) continue;
+        const translated = t(record.source);
+        if (element.getAttribute(attribute) !== translated) element.setAttribute(attribute, translated);
+        record.last = translated;
+      }
+    }
+    translateLanguageTree(document.body);
+  }
+  const languageObserver = new MutationObserver(mutations => {
+    for (const mutation of mutations) {
+      if (mutation.type === 'characterData') translateTextNode(mutation.target);
+      if (mutation.type === 'attributes') translateElementAttributes(mutation.target);
+      for (const added of mutation.addedNodes || []) translateLanguageTree(added);
+    }
+  });
+  languageObserver.observe(document.body, {
+    subtree: true, childList: true, characterData: true, attributes: true,
+    attributeFilter: ['aria-label','placeholder','alt','title']
+  });
+  window.addEventListener('ledger-language-change', () => {
+    queueMicrotask(refreshAllLanguageNodes);
+  });
   window.ledgerLanguage = {t, locale, csvHeaders};
 })();
 </script>
