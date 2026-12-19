@@ -2013,7 +2013,7 @@ body{background:#edf6ef!important}
  <label>पेमेंट तारीख<input id="salary-pay-date" type="date" required></label>
  <label>दिलेली रक्कम ₹<input id="salary-pay-amount" type="number" min="0.01" max="9999999" step="0.01" required></label>
  <label>पेमेंट माध्यम<select id="salary-pay-mode"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Bank">Bank</option></select></label>
- <label>तपशील<input id="salary-pay-note" maxlength="200"></label>
+ <input id="salary-pay-note" type="hidden" value="">
  <button id="salary-pay-submit" type="submit">दिलेल्या पगाराची नोंद करा</button><button id="salary-payment-cancel" class="secondary" type="button" hidden>दुरुस्ती रद्द</button>
 </form><button id="salary-payment-export" type="button" class="secondary">पगार पेमेंट CSV बॅकअप</button><div id="salary-payment-history"></div></details>
 </div>
