@@ -4144,7 +4144,20 @@ function attendanceNumberField(labelText, name, value, min, step, max) {
 function attendanceMonthDetails(person, month) {
   const key = attendanceKey('salary', person.id, month);
   const saved = readAttendanceValue(key);
-  const [salary = '', paidDays = ''] = saved ? JSON.parse(saved) : [];
+  let salary = '', paidDays = '';
+  if (saved) {
+    [salary = '', paidDays = ''] = JSON.parse(saved);
+  } else if (person.id === 'cd40f3b2-27dd-40dc-8509-c1e8c1053ce1' && month >= '2026-12') {
+    // Ankita Panse: confirmed monthly salary ₹5,000; Sundays are paid weekly holidays.
+    salary = 5000;
+    const [defaultYear, defaultMonth] = month.split('-').map(Number);
+    const defaultMonthDays = new Date(Date.UTC(defaultYear, defaultMonth, 0)).getUTCDate();
+    paidDays = 0;
+    for (let day = 1; day <= defaultMonthDays; day++) {
+      const date = month + '-' + String(day).padStart(2, '0');
+      if (!isAttendanceSunday(date)) paidDays++;
+    }
+  }
   const [year, monthNumber] = month.split('-').map(Number);
   const monthDays = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
   const days = {};
