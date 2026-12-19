@@ -4160,6 +4160,13 @@ function attendanceMonthDetails(person, month) {
   }
   const [year, monthNumber] = month.split('-').map(Number);
   const monthDays = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+  // Paid Sundays are excluded from the monthly deduction denominator automatically.
+  // Keep the saved monthly salary, but calculate paid working days for each selected month.
+  paidDays = 0;
+  for (let day = 1; day <= monthDays; day++) {
+    const date = month + '-' + String(day).padStart(2, '0');
+    if (!isAttendanceSunday(date)) paidDays++;
+  }
   const days = {};
   let deductedDays = 0, extraShifts = 0, approvedShifts = 0;
   for (let number = 1; number <= monthDays; number++) {
