@@ -3833,7 +3833,7 @@ function validAttendanceEntry(key,value,uid=user?.uid){
   return /^\d{4}-\d{2}-\d{2}$/.test(day)&&!Number.isNaN(Date.parse(day+'T12:00:00Z'))&&new Date(day+'T12:00:00Z').toISOString().slice(0,10)===day&&(value===''||Object.hasOwn(attendanceStatus,value));
  }
  if(parts[0]==='salary'&&parts.length===3&&/^\d{4}-(0[1-9]|1[0-2])$/.test(parts[2])){
-  try{const a=JSON.parse(value),[year,month]=parts[2].split('-').map(Number),days=new Date(Date.UTC(year,month,0)).getUTCDate();return Array.isArray(a)&&a.length===2&&Number.isFinite(a[0])&&a[0]>=0&&a[0]<=9999999&&Number.isInteger(a[1])&&a[1]>=1&&a[1]<=days}catch{return false}
+  try{const a=JSON.parse(value),[year,month]=parts[2].split('-').map(Number),days=new Date(Date.UTC(year,month,0)).getUTCDate();return Array.isArray(a)&&(a.length===2||a.length===3)&&Number.isFinite(a[0])&&a[0]>=0&&a[0]<=9999999&&Number.isInteger(a[1])&&a[1]>=1&&a[1]<=days&&(a[2]===undefined||['fixed30','working'].includes(a[2]))}catch{return false}
  }
  return false;
 }
@@ -3878,9 +3878,9 @@ function watchAttendance(){
   // Preserve unsaved salary fields while another phone updates attendance.
   const activeForm=document.activeElement?.closest('form[data-staff-id]');
   const activeStaff=activeForm?.dataset.staffId,activeField=document.activeElement?.name;
-  const drafts=new Map([...el('attendance-salaries').querySelectorAll('form[data-staff-id]')].map(form=>[form.dataset.staffId,[form.elements.salary.value,form.elements.paidDays.value]]));
+  const drafts=new Map([...el('attendance-salaries').querySelectorAll('form[data-staff-id]')].map(form=>[form.dataset.staffId,[form.elements.salary.value,form.elements.method.value]]));
   renderAttendance();
-  for(const form of el('attendance-salaries').querySelectorAll('form[data-staff-id]')){const values=drafts.get(form.dataset.staffId);if(values&&activeStaff===form.dataset.staffId){[form.elements.salary.value,form.elements.paidDays.value]=values;if(activeField)form.elements[activeField]?.focus()}}
+  for(const form of el('attendance-salaries').querySelectorAll('form[data-staff-id]')){const values=drafts.get(form.dataset.staffId);if(values&&activeStaff===form.dataset.staffId){[form.elements.salary.value,form.elements.method.value]=values;if(activeField)form.elements[activeField]?.focus()}}
   renderReport();renderAttendanceSync();salaryPaymentPeople();renderFinanceSummary();
  },error=>{
   if(user?.uid!==uid)return;
@@ -4144,29 +4144,22 @@ function attendanceNumberField(labelText, name, value, min, step, max) {
 function attendanceMonthDetails(person, month) {
   const key = attendanceKey('salary', person.id, month);
   const saved = readAttendanceValue(key);
-  let salary = '', paidDays = '';
+  let salary = '', method = 'working';
   if (saved) {
-    [salary = '', paidDays = ''] = JSON.parse(saved);
+    const data = JSON.parse(saved);
+    salary = data[0] ?? '';
+    method = data[2] === 'fixed30' ? 'fixed30' : 'working';
   } else if (person.id === 'cd40f3b2-27dd-40dc-8509-c1e8c1053ce1' && month >= '2026-12') {
-    // Ankita Panse: confirmed monthly salary ₹5,000; Sundays are paid weekly holidays.
     salary = 5000;
-    const [defaultYear, defaultMonth] = month.split('-').map(Number);
-    const defaultMonthDays = new Date(Date.UTC(defaultYear, defaultMonth, 0)).getUTCDate();
-    paidDays = 0;
-    for (let day = 1; day <= defaultMonthDays; day++) {
-      const date = month + '-' + String(day).padStart(2, '0');
-      if (!isAttendanceSunday(date)) paidDays++;
-    }
   }
   const [year, monthNumber] = month.split('-').map(Number);
   const monthDays = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
-  // Paid Sundays are excluded from the monthly deduction denominator automatically.
-  // Keep the saved monthly salary, but calculate paid working days for each selected month.
-  paidDays = 0;
+  let workingDays = 0;
   for (let day = 1; day <= monthDays; day++) {
     const date = month + '-' + String(day).padStart(2, '0');
-    if (!isAttendanceSunday(date)) paidDays++;
+    if (!isAttendanceSunday(date)) workingDays++;
   }
+  const paidDays = method === 'fixed30' ? 30 : workingDays;
   const days = {};
   let deductedDays = 0, extraShifts = 0, approvedShifts = 0;
   for (let number = 1; number <= monthDays; number++) {
@@ -4185,42 +4178,48 @@ function attendanceMonthDetails(person, month) {
     if (unpaidAttendance.has(status)) deductedDays++;
   }
   const valid = Boolean(saved) && Number.isFinite(salary) && salary >= 0
-    && Number.isInteger(paidDays) && paidDays >= 1 && paidDays <= monthDays && deductedDays <= paidDays;
+    && Number.isInteger(paidDays) && paidDays >= 1 && deductedDays <= paidDays;
   const grossPaise = valid ? Math.round(salary * 100) : 0;
   const deductionPaise = valid ? Math.round(grossPaise * deductedDays / paidDays) : 0;
   const extraShiftPaise = valid ? Math.round(grossPaise * extraShifts / paidDays) : 0;
   const due = valid ? grossPaise - deductionPaise + extraShiftPaise : null;
-  return {key, saved, salary, paidDays, monthDays, days, deductedDays, deductionPaise, approvedShifts, extraShifts, extraShiftPaise, due};
+  return {key, saved, salary, paidDays, monthDays, workingDays, method, days, deductedDays, deductionPaise, approvedShifts, extraShifts, extraShiftPaise, due};
 }
 
 function attendanceSalaryRow(person, month) {
   const row = attendanceElement('div', '', 'attendance-row');
-  const {key, saved, salary, paidDays, monthDays, deductedDays, deductionPaise, approvedShifts, extraShifts, due} = attendanceMonthDetails(person, month);
+  const {key, saved, salary, paidDays, monthDays, workingDays, method, deductedDays, deductionPaise, approvedShifts, extraShifts, due} = attendanceMonthDetails(person, month);
   row.append(attendanceElement('strong', person.name));
   const daysText = t('कपातीचे दिवस ') + deductedDays;
-  let paymentText = t('पगार आणि पगाराचे दिवस भरा.');
+  let paymentText = t('पगार आणि पगाराची पद्धत निवडा.');
   if (due !== null) {
     paymentText = t('कपात ') + attendanceMoney.format(deductionPaise / 100)
       + t(' · देय पगार ') + attendanceMoney.format(due / 100);
   } else if (saved) {
-    paymentText = t('पगार आणि पगाराच्या दिवसांची नोंद तपासा.');
+    paymentText = t('पगाराची माहिती तपासा.');
   }
   row.append(attendanceElement('p', t('मंजूर हजर शिफ्ट')+' · '+approvedShifts+' | '+t('अतिरिक्त पगाराचे दिवस')+' · '+extraShifts,'muted'));
-  row.append(attendanceElement('p', daysText + ' · ' + paymentText, 'muted'));
-
+  row.append(attendanceElement('p', daysText + ' · ' + paymentText,'muted'));
+  row.append(attendanceElement('p', 'निवडलेली पद्धत: '+(method==='fixed30'?'30 दिवसांचा हिशोब':'कामकाजाचे दिवस')+' · गणनेसाठी '+paidDays+' दिवस','muted'));
   const form = attendanceElement('form', '', 'attendance-salary');
   form.dataset.staffId = person.id;
+  const methodLabel = attendanceElement('label', 'पगार गणना पद्धत');
+  const methodSelect = attendanceElement('select');
+  methodSelect.name = 'method';
+  methodSelect.innerHTML = '<option value="fixed30">30 दिवसांचा हिशोब</option><option value="working">कामकाजाचे दिवस (रविवार वगळून)</option>';
+  methodSelect.value = method;
+  methodLabel.append(methodSelect);
   const button = attendanceElement('button', t('पगाराची माहिती जतन करा'), 'secondary');
   button.type = 'submit';
   form.append(
     attendanceNumberField(t('मासिक पगार ₹'), 'salary', salary, '0', '0.01', '9999999'),
-    attendanceNumberField(t('पगार मोजायचे दिवस'), 'paidDays', paidDays, '1', '1', String(monthDays)),
+    methodLabel,
     button,
   );
   form.onsubmit = event => {
     event.preventDefault();
     const values = new FormData(form);
-    saveAttendanceValue(key, JSON.stringify([Number(values.get('salary')), Number(values.get('paidDays'))]));
+    saveAttendanceValue(key, JSON.stringify([Number(values.get('salary')), paidDays, values.get('method')]));
   };
   row.append(form);
   return row;
