@@ -1715,6 +1715,78 @@ input,select,textarea{border:1px solid #c7b36b!important;background:#fffef8!impo
 }
 @media print{body{background:#fff!important}.app-header{background:#fff!important;color:#111!important}#app-nav,#report-quick-tabs{display:none!important}}
 </style>
+
+<style id="stockist-profit-mobile-polish">
+/* Visual-only polish for the existing stockist and Profit & Loss dashboard.
+   Keeps every original element, calculation, event handler and data source intact. */
+#dashboard-panel{max-width:100%;min-width:0;gap:16px}
+#dashboard-panel .reference-dashboard-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#dashboard-panel .reference-kpi{min-width:0;min-height:142px;padding:14px 10px;display:flex;align-items:center;justify-content:center;text-align:center;gap:8px;border:2px solid #d7b84d!important;border-radius:22px!important;background:linear-gradient(145deg,#087c49,#03432d)!important;box-shadow:0 5px 0 #8e7029,0 9px 16px #153c2926,inset 0 1px 0 #ffffff70!important;color:#fff!important}
+#dashboard-panel .reference-kpi b,#dashboard-panel .reference-kpi strong,#dashboard-panel .reference-kpi small{color:#fff!important;display:block}
+#dashboard-panel .reference-kpi b{font-size:clamp(11px,1.1vw,15px);line-height:1.3}
+#dashboard-panel .reference-kpi strong{font-size:clamp(17px,2vw,24px);font-weight:950;margin:8px 0 3px}
+#dashboard-panel .reference-kpi small{font-size:12px;opacity:.92}
+#dashboard-panel .reference-kpi .kpi-icon{font-size:27px;line-height:1}
+#dashboard-panel .reference-alert-card,#dashboard-panel .reference-stock-table,#dashboard-panel .reference-profit{overflow:hidden;border:2px solid #d7b84d!important;border-radius:23px!important;background:linear-gradient(145deg,#fffef4,#edf6e8)!important;box-shadow:0 6px 0 #a58432,0 10px 18px #173a251c!important}
+#dashboard-panel .reference-alert-card{padding:14px 16px}
+#dashboard-panel .reference-alert-card h2,#dashboard-panel .reference-stock-table h2,#dashboard-panel .reference-profit h2{background:linear-gradient(100deg,#03452e,#087849)!important;color:#fff!important;border-bottom:2px solid #d9bd5a!important;text-shadow:0 1px 2px #002817}
+#dashboard-panel .reference-stock-table h2{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;margin:0}
+#dashboard-panel .reference-stock-table h2 button{flex:0 0 auto;background:linear-gradient(145deg,#fffef4,#f2e4ae)!important;color:#17452e!important;border:1px solid #d7b84d!important}
+#dashboard-panel .dashboard-table-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#dashboard-panel .reference-stock-table table{width:100%;min-width:650px;border-collapse:separate;border-spacing:0}
+#dashboard-panel .reference-stock-table thead th{background:#dff0df!important;color:#16472d!important;font-weight:900}
+#dashboard-panel .reference-stock-table tbody tr:nth-child(even){background:#f5faed}
+#dashboard-panel .reference-stock-table tfoot{background:#ccefdc;color:#064b30;font-weight:900}
+#dashboard-panel .reference-profit{padding:0}
+#dashboard-panel .reference-profit h2{margin:0;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#dashboard-panel .dashboard-profit-month-picker{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:30px;background:#fff;color:#17452e;font-size:12px;text-shadow:none}
+#dashboard-panel .dashboard-profit-month-picker input{max-width:145px;min-width:0;padding:5px;border:0!important;background:transparent!important;color:#17452e!important}
+#dashboard-panel .reference-profit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px}
+#dashboard-panel .reference-profit-grid>div{min-width:0;min-height:130px;padding:13px 9px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;border:2px solid #d7b84d!important;border-radius:20px!important;background:linear-gradient(145deg,#087b49,#03452d)!important;color:#fff!important;box-shadow:0 5px 0 #8e7029,0 8px 13px #153c2922!important}
+#dashboard-panel .reference-profit-grid>div span,#dashboard-panel .reference-profit-grid>div b,#dashboard-panel .reference-profit-grid>div strong{color:#fff!important}
+#dashboard-panel .reference-profit-grid>div span{font-size:25px}
+#dashboard-panel .reference-profit-grid>div b{font-size:13px;line-height:1.25}
+#dashboard-panel .reference-profit-grid>div strong{font-size:clamp(17px,2vw,23px);font-weight:950;line-height:1.2;overflow-wrap:anywhere}
+#dashboard-panel .reference-profit-grid .profit-status{grid-column:1/-1;min-height:75px;background:linear-gradient(145deg,#fff8d9,#ead38c)!important;color:#24452e!important}
+#dashboard-panel .reference-profit-grid .profit-status b,#dashboard-panel .reference-profit-grid .profit-status strong{color:#24452e!important}
+#dashboard-panel .reference-profit>a{display:inline-flex;margin:0 14px 14px;padding:10px 16px;border-radius:12px;background:linear-gradient(145deg,#087b49,#03452d);border:1px solid #d7b84d;color:#fff!important;font-weight:850;text-decoration:none}
+#dashboard-panel .reference-dashboard-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#dashboard-panel .reference-dashboard-actions>a,#dashboard-panel .reference-dashboard-actions>button{min-width:0;min-height:100px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;text-decoration:none;border:2px solid #d7b84d!important;border-radius:18px!important;background:linear-gradient(145deg,#087b49,#03452d)!important;color:#fff!important;box-shadow:0 5px 0 #8e7029,0 8px 13px #153c2922!important}
+#dashboard-panel .reference-dashboard-actions>a:nth-child(2),#dashboard-panel .reference-dashboard-actions>a:nth-child(4){background:linear-gradient(145deg,#f4d77a,#b88620)!important;color:#173d29!important}
+#dashboard-panel .reference-dashboard-actions>b,#dashboard-panel .reference-dashboard-actions>a b{font-size:27px;line-height:1}
+#dashboard-panel .reference-dashboard-actions span{font-size:13px;font-weight:850;line-height:1.25}
+#dashboard-panel .reference-dashboard-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px;border:2px solid #d7b84d!important;border-radius:18px!important;background:linear-gradient(110deg,#fff9dc,#e7f5df)!important;color:#17452e!important}
+#dashboard-panel .reference-dashboard-footer strong{color:#075333!important}
+@media(max-width:520px){
+ #dashboard-panel{gap:13px}
+ #dashboard-panel .reference-dashboard-kpis{gap:7px}
+ #dashboard-panel .reference-kpi{min-height:142px;padding:10px 5px;flex-direction:column;gap:5px;border-radius:19px!important}
+ #dashboard-panel .reference-kpi .kpi-icon{font-size:25px}
+ #dashboard-panel .reference-kpi b{font-size:11px;line-height:1.2;min-height:28px}
+ #dashboard-panel .reference-kpi strong{font-size:17px;margin:3px 0}
+ #dashboard-panel .reference-kpi small{font-size:10px}
+ #dashboard-panel .reference-alert-card{padding:10px}
+ #dashboard-panel .reference-stock-table h2,#dashboard-panel .reference-profit h2{padding:11px 12px;font-size:15px}
+ #dashboard-panel .reference-profit-grid{gap:7px;padding:10px}
+ #dashboard-panel .reference-profit-grid>div{min-height:125px;padding:10px 5px;border-radius:17px!important}
+ #dashboard-panel .reference-profit-grid>div b{font-size:12px}
+ #dashboard-panel .reference-profit-grid>div strong{font-size:17px}
+ #dashboard-panel .reference-profit-grid .profit-status{min-height:68px}
+ #dashboard-panel .reference-dashboard-actions{gap:8px}
+ #dashboard-panel .reference-dashboard-actions>a,#dashboard-panel .reference-dashboard-actions>button{min-height:92px;padding:9px 5px;border-radius:16px!important}
+ #dashboard-panel .reference-dashboard-actions span{font-size:11px}
+ #dashboard-panel .reference-dashboard-footer{font-size:11px;padding:11px}
+}
+@media(max-width:360px){
+ #dashboard-panel .reference-kpi strong{font-size:15px}
+ #dashboard-panel .reference-profit-grid>div strong{font-size:15px}
+ #dashboard-panel .reference-dashboard-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media print{
+ #dashboard-panel .reference-kpi,#dashboard-panel .reference-profit-grid>div{box-shadow:none!important;break-inside:avoid}
+ #dashboard-panel .reference-dashboard-actions{display:none!important}
+}
+</style>
 </head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
