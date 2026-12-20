@@ -9679,6 +9679,30 @@ button:not(.danger):not(.delete):not(.btn-danger):not([data-danger="true"]),.btn
  body[data-signed-in=true] main{padding-bottom:calc(90px + env(safe-area-inset-bottom))!important}
 }
 </style>
+
+<style id="vighnaharta-mobile-hard-fix-v3">
+/* Hard override: floating 3D launcher duplicates the app's own More menu. */
+#vh3d-launcher,#vh3d-menu{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+#dashboard-panel .reference-dashboard-actions{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;box-shadow:none!important;outline:0!important;
+ padding:0!important;border-radius:0!important;overflow:visible!important;
+}
+@media(max-width:900px){
+ #dashboard-panel .reference-dashboard-actions{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:7px!important;min-height:0!important;
+ }
+ #dashboard-panel .reference-dashboard-actions :is(a,button){
+  min-width:0!important;width:100%!important;min-height:76px!important;
+  border-radius:13px!important;box-sizing:border-box!important;
+ }
+ #dashboard-panel .reference-dashboard-footer{position:relative!important;z-index:2!important}
+}
+</style>
+<script id="vighnaharta-mobile-hard-fix-v3-script">
+(()=>{const removeDuplicate=()=>{document.getElementById('vh3d-launcher')?.remove();document.getElementById('vh3d-menu')?.remove();};removeDuplicate();document.addEventListener('DOMContentLoaded',removeDuplicate);})();
+</script>
 </body></html>
 
 
