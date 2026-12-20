@@ -9748,6 +9748,107 @@ button:not(.danger):not(.delete):not(.btn-danger):not([data-danger="true"]),.btn
  #compact-nav [aria-hidden]{filter:drop-shadow(0 1px 2px #001c10)}
 }
 </style>
+
+<style id="vighnaharta-all-pages-theme-v1">
+/* Consistent emerald + gold styling for every existing app module.
+   Visual-only: preserve IDs, forms, records, event handlers and hidden states. */
+:root{
+ --vh-green:#075b32;--vh-green-deep:#043b25;--vh-green-mid:#0b8043;
+ --vh-gold:#d4ad4e;--vh-gold-light:#fff0b6;--vh-cream:#fffdf3;
+ --vh-ink:#153d2b;--vh-muted:#587263;
+}
+#cloud-panel>section:not(#dashboard-panel),
+#cloud-panel>section:not(#dashboard-panel) .ledger-layout,
+#cloud-panel>section:not(#dashboard-panel) .finance-grid,
+#cloud-panel>section:not(#dashboard-panel) .scan-card,
+#cloud-panel>section:not(#dashboard-panel) .scan-intro,
+#cloud-panel>section:not(#dashboard-panel) .attendance-view-tabs,
+#cloud-panel>section:not(#dashboard-panel) .report-controls{
+ color:var(--vh-ink);
+}
+#cloud-panel>section:not(#dashboard-panel){
+ margin:12px auto!important;padding:clamp(12px,2vw,22px)!important;
+ border:1px solid var(--vh-gold)!important;border-radius:19px!important;
+ background:linear-gradient(155deg,#fffef7 0%,#eff8ee 65%,#e2f1e4 100%)!important;
+ box-shadow:0 5px 0 #b18a35,0 9px 22px #073d251b,inset 0 1px #fff!important;
+}
+#cloud-panel>section:not(#dashboard-panel) :is(h2.section-title,h2:not(.plain-title),h3){
+ color:var(--vh-green)!important;
+}
+#cloud-panel>section:not(#dashboard-panel) h2.section-title{
+ padding:12px 14px!important;margin:0 0 14px!important;
+ border:1px solid var(--vh-gold-light)!important;border-radius:14px!important;
+ background:linear-gradient(100deg,#06472b,#0b8043 70%,#a77b20)!important;
+ color:#fff!important;box-shadow:0 3px 0 #a47a28,inset 0 1px 4px #ffffff55!important;
+}
+#cloud-panel>section:not(#dashboard-panel) h2.section-title :is(span){color:inherit!important}
+#cloud-panel>section:not(#dashboard-panel) :is(.tile,.cards>div,.finance-grid>div,.finance-featured>div,.scan-card,.supplier-balances,.ledger-records,.attendance-card,.report-card,.self-date-strip){
+ border:1px solid #d7bd6d!important;border-radius:14px!important;
+ background:linear-gradient(150deg,#fffef8,#eaf6eb)!important;
+ box-shadow:0 3px 0 #c3a14c,0 5px 12px #16492b12!important;
+}
+#cloud-panel>section:not(#dashboard-panel) :is(input,select,textarea){
+ border:1px solid #c9b46f!important;border-radius:10px!important;
+ background:#fffef8!important;color:#153d2b!important;
+}
+#cloud-panel>section:not(#dashboard-panel) :is(input,select,textarea):focus{
+ outline:3px solid #15944735!important;border-color:#0b8043!important;
+}
+#cloud-panel>section:not(#dashboard-panel) :is(button,.button,a.button){
+ border-radius:12px!important;
+}
+#cloud-panel>section:not(#dashboard-panel) button:not(.secondary):not([class*="danger"]){
+ border:1px solid #f5df9b!important;
+ background:linear-gradient(145deg,#15964b,#08713b 65%,#034326)!important;
+ color:#fff!important;font-weight:800!important;
+ box-shadow:0 3px 0 #a17a2a,0 5px 10px #063d251b,inset 0 1px 4px #ffffff45!important;
+}
+#cloud-panel>section:not(#dashboard-panel) button.secondary,
+#cloud-panel>section:not(#dashboard-panel) a.secondary{
+ border:1px solid #d7b957!important;
+ background:linear-gradient(145deg,#fff9df,#e8f4e8)!important;
+ color:#075b32!important;font-weight:750!important;
+ box-shadow:0 2px 0 #b18b37!important;
+}
+#cloud-panel>section:not(#dashboard-panel) :is(.ledger-page-nav,.finance-quick-links,.attendance-view-tabs,.report-mode-tabs){
+ display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;
+}
+#cloud-panel>section:not(#dashboard-panel) :is(.ledger-page-nav,.finance-quick-links) a{
+ display:inline-flex;align-items:center;justify-content:center;
+ padding:9px 13px;border:1px solid #e3ca7d;border-radius:999px;
+ background:linear-gradient(145deg,#fffdf0,#e5f3e7);
+ color:#075b32;font-weight:800;text-decoration:none;
+ box-shadow:0 2px 0 #b18b37;
+}
+#cloud-panel>section:not(#dashboard-panel) :is(table,.data-table){
+ border:1px solid #cdb35f!important;border-radius:12px!important;
+ overflow:hidden;background:#fffef8!important;
+}
+#cloud-panel>section:not(#dashboard-panel) table thead th{
+ background:linear-gradient(100deg,#07532f,#0b8043)!important;
+ color:#fff!important;border-color:#d7bd6d!important;
+}
+#cloud-panel>section:not(#dashboard-panel) table tbody tr:nth-child(even){background:#edf7ee!important}
+#cloud-panel>section:not(#dashboard-panel) table :is(td,th){border-color:#dce9d9!important}
+#cloud-panel>section:not(#dashboard-panel) :is(.muted,.help-text){color:var(--vh-muted)!important}
+#cloud-panel>section:not(#dashboard-panel) details>summary{
+ cursor:pointer;color:var(--vh-green)!important;font-weight:850;
+}
+#cloud-panel>section:not(#dashboard-panel) :is(.notice,.finance-notice,[role=status]){
+ border-color:#d6bd6d!important;border-radius:12px!important;
+}
+#cloud-panel>section:not(#dashboard-panel) :is(.hidden,[hidden]){display:none!important}
+@media(max-width:700px){
+ #cloud-panel>section:not(#dashboard-panel){padding:10px!important;margin:9px auto!important;border-radius:15px!important}
+ #cloud-panel>section:not(#dashboard-panel) h2.section-title{padding:10px!important;font-size:16px!important}
+ #cloud-panel>section:not(#dashboard-panel) :is(.ledger-page-nav,.finance-quick-links,.attendance-view-tabs,.report-mode-tabs){gap:6px}
+ #cloud-panel>section:not(#dashboard-panel) :is(.ledger-page-nav,.finance-quick-links) a{font-size:12px;padding:8px 10px}
+ #cloud-panel>section:not(#dashboard-panel) table{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ #cloud-panel>section:not(#dashboard-panel) *{scroll-behavior:auto!important;transition:none!important}
+}
+</style>
 </body></html>
 
 
