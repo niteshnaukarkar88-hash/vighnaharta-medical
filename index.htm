@@ -1787,6 +1787,25 @@ input,select,textarea{border:1px solid #c7b36b!important;background:#fffef8!impo
  #dashboard-panel .reference-dashboard-actions{display:none!important}
 }
 </style>
+
+<style id="vh-dashboard-welcome-hero-style">
+.vh-dashboard-welcome-hero{display:flex;align-items:center;gap:clamp(10px,2vw,22px);min-height:128px;margin:0 0 14px;padding:clamp(14px,2.5vw,25px);border:2px solid #e0c45e;border-radius:22px;background:radial-gradient(circle at 85% 20%,#1a9850 0,#08633a 35%,#023b26 100%);box-shadow:0 6px 0 #947126,0 10px 20px #123c292c,inset 0 1px 7px #ffffff55;color:#fff;overflow:hidden}
+.vh-hero-mark{flex:0 0 auto;width:66px;height:66px;display:grid;place-items:center;border:2px solid #f4d879;border-radius:50%;background:linear-gradient(145deg,#0a9b55,#03452c);box-shadow:0 0 0 4px #ffffff1c,0 0 18px #b7ffcb55;color:#fff;font-size:47px;font-weight:900;text-shadow:0 0 9px #8dffb0}
+.vh-hero-copy{min-width:0;flex:1}
+.vh-hero-copy p{margin:0 0 3px;color:#f8e9a6;font-size:clamp(13px,1.5vw,18px);font-style:italic}
+.vh-hero-copy h1{margin:0;color:#fff;font-size:clamp(21px,3vw,34px);font-weight:950;line-height:1.15;text-shadow:0 2px 5px #002817}
+.vh-hero-copy strong{display:block;margin-top:7px;color:#ffe58a;font-size:clamp(11px,1.3vw,15px);letter-spacing:.02em}
+.vh-hero-heart{flex:0 0 auto;color:#ffdf7b;font-size:clamp(34px,5vw,56px);text-shadow:0 0 12px #ffcf4d88}
+.vh-dashboard-quick-access{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin:0 0 16px}
+.vh-dashboard-quick-access a{min-width:0;min-height:82px;padding:10px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;text-decoration:none;border:1.5px solid #d9bd60;border-radius:16px;background:linear-gradient(145deg,#fffef6,#e8f5e7);color:#10472d;font-weight:850;box-shadow:0 4px 0 #a98531,0 7px 12px #173c251b}
+.vh-dashboard-quick-access a b{font-size:25px;line-height:1}
+.vh-dashboard-quick-access a span{font-size:clamp(10px,1vw,13px);line-height:1.2}
+.vh-dashboard-quick-access a:active{transform:translateY(2px);box-shadow:0 2px 0 #a98531}
+@media(max-width:760px){.vh-dashboard-quick-access{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.vh-dashboard-quick-access a{min-height:76px}}
+@media(max-width:380px){.vh-dashboard-welcome-hero{min-height:105px;padding:11px;gap:9px;border-radius:17px}.vh-hero-mark{width:48px;height:48px;font-size:34px}.vh-hero-heart{font-size:30px}.vh-dashboard-quick-access a{min-height:70px}.vh-dashboard-quick-access a b{font-size:22px}.vh-dashboard-quick-access a span{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.vh-dashboard-quick-access a{transition:none!important}}
+@media print{.vh-dashboard-quick-access{display:none!important}}
+</style>
 </head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
@@ -1955,6 +1974,20 @@ input,select,textarea{border:1px solid #c7b36b!important;background:#fffef8!impo
   </div>
 </section>
 <section id="dashboard-panel" class="dashboard-panel reference-dashboard" aria-labelledby="dashboard-heading">
+ <header id="vh-dashboard-welcome-hero" class="vh-dashboard-welcome-hero">
+  <div class="vh-hero-mark" aria-hidden="true">✚</div>
+  <div class="vh-hero-copy"><p>Welcome to</p><h1 id="dashboard-heading">विघ्नहर्ता मेडिकल, वर्धा</h1><strong>Your Health… Our Priority</strong></div>
+  <div class="vh-hero-heart" aria-hidden="true">♡</div>
+ </header>
+ <nav class="vh-dashboard-quick-access" aria-label="महत्त्वाचे विभाग">
+  <a href="#ledger-panel"><b>💰</b><span>जमा–खर्च</span></a>
+  <a href="#stock-panel"><b>🛒</b><span>खरेदी / पेमेंट</span></a>
+  <a href="#stock-summary"><b>🏥</b><span>स्टॉकिस्ट</span></a>
+  <a href="#attendance-panel"><b>👥</b><span>कर्मचारी व पगार</span></a>
+  <a href="#period-report"><b>📊</b><span>रिपोर्ट्स</span></a>
+  <a href="#bill-scanner-panel"><b>📷</b><span>BillScan OCR</span></a>
+ </nav>
+
  
  <div class="reference-dashboard-kpis">
   <div class="reference-kpi purchase"><span class="kpi-icon">🛒</span><div><b>एकूण खरेदी रक्कम</b><strong id="dashboard-stock-purchase">₹0</strong><small id="dashboard-month-purchase-caption">या महिन्यात</small></div></div>
