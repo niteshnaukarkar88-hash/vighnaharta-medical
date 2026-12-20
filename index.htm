@@ -9703,6 +9703,19 @@ button:not(.danger):not(.delete):not(.btn-danger):not([data-danger="true"]),.btn
 <script id="vighnaharta-mobile-hard-fix-v3-script">
 (()=>{const removeDuplicate=()=>{document.getElementById('vh3d-launcher')?.remove();document.getElementById('vh3d-menu')?.remove();};removeDuplicate();document.addEventListener('DOMContentLoaded',removeDuplicate);})();
 </script>
+
+<style id="vighnaharta-header-avatar-clean-v1">
+@media screen and (max-width:700px),screen and (pointer:coarse) and (max-width:900px){
+ .app-header #medical-account-toggle{
+   position:relative!important;overflow:hidden!important;
+   display:inline-grid!important;place-items:center!important;
+   line-height:1!important;font-size:0!important;
+ }
+ .app-header #medical-account-toggle:after{
+   content:""!important;display:none!important;
+ }
+}
+</style>
 </body></html>
 
 
