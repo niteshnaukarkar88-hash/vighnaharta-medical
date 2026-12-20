@@ -52,7 +52,11 @@ h2{font-size:16px;color:#f0d58a;margin:0 0 10px}.result{padding:9px;border-botto
     add('डॅशबोर्ड सेक्शन',!!d.getElementById('dashboard-panel'),'dashboard-panel');
     add('थीम CSS उपस्थित',!!d.getElementById('vighnaharta-final-reference-theme')||!!d.getElementById('vighnaharta-unified-emerald-gold'),'थीम override style शोधले');
     const dash=d.getElementById('dashboard-panel');
-    if(dash){const s=w.getComputedStyle(dash);add('डॅशबोर्ड background',s.backgroundColor!=='rgba(0, 0, 0, 0)'&&s.backgroundColor!=='transparent','computed: '+s.backgroundColor);}
+    if(dash){
+     const s=w.getComputedStyle(dash);
+     const hasBg=(s.backgroundColor!=='rgba(0, 0, 0, 0)'&&s.backgroundColor!=='transparent')||(s.backgroundImage&&s.backgroundImage!=='none');
+     add('डॅशबोर्ड background',hasBg,'color: '+s.backgroundColor+' | image: '+s.backgroundImage);
+    }
     add('मुख्य नेव्हिगेशन',!!d.getElementById('app-nav'),'app-nav');
     add('मोबाइल viewport',d.querySelector('meta[name="viewport"]')!==null,'viewport meta');
     add('पृष्ठातील JS error indicator',!d.querySelector('[data-js-error="true"]'),'हे फक्त DOM मधील स्पष्ट error marker तपासते; console पूर्ण वाचत नाही.');
