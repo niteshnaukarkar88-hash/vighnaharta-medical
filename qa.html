@@ -60,6 +60,15 @@ h2{font-size:16px;color:#f0d58a;margin:0 0 10px}.result{padding:9px;border-botto
     add('मुख्य नेव्हिगेशन',!!d.getElementById('app-nav'),'app-nav');
     add('मोबाइल viewport',d.querySelector('meta[name="viewport"]')!==null,'viewport meta');
     add('पृष्ठातील JS error indicator',!d.querySelector('[data-js-error="true"]'),'हे फक्त DOM मधील स्पष्ट error marker तपासते; console पूर्ण वाचत नाही.');
+    const allIds=[...d.querySelectorAll('[id]')].map(el=>el.id);
+    const duplicateIds=[...new Set(allIds.filter((id,i)=>allIds.indexOf(id)!==i))];
+    add('Duplicate HTML ID',duplicateIds.length===0,duplicateIds.length?duplicateIds.join(', '):allIds.length+' IDs; duplicate नाहीत');
+    const idSet=new Set(allIds);
+    const hashLinks=[...d.querySelectorAll('a[href^="#"]')].map(a=>a.getAttribute('href').slice(1)).filter(Boolean);
+    const missingTargets=[...new Set(hashLinks.filter(id=>!idSet.has(id)))];
+    add('अंतर्गत Navigation Links',missingTargets.length===0,missingTargets.length?'न सापडलेले targets: '+missingTargets.join(', '):hashLinks.length+' hash links; सर्व targets उपलब्ध');
+    add('मुख्य विभाग संख्या',d.querySelectorAll('main section, #app-main section, #dashboard-panel, #stockist-panel').length>0,'मुख्य विभाग DOM मध्ये आढळले');
+    add('बटण उपलब्धता',d.querySelectorAll('button').length>0,d.querySelectorAll('button').length+' buttons आढळले');
     add('Firebase login result',null,'हा runner पासवर्ड वाचत नाही किंवा login submit करत नाही. लॉगिन स्थिती तुम्ही ॲपमध्येच तपासा.');
    }
   }catch(e){add('Preview तपासणी',false,'Browser ने frame access रोखला: '+e.message);}
