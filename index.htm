@@ -2007,6 +2007,7 @@ body{background:#edf6ef!important}
       <p class="muted">गैरहजर, विनापगारी रजा आणि विनापगारी सुट्टीसाठी कपात होते. रविवार आपोआप सुट्टी.</p>
       <div id="attendance-salaries"></div>
     </details><details id="salary-payments-panel"><summary class="section-title">प्रत्यक्ष दिलेला पगार</summary><p class="muted">हे बटण पैसे ट्रान्सफर करत नाही. आधी दिलेल्या पगाराची नोंद ठेवते; कपातीनंतरचा देय पगार आपोआप दिला असे धरत नाही.</p><p id="salary-payment-state" class="muted" role="status"></p>
+<div id="salary-payment-summary" class="payroll-totals" aria-live="polite"><p class="muted">कर्मचारी आणि महिना निवडल्यानंतर पगाराचा हिशोब दिसेल.</p></div>
 <form id="salary-payment-form" class="salary-payment-form">
  <label>कर्मचारी<select id="salary-pay-person" required><option value="">कर्मचारी निवडा</option></select></label>
  <label>कोणत्या महिन्याचा पगार<input id="salary-pay-month" type="month" required></label>
@@ -4329,6 +4330,7 @@ function changeAttendanceDate(days) {
 attendancePayMonth.onchange = () => {
  if(!attendancePayMonth.value)attendancePayMonth.value=todayInWardha().slice(0,7);
  if(!salaryPaymentEdit)el('salary-pay-month').value=attendancePayMonth.value;
+ renderSalaryPaymentSummary();
  salaryPaymentPage=0;
  renderAttendance();
  renderSalaryPaymentHistory();
@@ -5723,6 +5725,22 @@ function salaryPaymentPeople(){
  if(selected&&!people.some(p=>p.id===selected)){const row=salaryPayments.find(p=>p.staffId===selected);if(row)select.add(new Option(row.staffName+' (जुनी नोंद)',selected))}
  select.value=selected;
 }
+function renderSalaryPaymentSummary(){
+ const box=el('salary-payment-summary');if(!box)return;
+ const staffId=el('salary-pay-person').value,month=el('salary-pay-month').value;
+ box.replaceChildren();
+ if(!staffId||!/^\\d{4}-(0[1-9]|1[0-2])$/.test(month)){box.append(attendanceElement('p','कर्मचारी आणि महिना निवडा.','muted'));return}
+ const person=attendanceStaff().find(p=>p.id===staffId);
+ if(!person){box.append(attendanceElement('p','कर्मचारी माहिती उपलब्ध नाही.','muted'));return}
+ const detail=attendanceMonthDetails(person,month);
+ if(detail.due===null||!salaryPaymentsMeta){box.append(attendanceElement('p','पगाराची माहिती लोड / सिंक झाल्यावर हिशोब दिसेल.','muted'));return}
+ const paid=salaryPaidFor(staffId,month,salaryPayments),balance=Math.max(0,detail.due-paid);
+ for(const [label,value] of [['एकूण देय पगार',detail.due],['एकूण दिलेला पगार',paid],['बाकी पगार',balance]]){
+  const item=attendanceElement('div','','tile');item.append(attendanceElement('span',label),attendanceElement('strong',financeMoney(value)));box.append(item);
+ }
+ const formula=attendanceElement('p',financeMoney(detail.due)+' − '+financeMoney(paid)+' = '+financeMoney(balance),'muted');
+ formula.style.gridColumn='1 / -1';formula.style.fontWeight='700';box.append(formula);
+}
 function renderSalaryPaymentHistory(){
  if(!owner)return;
  const box=el('salary-payment-history');box.replaceChildren();
@@ -5744,7 +5762,7 @@ function watchSalaryPayments(){
   if(user?.uid!==uid||!owner)return;
   const allPayments=snap.docs.map(d=>({...d.data(),id:d.id}));salaryPayments=allPayments.filter(validSalaryPayment);salaryPaymentsInvalid=allPayments.length-salaryPayments.length;salaryPaymentsMeta=snap.metadata;salaryPaymentsError='';
   el('salary-payment-state').textContent=snap.metadata.hasPendingWrites?t('पगार पेमेंट: सिंक बाकी.'):snap.metadata.fromCache?t('पगार पेमेंट: स्थानिक कॅश; सर्व्हर पडताळणी बाकी.'):t('पगार पेमेंट: सर्व्हरशी सिंक झाले.');
-  salaryPaymentPeople();renderSalaryPaymentHistory();renderAttendancePaySummary();financePaymentChoices();renderFinanceSummary();
+  salaryPaymentPeople();renderSalaryPaymentHistory();renderAttendancePaySummary();renderSalaryPaymentSummary();financePaymentChoices();renderFinanceSummary();
   updateDashboard();renderReport();
   const ledger=localizedSnapshots.get('transactions');
   if(ledger){display('transactions',ledger.docs,ledger.metadata);drawWorkspaceTrend('ready');}
@@ -5752,6 +5770,8 @@ function watchSalaryPayments(){
 }
 function resetSalaryPaymentForm(){salaryPaymentEdit=null;el('salary-payment-form').reset();el('salary-pay-date').value=todayInWardha();el('salary-pay-month').value=attendancePayMonth.value || todayInWardha().slice(0,7);el('salary-payment-cancel').hidden=true;el('salary-pay-submit').textContent=t('दिलेल्या पगाराची नोंद करा')}
 el('salary-payment-cancel').onclick=resetSalaryPaymentForm;
+el('salary-pay-person').addEventListener('change',renderSalaryPaymentSummary);
+el('salary-pay-month').addEventListener('change',renderSalaryPaymentSummary);
 el('salary-payment-form').onsubmit=async event=>{
  event.preventDefault();if(!owner||!user||salaryPaymentSaving)return;
  if(!salaryPaymentsMeta||salaryPaymentsError){el('salary-payment-state').textContent=t('आधी पगार पेमेंट क्लाउड जोडणी तपासा.');return}
