@@ -9849,6 +9849,66 @@ button:not(.danger):not(.delete):not(.btn-danger):not([data-danger="true"]),.btn
  #cloud-panel>section:not(#dashboard-panel) *{scroll-behavior:auto!important;transition:none!important}
 }
 </style>
+
+<style id="vighnaharta-responsive-pages-v1">
+/* Responsive pass for existing module pages: retain form structure and handlers. */
+#cloud-panel>section:not(#dashboard-panel){box-sizing:border-box;width:calc(100% - 20px);max-width:1480px;min-width:0}
+#cloud-panel>section:not(#dashboard-panel) *,
+#cloud-panel>section:not(#dashboard-panel) *:before,
+#cloud-panel>section:not(#dashboard-panel) *:after{box-sizing:border-box}
+#cloud-panel>section:not(#dashboard-panel) :is(input,select,textarea){
+ width:100%;max-width:100%;min-width:0;
+}
+#cloud-panel>section:not(#dashboard-panel) :is(button,a){max-width:100%;overflow-wrap:anywhere}
+#cloud-panel>section:not(#dashboard-panel) :is(form,.ledger-form,.scan-grid,.finance-grid,.cards,.multi-card){
+ min-width:0;max-width:100%;
+}
+#cloud-panel>section:not(#dashboard-panel) :is(.ledger-records,.scan-register,.scan-register-filters,.search-filters,.finance-breakdown){
+ min-width:0;max-width:100%;
+}
+#cloud-panel>section:not(#dashboard-panel) table{
+ width:100%;max-width:100%;border-collapse:separate;border-spacing:0;
+}
+#cloud-panel>section:not(#dashboard-panel) :is(.table-wrap,.table-responsive,.dashboard-table-scroll,.ledger-records,.scan-register){
+ overflow-x:auto;-webkit-overflow-scrolling:touch;
+}
+#cloud-panel>section:not(#dashboard-panel) :is(.actions,.scan-actions,.multi-actions,.finance-quick-links,.ledger-page-nav,.attendance-view-tabs,.report-mode-tabs){
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;
+}
+@media(min-width:1000px){
+ #cloud-panel>section:not(#dashboard-panel) .ledger-layout{
+  display:grid;grid-template-columns:minmax(320px,.85fr) minmax(0,1.15fr);gap:18px;align-items:start;
+ }
+ #cloud-panel>section:not(#dashboard-panel) .ledger-layout>*{min-width:0}
+}
+@media(max-width:700px){
+ #cloud-panel>section:not(#dashboard-panel){width:calc(100% - 14px);padding:10px!important;margin:8px auto!important}
+ #cloud-panel>section:not(#dashboard-panel) :is(.ledger-form,.scan-card,.scan-intro,.finance-grid,.finance-featured,.search-filters,.scan-register-filters){
+  width:100%;max-width:100%;min-width:0;
+ }
+ #cloud-panel>section:not(#dashboard-panel) :is(form,.ledger-form){
+  grid-template-columns:minmax(0,1fr)!important;gap:10px!important;
+ }
+ #cloud-panel>section:not(#dashboard-panel) form>*{min-width:0;max-width:100%}
+ #cloud-panel>section:not(#dashboard-panel) :is(input,select,textarea){font-size:16px!important;min-height:43px}
+ #cloud-panel>section:not(#dashboard-panel) textarea{min-height:90px}
+ #cloud-panel>section:not(#dashboard-panel) :is(.actions,.scan-actions,.multi-actions) button{
+  flex:1 1 calc(50% - 8px);min-height:42px;
+ }
+ #cloud-panel>section:not(#dashboard-panel) :is(.ledger-page-nav,.finance-quick-links) a{
+  flex:1 1 calc(50% - 8px);min-width:0;
+ }
+ #cloud-panel>section:not(#dashboard-panel) :is(.ledger-records,.scan-register) table{min-width:590px}
+ #cloud-panel>section:not(#dashboard-panel) :is(.scan-preview-frame,.scan-review,.scan-verify,.scan-register){
+  min-width:0;max-width:100%;
+ }
+}
+@media(max-width:380px){
+ #cloud-panel>section:not(#dashboard-panel){padding:8px!important}
+ #cloud-panel>section:not(#dashboard-panel) :is(.actions,.scan-actions,.multi-actions) button{flex-basis:100%}
+ #cloud-panel>section:not(#dashboard-panel) :is(.ledger-page-nav,.finance-quick-links) a{flex-basis:100%}
+}
+</style>
 </body></html>
 
 
