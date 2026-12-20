@@ -1680,6 +1680,10 @@ body{background:#edf6ef!important}
   <a id="nav-attendance" class="hidden" href="#attendance-panel"><span class="nav-icon" aria-hidden="true">◷</span>हजेरी व पगार</a>
   <a href="#period-report"><span class="nav-icon" aria-hidden="true">▤</span>मासिक व वार्षिक रिपोर्ट</a>
 </nav>
+<nav id="report-quick-tabs" aria-label="रिपोर्ट विभाग" class="report-quick-tabs">
+<a href="#period-report">📊 रिपोर्ट</a><a href="#attendance-panel">👥 कर्मचारी</a><a href="#stock-summary">🏥 स्टॉकिस्ट</a>
+</nav>
+
 <nav id="compact-nav" aria-label="अॅपचे विभाग">
   <a href="#dashboard-panel"><span aria-hidden="true">⌂</span><span data-compact-label="home">होम</span></a>
   <a href="#ledger-panel"><span aria-hidden="true">⇄</span><span data-compact-label="ledger">व्यवहार</span></a>
@@ -2029,9 +2033,6 @@ body{background:#edf6ef!important}
 </details>
   </details>
 </section>
-<nav id="report-quick-tabs" aria-label="रिपोर्ट विभाग" class="report-quick-tabs">
-<a href="#period-report">📊 रिपोर्ट</a><a href="#attendance-panel">👥 कर्मचारी</a><a href="#stock-summary">🏥 स्टॉकिस्ट</a>
-</nav>
 <section id="period-report" aria-labelledby="report-title">
   <details id="report-panel">
     <summary id="report-title" class="section-title"><span aria-hidden="true" class="screen-emblem">📊</span><span>मासिक व वार्षिक सारांश</span></summary>
@@ -10361,18 +10362,21 @@ html body #period-report #report-content .report-table tbody th{
 </style>
 
 <style id="report-quick-tabs-style">
-.report-quick-tabs{position:sticky;top:calc(var(--header-height,70px) + 4px);z-index:6;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0;padding:7px;background:#fffdf4;border:1px solid #d9c477;border-radius:15px;box-shadow:0 4px 12px #18342c18}
+.report-quick-tabs{position:sticky;top:auto;z-index:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0;padding:7px;background:#fffdf4;border:1px solid #d9c477;border-radius:15px;box-shadow:0 4px 12px #18342c18}
 .report-quick-tabs a{display:flex;justify-content:center;align-items:center;min-height:43px;padding:8px 5px;border-radius:10px;background:linear-gradient(145deg,#08764a,#03452e);border:1px solid #d7bd68;color:#fff;font-size:13px;font-weight:850;text-decoration:none;text-align:center;box-shadow:0 3px 0 #b18c38}
+.report-quick-tabs a[aria-current="location"]{background:linear-gradient(145deg,#c99b36,#9a6d16);color:#fff;border-color:#f2df9b}
 .report-quick-tabs a:active{transform:translateY(2px);box-shadow:0 1px 0 #b18c38}
 @media(max-width:380px){.report-quick-tabs{gap:4px;padding:5px}.report-quick-tabs a{font-size:11px;min-height:40px}}
 @media print{.report-quick-tabs{display:none!important}}
 </style>
 <script id="report-quick-tabs-script">
 (()=>{const nav=document.getElementById('report-quick-tabs');if(!nav)return;
+const links=[...nav.querySelectorAll('a[href^="#"]')];
+const activate=()=>{const hash=location.hash;links.forEach(a=>{if(a.getAttribute('href')===hash)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});};
 nav.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const target=document.querySelector(a.getAttribute('href'));if(!target)return;
 const details=target.querySelector(':scope > details');if(details)details.open=true;
 if(target.id==='attendance-panel'){const d=document.getElementById('attendance-details');if(d)d.open=true;}
-});
+});window.addEventListener('hashchange',activate);activate();
 })();
 </script>
 
