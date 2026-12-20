@@ -9657,6 +9657,28 @@ button:not(.danger):not(.delete):not(.btn-danger):not([data-danger="true"]),.btn
   #dashboard-panel.reference-dashboard .reference-dashboard-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 </style>
+
+<style id="vighnaharta-mobile-reference-fix-v2">
+@media screen and (max-width:700px), screen and (pointer:coarse) and (max-width:900px){
+ /* The screenshot shows the separate 3D launcher covering the sync strip. */
+ #vh3d-launcher,#vh3d-menu{display:none!important;visibility:hidden!important;pointer-events:none!important}
+ /* Keep the shortcut grid itself transparent; only its buttons are raised cards. */
+ #dashboard-panel.reference-dashboard .reference-dashboard-actions{
+   background:transparent!important;background-image:none!important;
+   border:0!important;box-shadow:none!important;padding:0!important;
+   border-radius:0!important;overflow:visible!important;
+ }
+ #dashboard-panel.reference-dashboard .reference-dashboard-actions :is(a,button){
+   width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+ }
+ /* Keep sync/status card fully visible above the fixed bottom navigation. */
+ #dashboard-panel.reference-dashboard .reference-dashboard-footer{
+   display:flex!important;position:relative!important;z-index:1!important;
+   margin-bottom:8px!important;min-height:48px!important;
+ }
+ body[data-signed-in=true] main{padding-bottom:calc(90px + env(safe-area-inset-bottom))!important}
+}
+</style>
 </body></html>
 
 
