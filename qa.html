@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vighnaharta Medical – Auto QA</title>
+<style>
+:root{color-scheme:dark;--bg:#071b14;--panel:#0d2b20;--gold:#d8b45b;--text:#f5f0df;--muted:#b9c8bd}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#06140f,#103b2b);color:var(--text);font:15px system-ui,sans-serif}
+header{padding:18px 20px;border-bottom:1px solid #b996453d}h1{font-size:20px;margin:0 0 6px;color:#f0d58a}p{color:var(--muted);margin:4px 0 12px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:12px 20px;align-items:center}
+button,a{border:1px solid #c9a34e;background:#174b36;color:#fff4d3;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:650;cursor:pointer}
+button.active{background:#c49a3d;color:#172117}#status{padding:0 20px 12px;color:#e6d49e}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;padding:0 12px 12px;height:calc(100vh - 160px);min-height:420px}
+#frameWrap{background:#fff;border:2px solid #b9974b;border-radius:14px;overflow:hidden;display:flex;justify-content:center}
+iframe{width:100%;height:100%;border:0;background:#fff;transition:width .2s}
+iframe.mobile{width:390px;max-width:100%;border-left:1px solid #ccc;border-right:1px solid #ccc}
+aside{background:#0c2a20;border:1px solid #b9974b66;border-radius:14px;padding:12px;overflow:auto}
+h2{font-size:16px;color:#f0d58a;margin:0 0 10px}.result{padding:9px;border-bottom:1px solid #ffffff18;font-size:13px}.pass{color:#9ee2b3}.warn{color:#f3cf7b}.fail{color:#ff9b9b}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:#d6e3d8}
+@media(max-width:800px){main{grid-template-columns:1fr;height:auto}#frameWrap{height:70vh;min-height:480px}aside{max-height:280px}}
+</style>
+</head>
+<body>
+<header><h1>विघ्नहर्ता मेडिकल – Auto QA</h1><p>ॲपची दृश्यरचना आणि मूलभूत घटक तपासण्यासाठी सुरक्षित चाचणी. कोणताही व्यवहार तयार/बदल/डिलीट केला जात नाही.</p></header>
+<div class="toolbar">
+<button id="desktop" class="active">PC Preview</button><button id="mobile">Mobile Preview</button>
+<button id="run">आता तपासणी करा</button><a id="openApp" href="./index.htm" target="_blank" rel="noopener">ॲप वेगळे उघडा</a>
+</div>
+<div id="status">ॲप लोड होत आहे…</div>
+<main>
+<div id="frameWrap"><iframe id="app" title="Vighnaharta Medical app preview" src="./index.htm"></iframe></div>
+<aside><h2>तपासणी अहवाल</h2><div id="results"><div class="result">तपासणी सुरू करण्यासाठी बटण दाबा.</div></div><button id="download">अहवाल डाउनलोड</button></aside>
+</main>
+<script>
+(() => {
+ const frame=document.getElementById('app'),results=document.getElementById('results'),status=document.getElementById('status');
+ let report=[];
+ const add=(name,ok,detail='')=>report.push({name,status:ok===true?'PASS':ok===false?'FAIL':'WARN',detail});
+ document.getElementById('desktop').onclick=()=>{frame.classList.remove('mobile');document.getElementById('desktop').classList.add('active');document.getElementById('mobile').classList.remove('active');status.textContent='PC preview – रुंदी 100%';};
+ document.getElementById('mobile').onclick=()=>{frame.classList.add('mobile');document.getElementById('mobile').classList.add('active');document.getElementById('desktop').classList.remove('active');status.textContent='Mobile preview – 390px';};
+ frame.addEventListener('load',()=>{status.textContent='ॲप लोड झाले. लॉगिन आवश्यक असल्यास preview मध्ये लॉगिन करा; नंतर तपासणी करा.';});
+ document.getElementById('run').onclick=()=>{
+  report=[];
+  try{
+   const w=frame.contentWindow,d=frame.contentDocument;
+   if(!d){add('ॲप frame उपलब्ध',false,'iframe document मिळाले नाही.');}
+   else{
+    add('ॲप पेज लोड',!!d.body,'document body');
+    add('लॉगिन फॉर्म',!!d.getElementById('login-email')&&!!d.getElementById('login-password'),'ईमेल/पासवर्ड इनपुट तपासले');
+    add('लॉगिन बटण',!!d.getElementById('login-btn'),'login-btn');
+    add('Firebase app initialization',!!w.firebaseApp||w.medicalAppReady===true||d.querySelector('script[type="module"]'),'module script/ready flag आढळला; हा live authentication चा पुरावा नाही.');
+    add('डॅशबोर्ड सेक्शन',!!d.getElementById('dashboard-panel'),'dashboard-panel');
+    add('थीम CSS उपस्थित',!!d.getElementById('vighnaharta-final-reference-theme')||!!d.getElementById('vighnaharta-unified-emerald-gold'),'थीम override style शोधले');
+    const dash=d.getElementById('dashboard-panel');
+    if(dash){const s=w.getComputedStyle(dash);add('डॅशबोर्ड background',s.backgroundColor!=='rgba(0, 0, 0, 0)'&&s.backgroundColor!=='transparent','computed: '+s.backgroundColor);}
+    add('मुख्य नेव्हिगेशन',!!d.getElementById('app-nav'),'app-nav');
+    add('मोबाइल viewport',d.querySelector('meta[name="viewport"]')!==null,'viewport meta');
+    add('पृष्ठातील JS error indicator',!d.querySelector('[data-js-error="true"]'),'हे फक्त DOM मधील स्पष्ट error marker तपासते; console पूर्ण वाचत नाही.');
+    add('Firebase login result',null,'हा runner पासवर्ड वाचत नाही किंवा login submit करत नाही. लॉगिन स्थिती तुम्ही ॲपमध्येच तपासा.');
+   }
+  }catch(e){add('Preview तपासणी',false,'Browser ने frame access रोखला: '+e.message);}
+  results.innerHTML=report.map(x=>'<div class="result"><b class="'+(x.status==='PASS'?'pass':x.status==='FAIL'?'fail':'warn')+'">'+x.status+'</b> · '+x.name+'<br><span>'+x.detail+'</span></div>').join('');
+  status.textContent='तपासणी पूर्ण: '+report.filter(x=>x.status==='PASS').length+' PASS, '+report.filter(x=>x.status==='FAIL').length+' FAIL, '+report.filter(x=>x.status==='WARN').length+' WARN';
+ };
+ document.getElementById('download').onclick=()=>{const blob=new Blob([JSON.stringify({createdAt:new Date().toISOString(),url:location.href,report},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vighnaharta-auto-qa-report.json';a.click();URL.revokeObjectURL(a.href);};
+})();
+</script>
+</body></html>
