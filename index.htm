@@ -10356,6 +10356,61 @@ html body #period-report #report-content .report-table tbody th{
  html body #period-report #report-content .report-block p.muted{font-size:12.5px!important}
 }
 </style>
+
+<style id="vighnaharta-reference-header-nav-v1">
+/* Photo-reference styling for the existing header and navigation.
+   CSS-only: preserve current navigation structure, links, IDs and behavior. */
+.app-header{
+ background:linear-gradient(105deg,#003b26 0%,#087342 52%,#003b26 100%)!important;
+ color:#fff!important;border-bottom:2px solid #d9b653!important;
+ box-shadow:0 4px 14px #002d1d35!important;
+}
+.app-header :is(.brand,.brand strong,.brand small,.header-date,.header-preferences,.language-control,.workspace-view-control){
+ color:#fff!important;
+}
+.app-header .brand-mark{
+ background:linear-gradient(145deg,#13a35b,#03472d)!important;
+ border:2px solid #e5c45e!important;border-radius:12px!important;
+ box-shadow:inset 0 1px 5px #ffffff66,0 3px 0 #002d1b,0 0 12px #e5c45e44!important;
+}
+.app-header .brand-mark::before,.app-header .brand-mark::after{background:#ffe28b!important}
+.app-header :is(select,button){
+ border:1px solid #e5c45e!important;border-radius:10px!important;
+}
+.app-header select{background:#fff9e7!important;color:#123d29!important}
+.app-header button:not(.secondary),#medical-theme-toggle{
+ background:linear-gradient(145deg,#f8df8a,#c99c32)!important;color:#173b27!important;
+ box-shadow:0 3px 0 #795719,inset 0 1px 3px #fff9!important;
+}
+#app-nav{
+ background:linear-gradient(180deg,#06482e,#032e20)!important;
+ border:1px solid #d8b653!important;border-radius:14px!important;
+ box-shadow:0 5px 0 #a47b27,0 8px 18px #063c2526!important;
+}
+#app-nav a{color:#fff5d6!important;border:1px solid transparent!important;border-radius:11px!important}
+#app-nav a:hover{background:linear-gradient(145deg,#0d8a4d,#075431)!important;border-color:#d8b653!important}
+#app-nav a[aria-current]{
+ background:linear-gradient(145deg,#ffe99e,#d6aa3e)!important;
+ color:#173d29!important;border:1px solid #fff0b7!important;
+ box-shadow:inset 0 1px 3px #fff,0 2px 0 #9d7628!important;
+}
+#compact-nav{
+ background:linear-gradient(180deg,#075333,#032b1d)!important;
+ border:1px solid #d8b653!important;box-shadow:0 -4px 16px #002d1d30!important;
+}
+#compact-nav :is(a,button){color:#fff2c9!important}
+#compact-nav :is(a[aria-current],#compact-add){
+ background:linear-gradient(145deg,#ffe99e,#d6aa3e)!important;color:#173d29!important;
+ border:1px solid #fff0b7!important;border-radius:12px!important;
+}
+@media(max-width:700px){
+ .app-header .header-inner{gap:8px!important;padding-inline:10px!important}
+ .app-header .brand{gap:8px!important}
+ .app-header .brand strong{font-size:16px!important}
+ .app-header .brand small{font-size:10px!important}
+ #app-nav{border-radius:12px!important}
+}
+</style>
 </body></html>
 
 
