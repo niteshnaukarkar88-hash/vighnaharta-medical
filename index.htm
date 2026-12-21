@@ -2079,8 +2079,52 @@ body{background:#edf6ef!important}
   <article class="settings-card"><span>☁️</span><div><h3>क्लाउड सिंक</h3><p>सध्याची सिंक स्थिती आणि खाते तपशील.</p><a href="#account-panel">सिंक स्थिती पहा</a></div></article>
   <article class="settings-card"><span>🔐</span><div><h3>खाते सुरक्षा</h3><p>लॉगिन, खाते आणि प्रवेश नियंत्रणे.</p><a href="#account-panel">खाते विभाग उघडा</a></div></article>
  </div>
- <p class="settings-note" role="note">टीप: या टप्प्यात फक्त Settings Navigation आणि सुरक्षित शॉर्टकट जोडले आहेत. Backup/Restore किंवा User Permissions मध्ये कोणताही बदल केलेला नाही.</p>
+ <article class="settings-card" style="grid-column:1/-1">
+  <span>🛡️</span><div style="width:100%"><h3>JSON बॅकअप तपासणी (Preview)</h3>
+  <p>JSON फाइल निवडा. ही सुविधा फक्त वाचून तपासेल; अॅप किंवा Cloud मधील नोंदी बदलणार नाही.</p>
+  <input id="settings-json-preview-file" type="file" accept=".json,application/json">
+  <p id="settings-json-preview-status" class="muted" role="status" aria-live="polite">फाइल निवडल्यानंतर तपासणीचा सारांश येथे दिसेल.</p>
+  <pre id="settings-json-preview-result" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:#f5f1e6;padding:10px;border-radius:10px;color:#214832" hidden></pre>
+  </div>
+ </article>
+ <p class="settings-note" role="note">सुरक्षा: Preview फक्त वाचनासाठी आहे. Restore किंवा डेटा overwrite करत नाही. Restore साठी प्रत्येक बॅकअप प्रकाराची स्वतंत्र पडताळणी आवश्यक आहे.</p>
 </section>
+<script>
+(()=>{
+ const input=document.getElementById('settings-json-preview-file');
+ const status=document.getElementById('settings-json-preview-status');
+ const result=document.getElementById('settings-json-preview-result');
+ if(!input||!status||!result)return;
+ input.addEventListener('change',async()=>{
+  const file=input.files&&input.files[0];result.hidden=true;result.textContent='';
+  if(!file){status.textContent='फाइल निवडलेली नाही.';return}
+  if(file.size>25*1024*1024){status.textContent='फाइल 25 MB पेक्षा मोठी आहे. तपासणी थांबवली.';return}
+  if(!/\\.json$/i.test(file.name)&&file.type!=='application/json'){status.textContent='कृपया JSON फाइल निवडा.';return}
+  status.textContent='JSON फाइल तपासत आहे…';
+  try{
+   const raw=await file.text();if(!raw.trim())throw Error('फाइल रिकामी आहे.');
+   const data=JSON.parse(raw);if(!data||typeof data!=='object')throw Error('मुख्य JSON भाग Object किंवा Array असणे आवश्यक आहे.');
+   const isArray=Array.isArray(data),keys=isArray?[]:Object.keys(data);
+   const arrays=keys.filter(k=>Array.isArray(data[k])).map(k=>k+': '+data[k].length+' नोंदी');
+   const warnings=[];
+   if(data.serverConfirmed===false)warnings.push('सर्व्हरवरील पुष्टी नाही.');
+   if(data.salaryPaymentsServerConfirmed===false)warnings.push('पगार पेमेंट बॅकअपची सर्व्हर पुष्टी नाही.');
+   if(!('exportedAt' in data))warnings.push('Export तारीख उपलब्ध नाही.');
+   const count=Array.isArray(data.records)?data.records.length:(Array.isArray(data.rows)?data.rows.length:'मुख्य स्तरावर नोंदींचा Array नाही');
+   result.textContent=[
+    'फाइल: '+file.name,'आकार: '+(file.size/1024).toFixed(1)+' KB','JSON वैध: होय',
+    'मुख्य प्रकार: '+(isArray?'Array':'Object'),'Format: '+(data.format||'नमूद नाही'),
+    'Export तारीख: '+(data.exportedAt||'उपलब्ध नाही'),'नोंदी: '+count,
+    'Array तपशील: '+(arrays.join(' | ')||'नाही'),'मुख्य Keys: '+(keys.join(', ')||'—'),
+    'सूचना: '+(warnings.join(' ')||'प्राथमिक तपासणीत सूचना नाहीत.'),
+    'महत्त्वाचे: वैध JSON म्हणजे Restore-साठी योग्य/सुरक्षित बॅकअप असल्याची हमी नाही.',
+    'फक्त Preview केले. कोणताही डेटा बदललेला नाही.'
+   ].join('\\n');
+   result.hidden=false;status.textContent='तपासणी पूर्ण. अॅप/Cloud डेटा बदललेला नाही.';
+  }catch(error){status.textContent='JSON तपासणी अयशस्वी: '+(error.message||String(error))+' डेटा बदललेला नाही.'}
+ });
+})();
+</script>
 </div></div><button type="button" id="view-fab" aria-label="नवीन व्यवहार">+</button></main><script>
 (() => {
   const english = {
