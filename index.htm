@@ -5676,14 +5676,24 @@ stockPayForm.onsubmit=async event=>{
 
 function renderSupplierBalances(month) {
  const target=el('supplier-balances-list');
- if(!month){target.replaceChildren();return;}
- const rows=reportLedger(month,reportMonthAt(month,1),[],cloudStock).stockistRows.filter(row=>row.balance!==0);
- target.replaceChildren(...rows.map(row=>{
-  const item=attendanceElement('div','','supplier-balance-row');
-  item.append(attendanceElement('span',row.name),attendanceElement('strong',reportMoney(row.balance)));
-  return item;
- }));
- if(!rows.length)target.append(attendanceElement('p',t('बाकी नाही'),'muted'));
+ if(!target)return;
+ target.replaceChildren();
+ if(!month){
+  target.append(attendanceElement('p','महिना निवडा.','muted'));
+  return;
+ }
+ const rows=reportLedger(month,reportMonthAt(month,1),[],cloudStock).stockistRows
+  .filter(row=>Number.isFinite(row.balance)&&Math.abs(row.balance)>0.000001);
+ if(rows.length){
+  for(const row of rows){
+   const item=attendanceElement('div','','supplier-balance-row');
+   item.append(attendanceElement('span',row.name||'नाव नोंदलेले नाही'));
+   item.append(attendanceElement('strong',reportMoney(row.balance)));
+   target.append(item);
+  }
+ }else{
+  target.append(attendanceElement('p','या महिन्यात पुरवठादारांची बाकी नाही.','muted'));
+ }
 }
 function renderStockMonthly(){
  const select=el('stock-monthly-name'), values=el('stock-monthly-values'), status=el('stock-monthly-status');
