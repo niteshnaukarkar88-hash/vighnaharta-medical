@@ -2298,6 +2298,7 @@ input,select,textarea{border:1px solid #c7b36b!important;background:#fffef8!impo
 </form><button id="salary-payment-export" type="button" class="secondary">पगार पेमेंट CSV बॅकअप</button><div id="salary-payment-history"></div></details>
 </div>
 <details class="attendance-notes"><summary>सिंक, बॅकअप आणि जुनी नोंद</summary>    <p class="muted">हजेरी व पगार त्याच Firebase खात्याशी जोडले आहेत. फक्त मालकाला प्रवेश. इंटरनेट नसताना पूर्वी लोड झालेल्या अॅपमध्ये नोंदी करून नंतर सिंक करता येतात.</p><p id="attendance-sync" class="muted" role="status">हजेरी क्लाउड कनेक्शन तपासत आहे…</p><details class="attendance-tools"><summary>बॅकअप आणि जुनी नोंद</summary><div class="demo-actions"><button type="button" class="secondary" id="attendance-migrate" disabled>जुन्या स्थानिक नोंदी क्लाउडवर कॉपी करा</button><button type="button" class="secondary" id="attendance-backup">हजेरी व पगार JSON बॅकअप</button>
+<label class="secondary" for="attendance-restore-file" style="display:inline-block;cursor:pointer">JSON बॅकअपमधून Restore<input id="attendance-restore-file" type="file" accept=".json,application/json" hidden></label><p id="attendance-restore-preview" class="muted" role="status" aria-live="polite"></p><button type="button" class="danger" id="attendance-restore-confirm" hidden disabled>Preview तपासून Restore करा</button>
 <button type="button" class="danger hidden" id="ledger-reset">जुन्या नोंदी रीसेट करा</button>
 <p id="ledger-reset-status" role="status" style="white-space:pre-line"></p>
 <div id="ledger-reset-review" class="hidden">
@@ -4216,6 +4217,67 @@ async function migrateLocalAttendance(){
 }
 el('attendance-migrate').onclick=migrateLocalAttendance;
 el('attendance-backup').onclick=downloadAttendanceBackup;
+
+// Restore is append-only: existing cloud documents are never overwritten.
+let attendanceRestoreDraft=null,attendanceRestoreBusy=false;
+const restoreFile=el('attendance-restore-file'),restorePreview=el('attendance-restore-preview'),restoreConfirm=el('attendance-restore-confirm');
+function clearAttendanceRestore(message=''){
+ attendanceRestoreDraft=null;restoreFile.value='';restoreConfirm.hidden=true;restoreConfirm.disabled=true;restorePreview.textContent=message;
+}
+restoreFile.addEventListener('change',async()=>{
+ clearAttendanceRestore();
+ if(!owner||!user){restorePreview.textContent='फक्त मालक Restore करू शकतो.';return}
+ const file=restoreFile.files?.[0];if(!file)return;
+ if(file.size>5*1024*1024){clearAttendanceRestore('फाइल 5 MB पेक्षा मोठी आहे.');return}
+ try{
+  const data=JSON.parse(await file.text()),uid=user.uid;
+  if(data?.format!=='vighnaharta-attendance-backup-v1'||data.ownerId!==uid){throw new Error('बॅकअपचा प्रकार किंवा खाते जुळत नाही.')}
+  if(data.serverConfirmed!==true||data.salaryPaymentsServerConfirmed!==true){throw new Error('हा बॅकअप पूर्णपणे सर्व्हर-सिंक झाल्याची खात्री नाही. कृपया नवीन बॅकअप घ्या.')}
+  if(!Array.isArray(data.records)||!Array.isArray(data.salaryPayments)||data.records.length>5000||data.salaryPayments.length>2000)throw new Error('बॅकअपमधील नोंदींची रचना किंवा संख्या योग्य नाही.');
+  const seenRecords=new Set(),records=[];
+  for(const row of data.records){
+   if(!row||!validAttendanceEntry(row.key,row.value,uid)||seenRecords.has(row.key))throw new Error('हजेरी/पगार नोंदीत अवैध किंवा डुप्लिकेट नोंद आहे.');
+   seenRecords.add(row.key);records.push(row);
+  }
+  const seenPayments=new Set(),payments=[];
+  for(const row of data.salaryPayments){
+   if(!row||typeof row.id!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(row.id)||!validSalaryPayment(row)||seenPayments.has(row.id))throw new Error('पगार पेमेंट नोंदीत अवैध किंवा डुप्लिकेट नोंद आहे.');
+   if(row.note!==undefined&&(typeof row.note!=='string'||row.note.length>500))throw new Error('पगार नोंदीतील टिपण योग्य नाही.');
+   seenPayments.add(row.id);payments.push(row);
+  }
+  if(!owner||user?.uid!==uid)throw new Error('खाते बदलले; Restore थांबवला.');
+  attendanceRestoreDraft={uid,records,payments};
+  restorePreview.textContent='Preview: हजेरी/पगार नोंदी '+records.length+'; पगार पेमेंट '+payments.length+'. विद्यमान नोंदी बदलल्या जाणार नाहीत; आधीच असलेल्या नोंदी वगळल्या जातील. Restore करण्यापूर्वी सध्याचा JSON बॅकअप डाउनलोड होईल.';
+  restoreConfirm.hidden=false;restoreConfirm.disabled=false;
+ }catch(error){clearAttendanceRestore('Restore शक्य नाही: '+(error.message||'फाइल तपासा.'))}
+});
+restoreConfirm.addEventListener('click',async()=>{
+ const draft=attendanceRestoreDraft;
+ if(!draft||attendanceRestoreBusy||!owner||user?.uid!==draft.uid)return;
+ if(!attendanceLoaded||attendanceCloudError||attendanceMeta?.fromCache||attendanceMeta?.hasPendingWrites||!salaryPaymentsMeta||salaryPaymentsError||salaryPaymentsMeta.fromCache||salaryPaymentsMeta.hasPendingWrites){
+  restorePreview.textContent='Restore साठी हजेरी आणि पगार पेमेंट दोन्हींचे Cloud सर्व्हर सिंक पूर्ण असणे आवश्यक आहे.';return;
+ }
+ if(!confirm('Restore सुरू करायचा? विद्यमान Cloud नोंदी बदलल्या जाणार नाहीत.'))return;
+ if(!downloadAttendanceBackup()){restorePreview.textContent='सध्याचा बॅकअप डाउनलोड झाला नाही; Restore रद्द.';return}
+ attendanceRestoreBusy=true;restoreConfirm.disabled=true;let addedRecords=0,skippedRecords=0,addedPayments=0,skippedPayments=0;
+ try{
+  for(const row of draft.records){
+   if(!owner||user?.uid!==draft.uid)throw new Error('खाते बदलले; Restore थांबवला.');
+   const ref=attendanceRecordRef(row.key,draft.uid);
+   const created=await runTransaction(db,async tx=>{const snap=await tx.get(ref);if(snap.exists())return false;tx.set(ref,{key:row.key,value:row.value,updatedBy:draft.uid,updatedAt:serverTimestamp()});return true});
+   if(created)addedRecords++;else skippedRecords++;
+  }
+  for(const row of draft.payments){
+   if(!owner||user?.uid!==draft.uid)throw new Error('खाते बदलले; Restore थांबवला.');
+   const ref=doc(db,'attendanceAccounts',draft.uid,'salaryPayments',row.id);
+   const created=await runTransaction(db,async tx=>{const snap=await tx.get(ref);if(snap.exists())return false;const {id,...payload}=row;tx.set(ref,{...payload,updatedBy:draft.uid,updatedAt:serverTimestamp()});return true});
+   if(created)addedPayments++;else skippedPayments++;
+  }
+  restorePreview.textContent='Restore पूर्ण. नवीन हजेरी/पगार नोंदी: '+addedRecords+'; आधीच असलेल्या: '+skippedRecords+'. नवीन पगार पेमेंट: '+addedPayments+'; आधीच असलेले: '+skippedPayments+'. मूळ नोंदी बदललेल्या नाहीत.';
+ }catch(error){restorePreview.textContent='Restore मध्ये अडथळा. जोडलेल्या नोंदी: '+addedRecords+'; पगार पेमेंट: '+addedPayments+'. आधीच्या नोंदी सुरक्षित आहेत. '+(error.code||error.message)}
+ finally{attendanceRestoreBusy=false;restoreConfirm.disabled=true;attendanceRestoreDraft=null;renderAttendanceSync()}
+});
+
 
 let resetStockistNames=[];
 let resetAttendanceKeys=new Set();
