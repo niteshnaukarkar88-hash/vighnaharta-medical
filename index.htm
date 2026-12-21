@@ -3447,14 +3447,18 @@ el('settings-backup-check').onclick=async()=>{
  if(!file){status.textContent='कृपया JSON फाइल निवडा.';return}
  if(file.size>10*1024*1024){status.textContent='फाइल 10 MB पेक्षा मोठी आहे. तपासणी थांबवली.';return}
  try{
-  const raw=await file.text();const data=JSON.parse(raw);
+  const data=JSON.parse(await file.text());
   const valid=data&&typeof data==='object'&&!Array.isArray(data)&&
    data.format==='vighnaharta-encrypted-backup'&&data.version===1&&
    data.algorithm==='AES-256-GCM'&&data.kdf==='PBKDF2-SHA256'&&
    data.iterations===310000&&typeof data.salt==='string'&&
    typeof data.iv==='string'&&typeof data.ciphertext==='string';
   if(!valid){status.textContent='ही ओळखीच्या Encrypted Backup v1 रचनेशी जुळत नाही. Restore केलेले नाही.';return}
-  const decode=v=>{const b=atob(v);return b.length};
+  const decode=v=>atob(v).length;
+  if(decode(data.salt)!==16||decode(data.iv)!==12||decode(data.ciphertext)<16)throw new Error('Encryption field size mismatch');
+  status.textContent='रचना योग्य दिसते: Encrypted Backup v1. फाइल उघडून डेटा तपासलेला नाही; Restore केलेले नाही.';
+ }catch(e){status.textContent=e instanceof SyntaxError?'JSON फाइल वाचता आली नाही.':'फाइल अपूर्ण किंवा चुकीच्या स्वरूपात आहे. Restore केलेले नाही.'}
+};
 el('settings-backup-decrypt').onclick=async()=>{
  const status=el('settings-backup-status'),preview=el('settings-backup-preview'),file=el('settings-backup-file').files?.[0],password=el('settings-backup-password').value;
  preview.textContent='';
@@ -3486,12 +3490,6 @@ el('settings-backup-decrypt').onclick=async()=>{
   status.textContent=e?.name==='OperationError'?'पासवर्ड चुकीचा असू शकतो किंवा फाइल खराब आहे.':'फाइल/पासवर्ड तपासणी अयशस्वी. Restore केलेले नाही.';
  }finally{el('settings-backup-password').value=''}
 };
-  const saltBytes=decode(data.salt),ivBytes=decode(data.iv),cipherBytes=decode(data.ciphertext);
-  if(saltBytes!==16||ivBytes!==12||cipherBytes<16)throw new Error('Encryption field size mismatch');
-  status.textContent='रचना योग्य दिसते: Encrypted Backup v1. फाइल उघडून डेटा तपासलेला नाही; Restore केलेले नाही.';
- }catch(e){status.textContent=e instanceof SyntaxError?'JSON फाइल वाचता आली नाही.':'फाइल अपूर्ण किंवा चुकीच्या स्वरूपात आहे. Restore केलेले नाही.'}
-};
-
 function clearSubs(){unsubs.forEach(f=>f());unsubs=[]}
 function reset(which){const main=which==='main',prefix=main?'cm':'cs';if(main)editMain=null;else editStock=null;el(prefix+'-cancel').classList.add('hidden');el(prefix+'-submit').textContent=t('Cloud मध्ये नोंद सेव्ह करा');el('cloud-'+(main?'main':'stock')+'-form').reset();el(prefix+'-date').value=new Date().toLocaleDateString('en-CA');if(!main){el('cs-suppliers').open=false;renderStockistPicker()}}
 el('cm-cancel').onclick=()=>reset('main');el('cs-cancel').onclick=()=>reset('stock');
