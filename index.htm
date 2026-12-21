@@ -1910,7 +1910,59 @@ input,select,textarea{border:1px solid #c7b36b!important;background:#fffef8!impo
  #cloud-panel .workspace>section:not(#account-panel):not(#dashboard-panel){box-shadow:none!important;break-inside:avoid}
 }
 </style>
-</head><body><header class="app-header">
+<style id="emerald-gold-depth-theme">
+:root{
+ --paper:#07130f;--surface:#101f19;--ink:#eff8f1;--text-muted:#a7bcae;
+ --edge:#294438;--green:#20c997;--deep:#092c22;--accent:#e8bd68;
+}
+body{background-color:var(--paper);background-image:radial-gradient(ellipse at 12% 0%,#15543b55,transparent 42%),radial-gradient(ellipse at 95% 8%,#8d672522,transparent 36%);color:var(--ink)}
+.app-header{background:linear-gradient(110deg,#0b2119f5,#10271df5);border-bottom:1px solid #98783d66;box-shadow:0 8px 28px #0005;backdrop-filter:blur(14px)}
+.brand-mark{background:linear-gradient(145deg,#20c997,#08734f);border:1px solid #e8bd6877;box-shadow:0 0 0 3px #d7ad5520,0 7px 20px #00a87544}
+.brand-mark::before,.brand-mark::after{background:#fff8e7}
+.brand strong{color:#f5f4e9}.brand small,.header-date{color:#c5d5c9}
+#app-nav{background:linear-gradient(155deg,#142a20,#0b1b14);border:1px solid #98783d55;box-shadow:0 16px 36px #0005,inset 0 1px #ffffff0c}
+#app-nav a{color:#b5c9bb;transition:background .18s ease,transform .18s ease,border-color .18s ease}
+#app-nav a:hover{background:#1c3a2b;transform:translateX(2px)}
+#app-nav a[aria-current]{background:linear-gradient(105deg,#14533c,#17392b);color:#f2d48e;border:1px solid #c49b4e66;box-shadow:inset 3px 0 #e8bd68,0 5px 16px #0003}
+section,.tile,.trend-panel{background:linear-gradient(145deg,#14251c,#0e1c15);border:1px solid #385344;box-shadow:0 12px 28px #0004,inset 0 1px #ffffff0a;border-radius:18px}
+section{position:relative}
+.dashboard-hero{background:radial-gradient(ellipse at 90% 0%,#c79c4a35,transparent 48%),linear-gradient(115deg,#123d2c,#0d2920 70%,#17251a);border:1px solid #c49b4e77;box-shadow:0 16px 34px #0005,inset 0 1px #fff2;color:#fff8e9}
+.dashboard-hero h2{color:#fff5df;text-shadow:0 2px 16px #0005}
+.dashboard-cards .metric{background:linear-gradient(145deg,#1a3326,#102219)!important;border:1px solid #56704e!important;box-shadow:0 9px 22px #0004,inset 0 1px #ffffff12!important;transition:transform .18s ease,box-shadow .18s ease}
+.dashboard-cards .metric:hover{transform:translateY(-3px);box-shadow:0 15px 28px #0005,inset 0 1px #ffffff18!important}
+.dashboard-cards .metric span{color:#c4d5c8!important}
+.dashboard-cards .metric strong{color:#f0d18a!important;text-shadow:0 2px 12px #c49b4e22}
+.dashboard-cards .metric::before{background:linear-gradient(145deg,#e8bd68,#9c7130)!important;color:#142117!important;box-shadow:0 3px 10px #0004}
+.dashboard-cards .metric.expense{background:linear-gradient(145deg,#35252a,#241a20)!important;border-color:#71444b!important}
+.dashboard-cards .metric.expense strong{color:#f2a5a6!important}
+.dashboard-cards .metric.cash{background:linear-gradient(145deg,#18352d,#10251f)!important}
+.dashboard-cards .metric.due{background:linear-gradient(145deg,#3a3020,#282317)!important;border-color:#80663a!important}
+.section-title,.trend-heading h3,.ledger-records h3{color:#f0d18a}
+button,.hero-actions .primary-link{background:linear-gradient(120deg,#20c997,#0b805b);color:#06251a;border:1px solid #65dfb3;box-shadow:0 5px 15px #00a8752b,inset 0 1px #ffffff55}
+button:not(:disabled):hover,.hero-actions .primary-link:hover{filter:brightness(1.08);transform:translateY(-1px)}
+button.secondary,.quiet-link{background:linear-gradient(135deg,#263b2d,#1a2d22);color:#f0d18a;border:1px solid #927541}
+input,select,.ledger-form input,.ledger-form select,.report-controls input,.report-controls select{background:#0b1912;color:#edf6ef;border:1px solid #3b5a47}
+input:focus,select:focus{outline:2px solid #d6ad5c;outline-offset:2px}
+label{color:#c0d2c5}
+.line,.ledger-records{background:#0c1b13;border-color:#304b39;color:#d4e3d8}
+.report-table{border-color:#405b47}.report-table th,.report-table thead th{background:#1d3829;color:#f0d18a}
+.report-table td,.report-table th{border-color:#304b39}
+#sync-state{background:#123d2d;color:#8be7bd;border:1px solid #397a5a}
+.preview-note{background:#382f1d;border-color:#9c7a3e;color:#f0d18a}
+#view-fab{background:linear-gradient(145deg,#e8bd68,#a87b36);color:#142117;box-shadow:0 9px 24px #0006}
+@media(max-width:849px){
+ #app-nav{background:linear-gradient(100deg,#142a20,#0b1b14);border:1px solid #98783d66;box-shadow:0 8px 22px #0004}
+ #app-nav a[aria-current]{box-shadow:inset 0 -3px #e8bd68}
+ .dashboard-hero{padding:18px 16px}
+}
+@media(hover:none){.dashboard-cards .metric:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media print{
+ body{background:#fff!important;color:#111!important}
+ .app-header,section,.tile,.trend-panel,.dashboard-hero{background:#fff!important;color:#111!important;box-shadow:none!important;border-color:#bbb!important}
+ .dashboard-hero h2,.section-title,.trend-heading h3,.ledger-records h3{color:#111!important;text-shadow:none!important}
+}
+</style></head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#fff" stroke="#20e56c" stroke-width="4"/><path d="M26 11h12v15h15v12H38v15H26V38H11V26h15z" fill="#07883b"/></svg></span>
