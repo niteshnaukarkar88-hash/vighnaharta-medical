@@ -2087,6 +2087,16 @@ body{background:#edf6ef!important}
   <pre id="settings-json-preview-result" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:#f5f1e6;padding:10px;border-radius:10px;color:#214832" hidden></pre>
   </div>
  </article>
+ <article class="settings-card" style="grid-column:1/-1">
+  <span>🔒</span><div style="width:100%"><h3>Encrypted Backup तपासणी</h3>
+  <p>पासफ्रेज वापरून एन्क्रिप्टेड बॅकअप उघडून फक्त संग्रहांची संख्या तपासा. पासफ्रेज कुठेही सेव्ह होत नाही.</p>
+  <label for="settings-encrypted-file">Encrypted JSON फाइल</label><input id="settings-encrypted-file" type="file" accept=".json,application/json">
+  <label for="settings-encrypted-pass">बॅकअप पासफ्रेज</label><input id="settings-encrypted-pass" type="password" autocomplete="off">
+  <button type="button" id="settings-encrypted-check">पासफ्रेज तपासा व Preview दाखवा</button>
+  <p id="settings-encrypted-status" class="muted" role="status" aria-live="polite">फाइल व पासफ्रेज निवडल्यावर तपासणी करा.</p>
+  <pre id="settings-encrypted-result" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:#f5f1e6;padding:10px;border-radius:10px;color:#214832" hidden></pre>
+  </div>
+ </article>
  <p class="settings-note" role="note">सुरक्षा: Preview फक्त वाचनासाठी आहे. Restore किंवा डेटा overwrite करत नाही. Restore साठी प्रत्येक बॅकअप प्रकाराची स्वतंत्र पडताळणी आवश्यक आहे.</p>
 </section>
 <script>
@@ -2122,6 +2132,41 @@ body{background:#edf6ef!important}
    ].join('\\n');
    result.hidden=false;status.textContent='तपासणी पूर्ण. अॅप/Cloud डेटा बदललेला नाही.';
   }catch(error){status.textContent='JSON तपासणी अयशस्वी: '+(error.message||String(error))+' डेटा बदललेला नाही.'}
+ });
+})();
+</script>
+<script>
+(()=>{
+ const fileEl=document.getElementById('settings-encrypted-file'),passEl=document.getElementById('settings-encrypted-pass');
+ const btn=document.getElementById('settings-encrypted-check'),status=document.getElementById('settings-encrypted-status'),out=document.getElementById('settings-encrypted-result');
+ if(!fileEl||!passEl||!btn||!status||!out)return;
+ const decode64=s=>{if(typeof s!=='string'||s.length>40*1024*1024)throw Error('Encrypted फील्ड चुकीचा आहे.');const raw=atob(s);return Uint8Array.from(raw,ch=>ch.charCodeAt(0))};
+ const derive=async(pass,salt)=>{const enc=new TextEncoder(),raw=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['decrypt'])};
+ btn.addEventListener('click',async()=>{
+  out.hidden=true;out.textContent='';
+  const file=fileEl.files&&fileEl.files[0],pass=passEl.value;
+  if(!file){status.textContent='प्रथम Encrypted JSON फाइल निवडा.';return}
+  if(file.size>25*1024*1024){status.textContent='फाइल 25 MB पेक्षा मोठी आहे.';return}
+  if(pass.length<12){status.textContent='पासफ्रेज किमान 12 अक्षरांचा असणे आवश्यक आहे.';return}
+  btn.disabled=true;status.textContent='Encrypted बॅकअप तपासत आहे…';
+  try{
+   if(!crypto.subtle)throw Error('या ब्राउझरमध्ये सुरक्षित Web Crypto उपलब्ध नाही. HTTPS वर उघडा.');
+   const wrapper=JSON.parse(await file.text());
+   if(wrapper.format!=='vighnaharta-encrypted-backup'||wrapper.version!==1||wrapper.algorithm!=='AES-256-GCM'||wrapper.kdf!=='PBKDF2-SHA256'||wrapper.iterations!==310000)throw Error('हा समर्थित Vighnaharta Encrypted Backup फॉरमॅट नाही.');
+   const salt=decode64(wrapper.salt),iv=decode64(wrapper.iv),cipher=decode64(wrapper.ciphertext);
+   if(salt.length!==16||iv.length!==12||cipher.length<17)throw Error('Encrypted फाइलमधील salt/IV/ciphertext आकार चुकीचा आहे.');
+   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},await derive(pass,salt),cipher);
+   const data=JSON.parse(new TextDecoder().decode(plain));
+   if(!data||data.format!=='vighnaharta-firestore-snapshot'||data.version!==1||!data.collections||typeof data.collections!=='object'||Array.isArray(data.collections))throw Error('पासफ्रेज योग्य असू शकतो; पण आतला डेटा अपेक्षित Firestore Snapshot स्वरूपात नाही.');
+   const collections=Object.entries(data.collections);
+   const invalid=collections.filter(([name,docs])=>!Array.isArray(docs)||docs.some(d=>!d||typeof d!=='object'||typeof d.id!=='string'||!d.data||typeof d.data!=='object'));
+   if(invalid.length)throw Error('काही collection नोंदींची रचना चुकीची आहे: '+invalid.map(x=>x[0]).join(', '));
+   const lines=['फाइल: '+file.name,'Project: '+(data.project||'नमूद नाही'),'Snapshot तारीख: '+(data.createdAt||'नमूद नाही'),'Collection संख्या: '+collections.length,'',
+    ...collections.map(([name,docs])=>name+': '+docs.length+' नोंदी'),
+    '','प्राथमिक संरचना तपासणी: यशस्वी.','महत्त्वाचे: हा Preview Restore compatibility किंवा सर्व डेटा पूर्ण असल्याची हमी देत नाही.','Firebase / स्थानिक नोंदींमध्ये कोणताही बदल केलेला नाही.'];
+   out.textContent=lines.join('\\n');out.hidden=false;status.textContent='पासफ्रेज योग्य. Decryption व प्राथमिक Preview पूर्ण. Restore केलेले नाही.';
+  }catch(error){status.textContent='तपासणी अयशस्वी: '+(error&&error.name==='OperationError'?'पासफ्रेज चुकीचा आहे किंवा फाइलमध्ये बदल झाला आहे.':error.message||String(error))+' कोणताही डेटा बदललेला नाही.'}
+  finally{btn.disabled=false;passEl.value=''}
  });
 })();
 </script>
