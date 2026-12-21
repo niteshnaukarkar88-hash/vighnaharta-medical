@@ -1679,6 +1679,7 @@ body{background:#edf6ef!important}
   <a id="nav-self-attendance" class="hidden" href="#self-attendance">माझी हजेरी</a>
   <a id="nav-attendance" class="hidden" href="#attendance-panel"><span class="nav-icon" aria-hidden="true">◷</span>हजेरी व पगार</a>
   <a href="#period-report"><span class="nav-icon" aria-hidden="true">▤</span>मासिक व वार्षिक रिपोर्ट</a>
+  <a href="#settings-panel"><span class="nav-icon" aria-hidden="true">⚙</span>सेटिंग्स</a>
 </nav>
 <nav id="compact-nav" aria-label="अॅपचे विभाग">
   <a href="#dashboard-panel"><span aria-hidden="true">⌂</span><span data-compact-label="home">होम</span></a>
@@ -1813,6 +1814,7 @@ body{background:#edf6ef!important}
   </div>
 </section>
 <section id="dashboard-panel" class="dashboard-panel reference-dashboard" aria-labelledby="dashboard-heading">
+ <a class="settings-dashboard-shortcut" href="#settings-panel"><span aria-hidden="true">⚙</span> सेटिंग्स उघडा</a>
  
  <div class="reference-dashboard-kpis">
   <div class="reference-kpi purchase"><span class="kpi-icon">🛒</span><div><b>एकूण खरेदी रक्कम</b><strong id="dashboard-stock-purchase">₹0</strong><small id="dashboard-month-purchase-caption">या महिन्यात</small></div></div>
@@ -2068,7 +2070,18 @@ body{background:#edf6ef!important}
     <div id="report-content"></div>
   </details>
 </section>
-<section><button type="button" onclick="window.print()" class="secondary">खाता प्रिंट करा</button></section></div></div><button type="button" id="view-fab" aria-label="नवीन व्यवहार">+</button></main><script>
+<section><button type="button" onclick="window.print()" class="secondary">खाता प्रिंट करा</button></section><section id="settings-panel" aria-labelledby="settings-heading">
+ <h2 id="settings-heading" class="section-title">⚙️ ॲप सेटिंग्स</h2>
+ <p class="settings-intro">विघ्नहर्ता मेडिकलच्या ॲपचे स्वरूप आणि खाते-संबंधित पर्याय येथे उपलब्ध आहेत.</p>
+ <div class="settings-grid">
+  <article class="settings-card"><span>🎨</span><div><h3>थीम</h3><p>संपूर्ण ॲपसाठी Emerald Green + Gold थीम. सध्याचे थीम बटण वापरा.</p><button type="button" id="settings-theme-open">थीम बदला</button></div></article>
+  <article class="settings-card"><span>🌐</span><div><h3>भाषा</h3><p>मराठी / English / हिंदी भाषा निवड.</p><button type="button" id="settings-language-open">भाषा निवडा</button></div></article>
+  <article class="settings-card"><span>☁️</span><div><h3>क्लाउड सिंक</h3><p>सध्याची सिंक स्थिती आणि खाते तपशील.</p><a href="#account-panel">सिंक स्थिती पहा</a></div></article>
+  <article class="settings-card"><span>🔐</span><div><h3>खाते सुरक्षा</h3><p>लॉगिन, खाते आणि प्रवेश नियंत्रणे.</p><a href="#account-panel">खाते विभाग उघडा</a></div></article>
+ </div>
+ <p class="settings-note" role="note">टीप: या टप्प्यात फक्त Settings Navigation आणि सुरक्षित शॉर्टकट जोडले आहेत. Backup/Restore किंवा User Permissions मध्ये कोणताही बदल केलेला नाही.</p>
+</section>
+</div></div><button type="button" id="view-fab" aria-label="नवीन व्यवहार">+</button></main><script>
 (() => {
   const english = {
     "खर्चाची तुलना": "Expense Comparison",
@@ -10356,6 +10369,33 @@ html body #period-report #report-content .report-table tbody th{
  html body #period-report #report-content .report-block p.muted{font-size:12.5px!important}
 }
 </style>
+<style id="vighnaharta-settings-navigation-v1">
+#settings-panel{scroll-margin-top:calc(var(--header-height) + 80px);background:linear-gradient(145deg,#fffef8,#eaf6ec)!important;border:1px solid #d8bf72!important}
+.settings-intro{color:#587466;margin-top:-5px}
+.settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.settings-card{display:flex;gap:12px;align-items:flex-start;padding:15px;border:1px solid #d8bf72;border-radius:14px;background:linear-gradient(145deg,#fff,#f0f8ef);box-shadow:0 4px 12px #123b5510}
+.settings-card>span{font-size:25px}
+.settings-card h3{margin:0 0 5px;color:#075638}
+.settings-card p{margin:0 0 9px;font-size:13px;color:#587466}
+.settings-card button{width:auto;margin:0}
+.settings-card a{display:inline-block;color:#075638;font-weight:700;padding:7px 0}
+.settings-note{margin:14px 0 0;padding:10px 12px;border-radius:9px;background:#fff4d9;color:#76561b;font-size:12px}
+.settings-dashboard-shortcut{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:9px 14px;border:1px solid #d8bf72;border-radius:11px;background:linear-gradient(110deg,#06472b,#087548);color:#fff!important;font-weight:800;text-decoration:none;box-shadow:0 4px 12px #063c2525}
+.settings-dashboard-shortcut span{color:#f2d77d;font-size:18px}
+</style>
+<script id="vighnaharta-settings-navigation-js">
+(()=> {
+ const theme=document.getElementById('settings-theme-open');
+ const lang=document.getElementById('settings-language-open');
+ theme?.addEventListener('click',()=>document.getElementById('medical-theme-toggle')?.click());
+ lang?.addEventListener('click',()=>{
+   const select=document.getElementById('app-language');
+   if(!select)return;
+   select.focus();
+   select.scrollIntoView({behavior:'smooth',block:'center'});
+ });
+})();
+</script>
 </body></html>
 
 
