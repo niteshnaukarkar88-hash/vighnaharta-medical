@@ -11009,6 +11009,39 @@ html body #stock-panel #cs-list>.muted{
 }
 </style>
 
+
+<style id="supplier-balances-readable-v3">
+#stock-summary #supplier-balances-list{
+ display:grid!important;grid-template-columns:1fr!important;gap:9px!important;
+ min-height:42px!important;padding-top:2px!important;
+}
+#stock-summary #supplier-balances-list .supplier-balance-row{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:12px!important;width:100%!important;min-width:0!important;
+ padding:12px 14px!important;border:1px solid #d9c477!important;border-radius:12px!important;
+ background:linear-gradient(145deg,#fffef8,#e6f5e9)!important;
+ color:#075b32!important;box-shadow:0 2px 0 #b99542!important;
+ font-weight:750!important;
+}
+#stock-summary #supplier-balances-list .supplier-balance-row span{
+ min-width:0!important;overflow-wrap:anywhere!important;color:#174d35!important;
+}
+#stock-summary #supplier-balances-list .supplier-balance-row strong{
+ flex:0 0 auto!important;color:#075b32!important;font-size:18px!important;
+ font-weight:900!important;font-variant-numeric:tabular-nums!important;
+}
+#stock-summary #supplier-balances-list>p.muted{
+ display:block!important;margin:0!important;padding:12px!important;
+ border:1px dashed #b99b4b!important;border-radius:11px!important;
+ background:#f4faef!important;color:#315b43!important;
+ text-align:center!important;font-weight:700!important;line-height:1.5!important;
+}
+@media(max-width:900px){
+ #stock-summary #supplier-balances-list .supplier-balance-row{padding:11px!important}
+ #stock-summary #supplier-balances-list .supplier-balance-row strong{font-size:17px!important}
+}
+</style>
+
 </body></html>
 
 
