@@ -1708,7 +1708,7 @@ body{background:#edf6ef!important}
   <article class="settings-card"><span class="settings-card-icon">🖥</span><div><h3>स्क्रीन लेआउट</h3><p>मोबाईल, PC किंवा ऑटो लेआउट निवडा.</p><label for="workspace-view">स्क्रीन प्रकार</label><select id="settings-view-proxy" aria-label="स्क्रीन प्रकार"><option value="auto">ऑटो</option><option value="mobile">मोबाईल</option><option value="pc">PC</option></select></div></article>
   <article class="settings-card"><span class="settings-card-icon">🎨</span><div><h3>थीम</h3><p>लाईट आणि डार्क थीममध्ये बदल करा.</p><button type="button" id="settings-theme-action" class="secondary">थीम बदला</button></div></article>
   <article class="settings-card"><span class="settings-card-icon">☁</span><div><h3>क्लाउड खाते व सिंक</h3><p>सिंक स्थिती तपासा. ऑफलाइन नोंदी सिंक होईपर्यंत ब्राउझर डेटा हटवू नका.</p><button type="button" id="settings-cloud-action" class="secondary">खाते व सिंक उघडा</button><p id="settings-sync-copy" class="muted" role="status">सिंक स्थिती खाते विभागात दिसेल.</p></div></article>
-  <article class="settings-card settings-backup-note"><span class="settings-card-icon">🛡</span><div><h3>डेटा बॅकअप — महत्त्वाची सूचना</h3><p>सध्या व्यवहार CSV, स्टॉकिस्ट JSON आणि हजेरी JSON यांचे स्वतंत्र बॅकअप पर्याय आहेत. संपूर्ण अॅपचा एकत्रित JSON बॅकअप व सुरक्षित Restore अद्याप उपलब्ध नाही. चुकीचा Restore करून जुना डेटा बदलू नये म्हणून हा पर्याय तपासणी पूर्ण होईपर्यंत सुरू केलेला नाही.</p><button type="button" id="settings-ledger-backup" class="secondary">जमा–खर्च CSV बॅकअप</button><button type="button" id="settings-stock-backup" class="secondary">स्टॉकिस्ट JSON बॅकअप</button><button type="button" id="settings-attendance-backup" class="secondary">हजेरी JSON बॅकअप</button></div></article>
+  <article class="settings-card settings-backup-note"><span class="settings-card-icon">🛡</span><div><h3>डेटा बॅकअप — महत्त्वाची सूचना</h3><p>सध्या व्यवहार CSV, स्टॉकिस्ट JSON आणि हजेरी JSON यांचे स्वतंत्र बॅकअप पर्याय आहेत. एकत्रित JSON बॅकअप तयार करताना Firebase सर्व्हरवरील मुख्य नोंदी, हजेरी, पगार व नफा-स्टॉक तपासले जातील. कर्मचारी मंजुरी व फोटोसारखा संवेदनशील डेटा यात समाविष्ट नाही. Restore अद्याप उपलब्ध नाही.</p><button type="button" id="settings-full-backup" class="secondary">संपूर्ण अॅप JSON बॅकअप</button><p id="settings-full-backup-status" class="muted" role="status" aria-live="polite"></p><button type="button" id="settings-ledger-backup" class="secondary">जमा–खर्च CSV बॅकअप</button><button type="button" id="settings-stock-backup" class="secondary">स्टॉकिस्ट JSON बॅकअप</button><button type="button" id="settings-attendance-backup" class="secondary">हजेरी JSON बॅकअप</button></div></article>
  </div>
 </section>
 <section id="bill-scanner-panel" class="hidden" hidden aria-labelledby="scan-title">
@@ -3922,6 +3922,56 @@ function downloadAttendanceBackup(){
   const link=document.createElement('a');link.href=url;link.download='Vighnaharta_Hajeri_Pagar_'+todayInWardha()+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return true;
  }catch{attendanceMessage('बॅकअप तयार झाला नाही. पुन्हा प्रयत्न करा.');return false}
 }
+async function createUnifiedBackup(){
+ const button=el('settings-full-backup'),status=el('settings-full-backup-status'),session=user;
+ if(!owner||!session){status.textContent='हा बॅकअप फक्त Owner लॉगिनमधून उपलब्ध आहे.';return}
+ button.disabled=true;status.textContent='Firebase सर्व्हरवरील सर्व आवश्यक नोंदी तपासत आहे…';
+ try{
+  const uid=session.uid;
+  const refs={
+   transactions:collection(db,'transactions'),
+   stockistTransactions:collection(db,'stockistTransactions'),
+   scanBills:collection(db,'scanBills'),
+   attendanceRecords:collection(db,'attendanceAccounts',uid,'records'),
+   salaryPayments:collection(db,'attendanceAccounts',uid,'salaryPayments'),
+   profitStocks:collection(db,'attendanceAccounts',uid,'profitStocks')
+  };
+  const [transactions,stockistTransactions,scanBills,attendanceRecords,salaryDocs,profitDocs,resetSettings]=await Promise.all([
+   ...Object.values(refs).map(ref=>getDocsFromServer(ref)),
+   getDocFromServer(resetSettingsRef(uid))
+  ]);
+  if(user!==session||!owner)throw new Error('लॉगिन बदलले. पुन्हा Owner म्हणून लॉगिन करा.');
+  const snaps=[transactions,stockistTransactions,scanBills,attendanceRecords,salaryDocs,profitDocs,resetSettings];
+  if(snaps.some(snap=>snap.metadata?.fromCache||snap.metadata?.hasPendingWrites))throw new Error('सर्व्हर पडताळणी पूर्ण नाही किंवा काही नोंदींचे सिंक बाकी आहे.');
+  if(salaryPaymentsError)throw new Error('पगार पेमेंट वाचताना त्रुटी आहे: '+salaryPaymentsError);
+  const localRows=localAttendanceEntries().map(([key,value])=>({key,value}));
+  const payload={
+   format:'vighnaharta-medical-full-backup-v1',app:'Vighnaharta Medical',
+   exportedAt:new Date().toISOString(),ownerId:uid,source:'Firebase server + this device local attendance',
+   serverConfirmed:true,
+   counts:{transactions:transactions.size,stockistTransactions:stockistTransactions.size,scanBills:scanBills.size,attendanceCloud:attendanceRecords.size,attendanceLocal:localRows.length,salaryPayments:salaryDocs.size,profitStocks:profitDocs.size,resetSettings:resetSettings.exists()?1:0},
+   records:{
+    transactions:transactions.docs.map(d=>({id:d.id,data:d.data()})),
+    stockistTransactions:stockistTransactions.docs.map(d=>({id:d.id,data:d.data()})),
+    scanBills:scanBills.docs.map(d=>({id:d.id,data:d.data()})),
+    attendanceCloud:attendanceRecords.docs.map(d=>({id:d.id,data:d.data()})),
+    attendanceLocal:localRows,
+    salaryPayments:salaryDocs.docs.map(d=>({id:d.id,data:d.data()})),
+    profitStocks:profitDocs.docs.map(d=>({id:d.id,data:d.data()})),
+    resetSettings:resetSettings.exists()?resetSettings.data():null
+   },
+   excluded:['authorizedStaff account records','attendanceRequests and attached photos'],
+   notes:['Firebase सर्व्हरवरील नोंदी आणि या उपकरणावरील वैध स्थानिक हजेरी समाविष्ट आहे.','इतर उपकरणांवरील फक्त स्थानिक आणि अजून क्लाउडवर न गेलेल्या नोंदी यात नसू शकतात.','हा Export आहे; Restore सुविधा नाही. मूळ डेटा बदललेला नाही.']
+  };
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download='Vighnaharta_Medical_Full_Backup_'+todayInWardha()+'.json';link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  status.textContent='बॅकअप तयार झाला. '+Object.entries(payload.counts).map(([k,v])=>k+': '+v).join(' · ')+' . कर्मचारी मंजुरी व विनंतीचे फोटो समाविष्ट नाहीत.';
+ }catch(error){status.textContent='पूर्ण बॅकअप तयार झाला नाही: '+(error.code||error.message)+'. कोणताही डेटा बदललेला नाही.'}
+ finally{button.disabled=false}
+}
+el('settings-full-backup').addEventListener('click',createUnifiedBackup);
 async function migrateLocalAttendance(){
  if(!owner||!user||attendanceMigrating)return;
  if(!attendanceLoaded||attendanceCloudError||attendanceMeta?.fromCache||attendanceMeta?.hasPendingWrites){attendanceMessage('जुन्या नोंदी कॉपी करण्यासाठी सर्व्हर जोडणी आणि सिंक पूर्ण होणे आवश्यक आहे.');return}
