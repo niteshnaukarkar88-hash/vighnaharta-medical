@@ -4225,9 +4225,10 @@ function clearAttendanceRestore(message=''){
  attendanceRestoreDraft=null;restoreFile.value='';restoreConfirm.hidden=true;restoreConfirm.disabled=true;restorePreview.textContent=message;
 }
 restoreFile.addEventListener('change',async()=>{
+ const file=restoreFile.files?.[0];
  clearAttendanceRestore();
  if(!owner||!user){restorePreview.textContent='फक्त मालक Restore करू शकतो.';return}
- const file=restoreFile.files?.[0];if(!file)return;
+ if(!file)return;
  if(file.size>5*1024*1024){clearAttendanceRestore('फाइल 5 MB पेक्षा मोठी आहे.');return}
  try{
   const data=JSON.parse(await file.text()),uid=user.uid;
