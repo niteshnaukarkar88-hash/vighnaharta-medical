@@ -1679,6 +1679,7 @@ body{background:#edf6ef!important}
   <a id="nav-self-attendance" class="hidden" href="#self-attendance">माझी हजेरी</a>
   <a id="nav-attendance" class="hidden" href="#attendance-panel"><span class="nav-icon" aria-hidden="true">◷</span>हजेरी व पगार</a>
   <a href="#period-report"><span class="nav-icon" aria-hidden="true">▤</span>मासिक व वार्षिक रिपोर्ट</a>
+  <a id="nav-settings" class="hidden" href="#settings-panel"><span class="nav-icon" aria-hidden="true">⚙</span>सेटिंग्स</a>
 </nav>
 <nav id="compact-nav" aria-label="अॅपचे विभाग">
   <a href="#dashboard-panel"><span aria-hidden="true">⌂</span><span data-compact-label="home">होम</span></a>
@@ -1699,6 +1700,17 @@ body{background:#edf6ef!important}
     <summary><span id="sync-state" class="warn" role="status">Cloud कनेक्शन तपासत आहे…</span></summary>
     <p class="muted">ऑफलाइन असताना सिंक बाकी असू शकते. सर्व्हरशी सिंक झाल्याची खात्री होईपर्यंत ब्राउझर डेटा साफ करू नका. जुने CSV बॅकअप स्वतंत्र सुरक्षित ठिकाणी ठेवा.</p>
   </details>
+</section>
+<section id="settings-panel" class="hidden" hidden aria-labelledby="settings-title">
+ <h2 id="settings-title" class="section-title">⚙ सेटिंग्स</h2>
+ <p class="muted">ही सुविधा सध्या मालकासाठी आहे. बॅकअप तपासणी फोनमध्येच होते; पासवर्ड कुठेही पाठवला जात नाही.</p>
+ <div class="scan-card">
+  <h3>Encrypted Backup तपासणी</h3>
+  <label>JSON बॅकअप फाइल निवडा<input id="settings-backup-file" type="file" accept=".json,application/json"></label>
+  <button id="settings-backup-check" type="button">फाइलची रचना तपासा</button>
+  <p id="settings-backup-status" role="status" aria-live="polite" class="muted">फाइल निवडल्यानंतर तपासणी करा.</p>
+  <p class="muted">टीप: ही पहिली तपासणी फक्त JSON व encryption metadata तपासते. ती पासवर्ड उघडत नाही, डेटा restore करत नाही आणि कोणतीही विद्यमान नोंद बदलत नाही.</p>
+ </div>
 </section>
 <section id="bill-scanner-panel" class="hidden" hidden aria-labelledby="scan-title">
   <div class="scan-intro">
@@ -3426,6 +3438,26 @@ el('cm-date').value=el('cs-date').value=new Date().toLocaleDateString('en-CA');
 window.medicalAppReady=true;el('login-btn').onclick=async()=>{localMessage('login-error','लॉगिन सुरू आहे…');try{await signInWithEmailAndPassword(auth,attendanceLoginEmail(el('login-email').value),el('login-password').value);el('login-password').value='';localMessage('login-error','')}catch(e){localMessage('login-error','लॉगिन अयशस्वी: ',e.code||e.message)}};
 el('login-reset-btn').onclick=async()=>{const email=el('login-email').value.trim();if(!email){localMessage('login-error','आधी ईमेल टाका.');return}try{await sendPasswordResetEmail(auth,email);localMessage('login-error','पासवर्ड रीसेट करण्यासाठी ईमेल पाठवला आहे. Inbox/Spam तपासा.')}catch(e){localMessage('login-error','रीसेट ईमेल अयशस्वी: ',e.code||e.message)}};
 el('logout-btn').onclick=()=>signOut(auth).catch(safeError);
+el('settings-backup-check').onclick=async()=>{
+ const status=el('settings-backup-status'),file=el('settings-backup-file').files?.[0];
+ if(!owner||!user){status.textContent='ही सुविधा फक्त मालकासाठी आहे.';return}
+ if(!file){status.textContent='कृपया JSON फाइल निवडा.';return}
+ if(file.size>10*1024*1024){status.textContent='फाइल 10 MB पेक्षा मोठी आहे. तपासणी थांबवली.';return}
+ try{
+  const raw=await file.text();const data=JSON.parse(raw);
+  const valid=data&&typeof data==='object'&&!Array.isArray(data)&&
+   data.format==='vighnaharta-encrypted-backup'&&data.version===1&&
+   data.algorithm==='AES-256-GCM'&&data.kdf==='PBKDF2-SHA256'&&
+   data.iterations===310000&&typeof data.salt==='string'&&
+   typeof data.iv==='string'&&typeof data.ciphertext==='string';
+  if(!valid){status.textContent='ही ओळखीच्या Encrypted Backup v1 रचनेशी जुळत नाही. Restore केलेले नाही.';return}
+  const decode=v=>{const b=atob(v);return b.length};
+  const saltBytes=decode(data.salt),ivBytes=decode(data.iv),cipherBytes=decode(data.ciphertext);
+  if(saltBytes!==16||ivBytes!==12||cipherBytes<16)throw new Error('Encryption field size mismatch');
+  status.textContent='रचना योग्य दिसते: Encrypted Backup v1. फाइल उघडून डेटा तपासलेला नाही; Restore केलेले नाही.';
+ }catch(e){status.textContent=e instanceof SyntaxError?'JSON फाइल वाचता आली नाही.':'फाइल अपूर्ण किंवा चुकीच्या स्वरूपात आहे. Restore केलेले नाही.'}
+};
+
 function clearSubs(){unsubs.forEach(f=>f());unsubs=[]}
 function reset(which){const main=which==='main',prefix=main?'cm':'cs';if(main)editMain=null;else editStock=null;el(prefix+'-cancel').classList.add('hidden');el(prefix+'-submit').textContent=t('Cloud मध्ये नोंद सेव्ह करा');el('cloud-'+(main?'main':'stock')+'-form').reset();el(prefix+'-date').value=new Date().toLocaleDateString('en-CA');if(!main){el('cs-suppliers').open=false;renderStockistPicker()}}
 el('cm-cancel').onclick=()=>reset('main');el('cs-cancel').onclick=()=>reset('stock');
