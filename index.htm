@@ -10909,6 +10909,51 @@ html body #period-report #report-content .report-table::-webkit-scrollbar-thumb{
 }
 </style>
 
+
+<style id="stockist-ledger-emerald-gold-v2">
+/* Stockist transaction cards: align legacy beige cards with the Emerald/Gold system. */
+html body #stock-panel #recent-stock,
+html body #stock-panel .ledger-records{
+ background:linear-gradient(145deg,#073f31,#052c25)!important;
+ color:#f7f1dc!important;border:1px solid #c9a64b!important;
+ box-shadow:0 4px 0 #8e6d27,0 8px 18px #052c2530!important;
+}
+html body #stock-panel #recent-stock :is(h3,strong,span,p),
+html body #stock-panel .ledger-records :is(h3,strong,span,p){color:#f7f1dc!important}
+html body #stock-panel #cs-list .ledger-entry,
+html body #stock-panel #cs-list .ledger-entry>*{
+ background:linear-gradient(145deg,#07563d,#043627)!important;
+ color:#f7f1dc!important;border-color:#c9a64b!important;
+}
+html body #stock-panel #cs-list .ledger-entry-info>strong,
+html body #stock-panel #cs-list .ledger-entry-info>small,
+html body #stock-panel #cs-list .ledger-entry-amount,
+html body #stock-panel #recent-stock-rows .recent-stock-row>span:first-child,
+html body #stock-panel #recent-stock-rows .recent-stock-row>strong{
+ color:#f7f1dc!important;opacity:1!important
+}
+html body #stock-panel #cs-list .ledger-entry-amount,
+html body #stock-panel #recent-stock-rows .recent-stock-row>strong{color:#ffdc79!important}
+html body #stock-panel #recent-stock-rows .recent-stock-type{
+ background:linear-gradient(145deg,#f8e6a8,#c99b35)!important;
+ color:#173d2b!important;border-color:#f4d77d!important
+}
+html body #stock-panel #cs-list .ledger-entry .buttons button{
+ background:linear-gradient(145deg,#f8e6a8,#c99b35)!important;
+ color:#173d2b!important;border-color:#f4d77d!important
+}
+html body #stock-panel #cs-list .ledger-entry .buttons button:last-child{
+ background:linear-gradient(145deg,#f4d7c9,#d99b7d)!important;
+ color:#63321f!important;border-color:#d99b7d!important
+}
+html body #stock-panel #cs-list>.muted{
+ background:#e8f4e9!important;color:#174a34!important;border-color:#c9a64b!important
+}
+@media(max-width:520px){
+ html body #stock-panel #cs-list .ledger-entry{border-radius:13px!important}
+}
+</style>
+
 </body></html>
 
 
