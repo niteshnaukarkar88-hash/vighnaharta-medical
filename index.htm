@@ -3474,8 +3474,14 @@ el('settings-backup-decrypt').onclick=async()=>{
   const payload=JSON.parse(new TextDecoder().decode(plain));
   if(!payload||typeof payload!=='object'||Array.isArray(payload))throw new Error('PAYLOAD');
   const keys=Object.keys(payload);
-  preview.textContent='डिक्रिप्शन यशस्वी. मुख्य विभाग: '+(keys.join(', ')||'नाही')+'. विभागांची संख्या: '+keys.length+'. डेटा Restore केलेला नाही.';
-  status.textContent='पासवर्ड योग्य आणि फाइल उघडली. हा फक्त Preview तपास आहे.';
+  const shape=keys.map(k=>{
+   const v=payload[k];
+   if(Array.isArray(v))return k+': '+v.length+' नोंदी';
+   if(v&&typeof v==='object')return k+': विभाग ('+Object.keys(v).slice(0,12).join(', ')+(Object.keys(v).length>12?'…':'')+')';
+   return k+': '+(v===null?'रिकामे':typeof v);
+  });
+  preview.textContent='डिक्रिप्शन यशस्वी. डेटा रचना — '+(shape.join(' | ')||'रिकामी')+'. ही फक्त रचना आहे; वैयक्तिक नोंदी दाखवलेल्या नाहीत.';
+  status.textContent='पासवर्ड योग्य आणि फाइल उघडली. Restore केलेले नाही.';
  }catch(e){
   status.textContent=e?.name==='OperationError'?'पासवर्ड चुकीचा असू शकतो किंवा फाइल खराब आहे.':'फाइल/पासवर्ड तपासणी अयशस्वी. Restore केलेले नाही.';
  }finally{el('settings-backup-password').value=''}
