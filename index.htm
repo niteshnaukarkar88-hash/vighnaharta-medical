@@ -3965,7 +3965,7 @@ el('stock-rename-form').onsubmit = async event => {
   }
 };
 function updateDashboard(){
- renderStockistPicker();renderStockRename();renderStockMonthly();
+ renderStockistPicker();renderStockRename();renderStockMonthly();renderSupplierBalances(el('month-filter').value);
  const month=el('month-filter').value,next=reportMonthAt(month,1),ledger=reportLedger(month,next,cloudMain,cloudStock);
  const fmt=reportMoney;
  el('sum-income').textContent=fmt(ledger.total.income+ledger.total.repayment);
