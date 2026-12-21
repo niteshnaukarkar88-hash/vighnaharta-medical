@@ -1806,7 +1806,13 @@ input,select,textarea{border:1px solid #c7b36b!important;background:#fffef8!impo
 @media(prefers-reduced-motion:reduce){.vh-dashboard-quick-access a{transition:none!important}}
 @media print{.vh-dashboard-quick-access{display:none!important}}
 </style>
-</head><body><header class="app-header">
+<style id="vh-dashboard-navigation-qa-fix">
+/* Quick-access navigation mirrors the existing app sections; hidden modules are not advertised. */
+.vh-dashboard-quick-access a{cursor:pointer}
+.vh-dashboard-quick-access a:focus-visible{outline:3px solid #f3d66d;outline-offset:3px}
+.vh-dashboard-quick-access a[aria-current="location"]{background:linear-gradient(145deg,#f8e7a0,#d1a43a);color:#173d28}
+@media(max-width:760px){.vh-dashboard-quick-access{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#fff" stroke="#20e56c" stroke-width="4"/><path d="M26 11h12v15h15v12H38v15H26V38H11V26h15z" fill="#07883b"/></svg></span>
@@ -1976,7 +1982,7 @@ input,select,textarea{border:1px solid #c7b36b!important;background:#fffef8!impo
 <section id="dashboard-panel" class="dashboard-panel reference-dashboard" aria-labelledby="dashboard-heading">
  <header id="vh-dashboard-welcome-hero" class="vh-dashboard-welcome-hero">
   <div class="vh-hero-mark" aria-hidden="true">✚</div>
-  <div class="vh-hero-copy"><p>Welcome to</p><h1 id="dashboard-heading">विघ्नहर्ता मेडिकल, वर्धा</h1><strong>Your Health… Our Priority</strong></div>
+  <div class="vh-hero-copy"><p>Welcome to</p><h1 id="vh-dashboard-welcome-title">विघ्नहर्ता मेडिकल, वर्धा</h1><strong>Your Health… Our Priority</strong></div>
   <div class="vh-hero-heart" aria-hidden="true">♡</div>
  </header>
  <nav class="vh-dashboard-quick-access" aria-label="महत्त्वाचे विभाग">
@@ -1985,7 +1991,7 @@ input,select,textarea{border:1px solid #c7b36b!important;background:#fffef8!impo
   <a href="#stock-summary"><b>🏥</b><span>स्टॉकिस्ट</span></a>
   <a href="#attendance-panel"><b>👥</b><span>कर्मचारी व पगार</span></a>
   <a href="#period-report"><b>📊</b><span>रिपोर्ट्स</span></a>
-  <a href="#bill-scanner-panel"><b>📷</b><span>BillScan OCR</span></a>
+  
  </nav>
 
  
