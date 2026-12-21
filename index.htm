@@ -1679,6 +1679,7 @@ body{background:#edf6ef!important}
   <a id="nav-self-attendance" class="hidden" href="#self-attendance">माझी हजेरी</a>
   <a id="nav-attendance" class="hidden" href="#attendance-panel"><span class="nav-icon" aria-hidden="true">◷</span>हजेरी व पगार</a>
   <a href="#period-report"><span class="nav-icon" aria-hidden="true">▤</span>मासिक व वार्षिक रिपोर्ट</a>
+  <a id="nav-settings" href="#settings-panel"><span class="nav-icon" aria-hidden="true">⚙</span>सेटिंग्ज</a>
 </nav>
 <nav id="compact-nav" aria-label="अॅपचे विभाग">
   <a href="#dashboard-panel"><span aria-hidden="true">⌂</span><span data-compact-label="home">होम</span></a>
@@ -1699,6 +1700,16 @@ body{background:#edf6ef!important}
     <summary><span id="sync-state" class="warn" role="status">Cloud कनेक्शन तपासत आहे…</span></summary>
     <p class="muted">ऑफलाइन असताना सिंक बाकी असू शकते. सर्व्हरशी सिंक झाल्याची खात्री होईपर्यंत ब्राउझर डेटा साफ करू नका. जुने CSV बॅकअप स्वतंत्र सुरक्षित ठिकाणी ठेवा.</p>
   </details>
+</section>
+<section id="settings-panel" class="settings-panel" aria-labelledby="settings-heading">
+ <div class="settings-intro"><span class="standalone-eyebrow">VIGHNAHARTA MEDICAL</span><h2 class="section-title" id="settings-heading"><span class="screen-emblem" aria-hidden="true">⚙</span><span>अॅप सेटिंग्ज</span></h2><p class="muted">भाषा, स्क्रीन, थीम आणि क्लाउड खात्याची नियंत्रणे.</p></div>
+ <div class="settings-grid">
+  <article class="settings-card"><span class="settings-card-icon">🌐</span><div><h3>भाषा निवडा</h3><p>मराठी, English किंवा हिन्दी भाषा बदला.</p><label for="app-language">अॅपची भाषा</label><select id="settings-language-proxy" aria-label="अॅपची भाषा"><option value="mr">मराठी</option><option value="en">English</option><option value="hi">हिन्दी</option></select></div></article>
+  <article class="settings-card"><span class="settings-card-icon">🖥</span><div><h3>स्क्रीन लेआउट</h3><p>मोबाईल, PC किंवा ऑटो लेआउट निवडा.</p><label for="workspace-view">स्क्रीन प्रकार</label><select id="settings-view-proxy" aria-label="स्क्रीन प्रकार"><option value="auto">ऑटो</option><option value="mobile">मोबाईल</option><option value="pc">PC</option></select></div></article>
+  <article class="settings-card"><span class="settings-card-icon">🎨</span><div><h3>थीम</h3><p>लाईट आणि डार्क थीममध्ये बदल करा.</p><button type="button" id="settings-theme-action" class="secondary">थीम बदला</button></div></article>
+  <article class="settings-card"><span class="settings-card-icon">☁</span><div><h3>क्लाउड खाते व सिंक</h3><p>सिंक स्थिती तपासा. ऑफलाइन नोंदी सिंक होईपर्यंत ब्राउझर डेटा हटवू नका.</p><button type="button" id="settings-cloud-action" class="secondary">खाते व सिंक उघडा</button><p id="settings-sync-copy" class="muted" role="status">सिंक स्थिती खाते विभागात दिसेल.</p></div></article>
+  <article class="settings-card settings-backup-note"><span class="settings-card-icon">🛡</span><div><h3>डेटा बॅकअप — महत्त्वाची सूचना</h3><p>सध्या व्यवहार CSV, स्टॉकिस्ट JSON आणि हजेरी JSON यांचे स्वतंत्र बॅकअप पर्याय आहेत. संपूर्ण अॅपचा एकत्रित JSON बॅकअप व सुरक्षित Restore अद्याप उपलब्ध नाही. चुकीचा Restore करून जुना डेटा बदलू नये म्हणून हा पर्याय तपासणी पूर्ण होईपर्यंत सुरू केलेला नाही.</p><button type="button" id="settings-ledger-backup" class="secondary">जमा–खर्च CSV बॅकअप</button><button type="button" id="settings-stock-backup" class="secondary">स्टॉकिस्ट JSON बॅकअप</button><button type="button" id="settings-attendance-backup" class="secondary">हजेरी JSON बॅकअप</button></div></article>
+ </div>
 </section>
 <section id="bill-scanner-panel" class="hidden" hidden aria-labelledby="scan-title">
   <div class="scan-intro">
@@ -10558,6 +10569,32 @@ html body #period-report #report-content .report-table tbody th{
 }
 @media screen and (min-width:850px) and (max-width:1100px){html[data-workspace-view="pc"] #cloud-panel:not(.hidden){grid-template-columns:190px minmax(0,1fr)!important;gap:12px!important}}
 </style>
+<style id="vighnaharta-settings-screen-v1">
+#settings-panel .settings-intro{margin-bottom:16px}
+#settings-panel .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#settings-panel .settings-card{display:flex;gap:14px;align-items:flex-start;padding:18px;border:1px solid rgba(190,151,66,.42);border-radius:18px;background:linear-gradient(145deg,rgba(5,67,43,.96),rgba(8,43,32,.98));color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.12)}
+#settings-panel .settings-card h3{margin:0 0 7px;color:#f2d58a;font-size:17px}
+#settings-panel .settings-card p{margin:0 0 12px;color:#e0eee5;line-height:1.55}
+#settings-panel .settings-card label{display:block;margin:8px 0 5px;color:#f2d58a;font-weight:700}
+#settings-panel .settings-card select{max-width:100%;min-width:170px;padding:10px;border:1px solid #cba957;border-radius:10px}
+#settings-panel .settings-card button{margin:4px 6px 4px 0}
+#settings-panel .settings-card-icon{font-size:28px;line-height:1.2}
+#settings-panel .settings-backup-note{grid-column:1/-1}
+@media(max-width:700px){#settings-panel .settings-grid{grid-template-columns:1fr}#settings-panel .settings-card{padding:14px}#settings-panel .settings-backup-note{grid-column:auto}}
+</style>
+<script id="vighnaharta-settings-screen-v1">
+(()=>{const lang=document.getElementById('app-language'),view=document.getElementById('workspace-view'),lp=document.getElementById('settings-language-proxy'),vp=document.getElementById('settings-view-proxy');if(!lang||!view||!lp||!vp)return;
+const sync=()=>{lp.value=lang.value;vp.value=view.value};
+lp.addEventListener('change',()=>{lang.value=lp.value;lang.dispatchEvent(new Event('change',{bubbles:true}))});
+vp.addEventListener('change',()=>{view.value=vp.value;view.dispatchEvent(new Event('change',{bubbles:true}))});
+document.getElementById('settings-theme-action')?.addEventListener('click',()=>document.getElementById('medical-theme-toggle')?.click());
+document.getElementById('settings-cloud-action')?.addEventListener('click',()=>{const p=document.getElementById('account-panel');p?.classList.remove('hidden');p?.scrollIntoView({behavior:'smooth',block:'start'});const d=p?.querySelector('.sync-details');if(d)d.open=true;document.getElementById('medical-account-toggle')?.setAttribute('aria-expanded','true')});
+const mirror=()=>{const st=document.getElementById('sync-state'),out=document.getElementById('settings-sync-copy');if(st&&out)out.textContent=(st.textContent||'सिंक स्थिती उपलब्ध नाही').trim()};
+mirror();const st=document.getElementById('sync-state');if(st)new MutationObserver(mirror).observe(st,{childList:true,subtree:true,characterData:true,attributes:true});
+for(const [button,target] of [['settings-ledger-backup','export-main'],['settings-stock-backup','stock-server-backup'],['settings-attendance-backup','attendance-backup']])document.getElementById(button)?.addEventListener('click',()=>{const el=document.getElementById(target);if(el&&!el.disabled&&!el.hidden)el.click();else alert('हा बॅकअप पर्याय सध्या उपलब्ध नाही. संबंधित विभागात लॉगिन व परवानगी तपासा.')});
+sync();lang.addEventListener('change',sync);view.addEventListener('change',sync);
+})();
+</script>
 </body></html>
 
 
