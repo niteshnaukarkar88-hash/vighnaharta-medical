@@ -2167,12 +2167,22 @@ body{background:#edf6ef!important}
     for(const doc of docs){if(seen.has(doc.id))dupes.add(doc.id);seen.add(doc.id)}
     if(dupes.size)duplicateSummary.push(name+': '+dupes.size+' duplicate document ID');
    }
+   const names=new Set(collections.map(([name])=>name));
+   const mapping=[
+    'transactions: अॅपमध्ये root collection म्हणून वापरले जाते — '+(names.has('transactions')?'बॅकअपमध्ये आहे':'बॅकअपमध्ये नाही'),
+    'stockistTransactions: अॅपमध्ये root collection म्हणून वापरले जाते — '+(names.has('stockistTransactions')?'बॅकअपमध्ये आहे':'बॅकअपमध्ये नाही; महत्त्वाचा ledger डेटा सुटू शकतो'),
+    'scanBills: अॅपमध्ये root collection म्हणून वापरले जाते — '+(names.has('scanBills')?'बॅकअपमध्ये आहे':'बॅकअपमध्ये नाही'),
+    'Attendance: अॅपमध्ये attendanceAccounts/{userId}/records आणि attendanceAccounts/{userId}/salaryPayments subcollections आहेत; root attendanceAccounts snapshot त्यांची जागा घेत नाही.',
+    'authorizedStaff: लॉगिन परवानगीसाठी root collection वापरले जाते; Restore मध्ये overwrite करणे धोकादायक ठरू शकते.',
+    'stock: या स्रोत तपासणीत स्वतंत्र Firestore root stock collection ची पुष्टी झालेली नाही; स्वतंत्र mapping आवश्यक.'
+   ];
    const lines=['फाइल: '+file.name,'Project: '+(data.project||'नमूद नाही'),'Snapshot तारीख: '+(data.createdAt||'नमूद नाही'),'Collection संख्या: '+collections.length,'एकूण documents: '+collections.reduce((n,[,docs])=>n+docs.length,0),'',
     ...collections.map(([name,docs])=>name+': '+docs.length+' नोंदी'),
+    '','अॅपशी संरचना जुळवणी — TEST स्रोत तपासणी:',...mapping,
     '','Duplicate ID तपासणी: '+(duplicateSummary.length?duplicateSummary.join(' | '):'या फाइलमध्ये duplicate document ID आढळले नाहीत.'),
-    'प्राथमिक संरचना तपासणी: यशस्वी.',
-    'महत्त्वाचे: हा तपासणी अहवाल Restore compatibility, पूर्णता किंवा सध्याच्या डेटाशी जुळणारी स्थिती सिद्ध करत नाही.',
-    'Restore करण्यापूर्वी live database schema व collection mapping ची स्वतंत्र पडताळणी आवश्यक आहे.',
+    'प्राथमिक JSON संरचना तपासणी: यशस्वी.',
+    'निर्णय: Restore साठी सध्या सुरक्षित नाही — Collection/subcollection mapping अपूर्ण किंवा वेगळी आहे.',
+    'हा अहवाल source inspection वर आधारित आहे; live Firebase मधील प्रत्यक्ष नोंदींची मोजणी नाही.',
     'Firebase / स्थानिक नोंदींमध्ये कोणताही बदल केलेला नाही.'];
    out.textContent=lines.join('\\n');out.hidden=false;status.textContent='पासफ्रेज योग्य. Decryption व प्राथमिक Preview पूर्ण. Restore केलेले नाही.';
   }catch(error){status.textContent='तपासणी अयशस्वी: '+(error&&error.name==='OperationError'?'पासफ्रेज चुकीचा आहे किंवा फाइलमध्ये बदल झाला आहे.':error.message||String(error))+' कोणताही डेटा बदललेला नाही.'}
