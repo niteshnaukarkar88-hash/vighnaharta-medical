@@ -2115,6 +2115,23 @@ body{background:#edf6ef!important}
   <p class="muted">या टप्प्यात कोणताही प्रत्यक्ष Backup तयार झालेला नाही. हा फक्त source-code तपासणीवर आधारित Export आराखडा आहे; प्रत्यक्ष Firebase नियम/डेटा अजून पडताळलेले नाहीत.</p>
   </div>
  </article>
+ <article class="settings-card" style="grid-column:1/-1">
+  <span>🔎</span><div style="width:100%"><h3>टप्पा 3.8 — Backup वाचन क्षमता तपासणी</h3>
+  <p><b>स्रोत कोड तपासणीत पुष्टी झालेले वाचन मार्ग:</b></p>
+  <ul>
+   <li>transactions आणि stockistTransactions — अॅपमध्ये Cloud listener उपलब्ध; Server-confirmed metadata तपासता येते.</li>
+   <li>attendanceAccounts/{ownerUID}/records — मालकासाठी Cloud listener; स्वतंत्र Attendance JSON Export आधीपासून उपलब्ध.</li>
+   <li>attendanceAccounts/{ownerUID}/salaryPayments — Cloud listener व स्वतंत्र Export उपलब्ध.</li>
+   <li>attendanceAccounts/{ownerUID}/profitStocks — Cloud listener उपलब्ध.</li>
+   <li>scanBills — Cloud listener उपलब्ध.</li>
+   <li>attendanceRequests — सध्या फक्त review='pending' असलेल्या विनंत्यांचा listener; संपूर्ण संग्रह Export साठी पुरेसा नाही.</li>
+   <li>attendanceAccounts/{ownerUID}/settings/ledgerReset — document listener आहे; त्याची server metadata सध्या स्वतंत्रपणे जतन होत नाही.</li>
+   <li>authorizedStaff — इतर कर्मचारी लॉगिन तपासताना एका UID चा document वाचला जातो; सर्व कर्मचारी नोंदींची यादी वाचण्याचा मार्ग पुष्टी झालेला नाही.</li>
+  </ul>
+  <p><b>निर्णय:</b> काही विभागांचे वाचन मार्ग उपलब्ध आहेत; पण सर्व विभागांचा पूर्ण, Server-confirmed, एकत्रित Backup Export अजून सुरक्षितपणे तयार करता येईल असे सिद्ध झालेले नाही.</p>
+  <p class="muted">हा source-code audit आहे. प्रत्यक्ष Firebase परवानग्या, Server वरील document counts किंवा मोबाइलवरील runtime चाचणी केलेली नाही. कोणताही डेटा बदललेला नाही.</p>
+  </div>
+ </article>
  <p class="settings-note" role="note">सुरक्षा: Preview फक्त वाचनासाठी आहे. Restore किंवा डेटा overwrite करत नाही. Restore साठी प्रत्येक बॅकअप प्रकाराची स्वतंत्र पडताळणी आवश्यक आहे.</p>
 </section>
 <script>
