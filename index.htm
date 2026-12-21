@@ -1812,7 +1812,105 @@ input,select,textarea{border:1px solid #c7b36b!important;background:#fffef8!impo
 .vh-dashboard-quick-access a:focus-visible{outline:3px solid #f3d66d;outline-offset:3px}
 .vh-dashboard-quick-access a[aria-current="location"]{background:linear-gradient(145deg,#f8e7a0,#d1a43a);color:#173d28}
 @media(max-width:760px){.vh-dashboard-quick-access{grid-template-columns:repeat(3,minmax(0,1fr))}}
-</style></head><body><header class="app-header">
+</style>
+<style id="vh-all-sections-premium-polish">
+/* Consistent Emerald + Gold presentation across every existing workspace module.
+   Styling only: no data, IDs, event handlers, formulas, or permissions are changed. */
+#cloud-panel .workspace{gap:16px}
+#cloud-panel .workspace>section:not(#account-panel):not(#dashboard-panel){
+ min-width:0;max-width:100%;padding:clamp(12px,2vw,20px);
+ border:2px solid #d8bb59!important;border-radius:20px!important;
+ background:linear-gradient(145deg,#fffef6 0%,#f0f6e9 100%)!important;
+ box-shadow:0 5px 0 #a18132,0 9px 18px #183b251c,inset 0 1px 0 #fff!important;
+}
+#cloud-panel .workspace>section.hidden,
+#cloud-panel .workspace>section[hidden]{display:none!important}
+#cloud-panel .workspace>section .section-title,
+#cloud-panel .workspace>section>h2{
+ color:#075333!important;font-weight:950;letter-spacing:.01em;
+}
+#cloud-panel .workspace>section .section-title{
+ display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+ padding:10px 12px;margin:0 0 14px;
+ border-radius:13px;border:1px solid #d9bd60;
+ background:linear-gradient(100deg,#03452e,#087849)!important;
+ color:#fff!important;text-shadow:0 1px 2px #002817;
+}
+#cloud-panel .workspace>section .section-title .screen-emblem{filter:drop-shadow(0 1px 2px #001d12)}
+#cloud-panel .workspace>section h3{
+ color:#075333;font-weight:900
+}
+#cloud-panel .workspace>section .tile,
+#cloud-panel .workspace>section .card,
+#cloud-panel .workspace>section .scan-card,
+#cloud-panel .workspace>section .ledger-records,
+#cloud-panel .workspace>section .report-card{
+ min-width:0;border:1px solid #d8bd64!important;border-radius:15px!important;
+ background:linear-gradient(145deg,#fffef8,#edf5e8)!important;
+ box-shadow:0 3px 8px #173b2515!important;
+}
+#cloud-panel .workspace>section label{color:#214b32;font-weight:750}
+#cloud-panel .workspace>section input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+#cloud-panel .workspace>section select,
+#cloud-panel .workspace>section textarea{
+ width:100%;max-width:100%;min-height:42px;padding:9px 11px;
+ border:1px solid #cbb35e!important;border-radius:10px!important;
+ background:#fffef8!important;color:#173c2b!important;
+ box-shadow:inset 0 1px 2px #173b2510!important;
+}
+#cloud-panel .workspace>section input:focus-visible,
+#cloud-panel .workspace>section select:focus-visible,
+#cloud-panel .workspace>section textarea:focus-visible,
+#cloud-panel .workspace>section button:focus-visible,
+#cloud-panel .workspace>section a:focus-visible{
+ outline:3px solid #d5ad42!important;outline-offset:2px
+}
+#cloud-panel .workspace>section table{max-width:100%;border-color:#dfd3a2}
+#cloud-panel .workspace>section th{
+ background:#dff0df!important;color:#16472d!important;font-weight:900
+}
+#cloud-panel .workspace>section td{border-color:#e8dfbd}
+#cloud-panel .workspace>section tbody tr:nth-child(even){background:#f4f9ef}
+#cloud-panel .workspace>section .table-wrap,
+#cloud-panel .workspace>section .table-scroll,
+#cloud-panel .workspace>section .overflow-x-auto{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#cloud-panel .workspace>section button:not(.secondary){
+ border:1px solid #d9bd60!important;border-radius:11px!important;
+ background:linear-gradient(145deg,#0b9250,#03452d)!important;color:#fff!important;
+ box-shadow:0 3px 0 #8e7029,0 5px 10px #173a241a!important;font-weight:850
+}
+#cloud-panel .workspace>section button.secondary{
+ border:1px solid #c9a747!important;border-radius:11px!important;
+ background:linear-gradient(145deg,#fffef4,#f0e2b0)!important;color:#23472d!important;
+ box-shadow:0 2px 0 #a18132!important;font-weight:800
+}
+#cloud-panel .workspace>section button:active{transform:translateY(1px)}
+#cloud-panel .workspace>section .muted{color:#617565}
+#cloud-panel .workspace>section .scan-picker{
+ border:1px solid #d6b957!important;border-radius:14px!important;
+ background:linear-gradient(145deg,#fffef4,#e8f3e4)!important;
+ box-shadow:0 3px 8px #173b2512!important
+}
+#cloud-panel .workspace>section .scan-preview-frame{
+ border:1px dashed #b99a42;border-radius:14px;background:#f8faef
+}
+#cloud-panel .workspace>section .status,
+#cloud-panel .workspace>section [role="status"]{overflow-wrap:anywhere}
+@media(max-width:600px){
+ #cloud-panel .workspace{gap:12px}
+ #cloud-panel .workspace>section:not(#account-panel):not(#dashboard-panel){padding:11px;border-radius:17px!important}
+ #cloud-panel .workspace>section .section-title{font-size:clamp(15px,4vw,18px);padding:9px 10px;margin-bottom:11px}
+ #cloud-panel .workspace>section button{min-height:40px}
+ #cloud-panel .workspace>section table{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ #cloud-panel .workspace>section button{transition:none!important}
+}
+@media print{
+ #cloud-panel .workspace>section:not(#account-panel):not(#dashboard-panel){box-shadow:none!important;break-inside:avoid}
+}
+</style>
+</head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#fff" stroke="#20e56c" stroke-width="4"/><path d="M26 11h12v15h15v12H38v15H26V38H11V26h15z" fill="#07883b"/></svg></span>
