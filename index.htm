@@ -11052,6 +11052,21 @@ html body #stock-panel #cs-list>.muted{
 }
 </style>
 
+
+<style id="supplier-balances-empty-fallback-v4">
+#stock-summary #supplier-balances-list:empty::before{
+ content:"या महिन्यात पुरवठादारांची बाकी नाही.";
+ display:block;box-sizing:border-box;width:100%;padding:13px 12px;
+ border:1px dashed #b99b4b;border-radius:11px;
+ background:#f4faef;color:#075b32;text-align:center;
+ font-weight:800;line-height:1.5;
+}
+#stock-summary #supplier-balances-list>p.muted{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ color:#075b32!important;background:#f4faef!important;
+}
+</style>
+
 </body></html>
 
 
