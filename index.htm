@@ -5700,7 +5700,7 @@ function navigateWorkspace(scroll = false) {
   if (scroll) requestAnimationFrame(() => { if(user) window.scrollTo({top:0,behavior:'smooth'}); });
 }
 window.addEventListener('hashchange', () => navigateWorkspace(true));
-for (const link of [...workspaceNavLinks, ...compactLinks]) {
+for (const link of [...workspaceNavLinks, ...compactLinks, ...document.querySelectorAll('.vh-dashboard-quick-access a, #report-quick-tabs a')]) {
   link.addEventListener('click', () => { if (location.hash === link.hash) navigateWorkspace(true); });
 }
 for (const link of document.querySelectorAll('.hero-actions a,.brand')) {
