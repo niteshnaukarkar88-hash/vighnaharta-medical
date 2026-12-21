@@ -2097,6 +2097,24 @@ body{background:#edf6ef!important}
   <pre id="settings-encrypted-result" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:#f5f1e6;padding:10px;border-radius:10px;color:#214832" hidden></pre>
   </div>
  </article>
+ <article class="settings-card" style="grid-column:1/-1">
+  <span>🗂️</span><div style="width:100%"><h3>सुरक्षित Backup Export आराखडा</h3>
+  <p>Restore करण्यापूर्वी खालील सर्व डेटा स्रोत स्वतंत्रपणे गोळा करून मोजणी जुळवणे आवश्यक आहे. हा आराखडा आहे; सध्या Export किंवा Firebase बदल करत नाही.</p>
+  <ol>
+   <li><b>मुख्य लेजर:</b> transactions आणि stockistTransactions — प्रत्येक document ID व data जतन करणे.</li>
+   <li><b>स्कॅन बिल:</b> scanBills — सर्व नोंदी व संबंधित स्थिती तपासणे.</li>
+   <li><b>हजेरी:</b> attendanceAccounts/{ownerUID}/records — स्वतंत्र Attendance Backup format मधून key/value नोंदी.</li>
+   <li><b>पगार:</b> attendanceAccounts/{ownerUID}/salaryPayments — document ID सहित स्वतंत्र निर्यात.</li>
+   <li><b>मासिक स्टॉक मूल्य:</b> attendanceAccounts/{ownerUID}/profitStocks — opening/closing नोंदी.</li>
+   <li><b>रीसेट सेटिंग्ज:</b> attendanceAccounts/{ownerUID}/settings/ledgerReset — फक्त मालकाच्या स्पष्ट संमतीने सुरक्षितपणे जतन करणे.</li>
+   <li><b>कर्मचारी विनंत्या:</b> attendanceRequests — वैयक्तिक माहिती असल्याने मर्यादित प्रवेश.</li>
+   <li><b>कर्मचारी प्रवेश:</b> authorizedStaff — साध्या Restore मध्ये कधीही overwrite करू नये; स्वतंत्र सुरक्षा पडताळणी आवश्यक.</li>
+  </ol>
+  <p><b>पूर्णता नियम:</b> प्रत्येक स्रोतासाठी Server-confirmed स्थिती, document count, duplicate ID तपासणी आणि Export timestamp नोंदवणे. Subcollections स्वतंत्रपणे वाचणे आवश्यक.</p>
+  <p><b>Restore नियम:</b> आधी dry-run तुलना, नंतर नवीन document ID collision तपासणी; existing data overwrite/delete न करता फक्त missing records जोडण्याची पद्धत विचारात घ्यावी.</p>
+  <p class="muted">या टप्प्यात कोणताही प्रत्यक्ष Backup तयार झालेला नाही. हा फक्त source-code तपासणीवर आधारित Export आराखडा आहे; प्रत्यक्ष Firebase नियम/डेटा अजून पडताळलेले नाहीत.</p>
+  </div>
+ </article>
  <p class="settings-note" role="note">सुरक्षा: Preview फक्त वाचनासाठी आहे. Restore किंवा डेटा overwrite करत नाही. Restore साठी प्रत्येक बॅकअप प्रकाराची स्वतंत्र पडताळणी आवश्यक आहे.</p>
 </section>
 <script>
