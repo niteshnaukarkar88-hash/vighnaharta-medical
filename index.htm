@@ -1962,6 +1962,50 @@ label{color:#c0d2c5}
  .app-header,section,.tile,.trend-panel,.dashboard-hero{background:#fff!important;color:#111!important;box-shadow:none!important;border-color:#bbb!important}
  .dashboard-hero h2,.section-title,.trend-heading h3,.ledger-records h3{color:#111!important;text-shadow:none!important}
 }
+
+/* Final consistency pass: neutralize older light-mode overrides */
+html body #cloud-panel>section:not(#dashboard-panel) :is(input,select,textarea),
+html body #stock-summary :is(input,select),
+html body #attendance-panel :is(input,select,textarea),
+html body #period-report .report-controls :is(input,select),
+html body #stock-panel .search-filters input{
+ background:#0b1912!important;color:#edf6ef!important;border-color:#9a7a3f!important;
+}
+html body #cloud-panel>section:not(#dashboard-panel) :is(table,.data-table),
+html body #period-report .report-table,
+html body #period-report .report-table table,
+html body #period-report #report-content .report-table table{
+ background:#101f17!important;color:#e8f1e9!important;border-color:#9a7a3f!important;
+}
+html body #period-report .report-table th,
+html body #period-report .report-table thead th,
+html body #period-report #report-content .report-table th{
+ background:#24402d!important;color:#f2d58f!important;border-color:#715d35!important;
+}
+html body #period-report .report-table td,
+html body #period-report #report-content .report-table td,
+html body #cloud-panel>section:not(#dashboard-panel) table td{
+ background:#13241a!important;color:#e3eee5!important;border-color:#344d39!important;
+}
+html body #period-report .report-table tbody tr:nth-child(even),
+html body #period-report .report-table tbody tr:nth-child(odd){
+ background:#13241a!important;
+}
+html body #stock-panel .search-filters,
+html body #stock-panel #cs-list>.muted{
+ background:#14251b!important;color:#d9e8dc!important;border-color:#8c713d!important;
+}
+html body #stock-panel #stock-rename,
+html body #stock-panel #cs-cancel{
+ background:#263a2a!important;color:#f0d18a!important;border-color:#9a7a3f!important;
+}
+html body #stock-panel .recent-stock-type{
+ background:#3b321f!important;color:#f2d58f!important;border-color:#9a7a3f!important;
+}
+html body #period-report .report-table a,
+html body #period-report .report-table button{
+ color:#f0d18a!important;
+}
 </style></head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
