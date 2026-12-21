@@ -10954,6 +10954,61 @@ html body #stock-panel #cs-list>.muted{
 }
 </style>
 
+
+<style id="stock-summary-kpi-layout-v3">
+/* Stockist monthly summary: balanced KPI layout across desktop and phones. */
+#stock-summary>.cards{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:12px!important;
+  align-items:stretch!important;
+}
+#stock-summary>.cards>.tile{
+  min-width:0!important;
+  min-height:104px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:space-between!important;
+  gap:10px!important;
+  padding:14px!important;
+  overflow-wrap:anywhere!important;
+}
+#stock-summary>.cards>.tile strong{
+  display:block!important;
+  font-size:clamp(18px,2.2vw,25px)!important;
+  line-height:1.25!important;
+  font-weight:800!important;
+  font-variant-numeric:tabular-nums!important;
+}
+#stock-summary .supplier-balances,
+#stock-summary #stock-monthly-account{
+  min-width:0!important;
+  overflow:hidden!important;
+}
+#stock-summary #stock-monthly-values{
+  display:grid!important;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))!important;
+  gap:9px!important;
+}
+@media(max-width:640px){
+  #stock-summary>.cards{
+    grid-template-columns:1fr!important;
+    gap:9px!important;
+  }
+  #stock-summary>.cards>.tile{
+    min-height:78px!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    gap:12px!important;
+  }
+  #stock-summary>.cards>.tile strong{
+    text-align:right!important;
+    flex:0 0 auto!important;
+    max-width:48%!important;
+  }
+}
+</style>
+
 </body></html>
 
 
