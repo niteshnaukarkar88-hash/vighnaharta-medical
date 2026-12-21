@@ -10875,6 +10875,40 @@ html body #period-report .report-mode-tabs button.active{
 }
 </style>
 
+
+<style id="report-table-scroll-and-focus-v7">
+/* Clear mobile affordance for wide report tables and accessible filter focus. */
+html body #period-report .report-controls :is(input,select):focus-visible{
+ outline:3px solid #d2a638!important;outline-offset:2px!important;
+ border-color:#075b32!important;box-shadow:0 0 0 3px #d8bd6a55!important;
+}
+html body #period-report .report-mode-tabs button:focus-visible,
+html body #period-report .report-actions button:focus-visible{
+ outline:3px solid #d2a638!important;outline-offset:3px!important;
+}
+html body #period-report #report-content .report-table{
+ scrollbar-width:thin!important;scrollbar-color:#b99136 #e5f3e8!important;
+}
+html body #period-report #report-content .report-table::-webkit-scrollbar{height:9px!important}
+html body #period-report #report-content .report-table::-webkit-scrollbar-track{
+ background:#e5f3e8!important;border-radius:10px!important
+}
+html body #period-report #report-content .report-table::-webkit-scrollbar-thumb{
+ background:linear-gradient(90deg,#08764a,#c49a35)!important;border-radius:10px!important;
+ border:1px solid #f3e4ad!important
+}
+@media(max-width:600px){
+ html body #period-report #report-content .report-table::after{
+  content:"↔ पूर्ण तक्ता पाहण्यासाठी बाजूला सरकवा";
+  display:block;position:sticky;left:0;width:max-content;max-width:100%;
+  padding:5px 8px;margin:4px 0 2px;border-radius:7px;
+  background:#e4f3e7;color:#075b32;border:1px solid #c7a64b;
+  font-size:11px;font-weight:800
+ }
+ html body #period-report .report-controls :is(input,select){font-size:16px!important}
+}
+</style>
+
 </body></html>
 
 
