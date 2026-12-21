@@ -2159,11 +2159,21 @@ body{background:#edf6ef!important}
    const data=JSON.parse(new TextDecoder().decode(plain));
    if(!data||data.format!=='vighnaharta-firestore-snapshot'||data.version!==1||!data.collections||typeof data.collections!=='object'||Array.isArray(data.collections))throw Error('पासफ्रेज योग्य असू शकतो; पण आतला डेटा अपेक्षित Firestore Snapshot स्वरूपात नाही.');
    const collections=Object.entries(data.collections);
-   const invalid=collections.filter(([name,docs])=>!Array.isArray(docs)||docs.some(d=>!d||typeof d!=='object'||typeof d.id!=='string'||!d.data||typeof d.data!=='object'));
+   const invalid=collections.filter(([name,docs])=>typeof name!=='string'||!name.trim()||!Array.isArray(docs)||docs.some(d=>!d||typeof d!=='object'||Array.isArray(d)||typeof d.id!=='string'||!d.id.trim()||!d.data||typeof d.data!=='object'||Array.isArray(d.data)));
    if(invalid.length)throw Error('काही collection नोंदींची रचना चुकीची आहे: '+invalid.map(x=>x[0]).join(', '));
-   const lines=['फाइल: '+file.name,'Project: '+(data.project||'नमूद नाही'),'Snapshot तारीख: '+(data.createdAt||'नमूद नाही'),'Collection संख्या: '+collections.length,'',
+   const duplicateSummary=[];
+   for(const [name,docs] of collections){
+    const seen=new Set(),dupes=new Set();
+    for(const doc of docs){if(seen.has(doc.id))dupes.add(doc.id);seen.add(doc.id)}
+    if(dupes.size)duplicateSummary.push(name+': '+dupes.size+' duplicate document ID');
+   }
+   const lines=['फाइल: '+file.name,'Project: '+(data.project||'नमूद नाही'),'Snapshot तारीख: '+(data.createdAt||'नमूद नाही'),'Collection संख्या: '+collections.length,'एकूण documents: '+collections.reduce((n,[,docs])=>n+docs.length,0),'',
     ...collections.map(([name,docs])=>name+': '+docs.length+' नोंदी'),
-    '','प्राथमिक संरचना तपासणी: यशस्वी.','महत्त्वाचे: हा Preview Restore compatibility किंवा सर्व डेटा पूर्ण असल्याची हमी देत नाही.','Firebase / स्थानिक नोंदींमध्ये कोणताही बदल केलेला नाही.'];
+    '','Duplicate ID तपासणी: '+(duplicateSummary.length?duplicateSummary.join(' | '):'या फाइलमध्ये duplicate document ID आढळले नाहीत.'),
+    'प्राथमिक संरचना तपासणी: यशस्वी.',
+    'महत्त्वाचे: हा तपासणी अहवाल Restore compatibility, पूर्णता किंवा सध्याच्या डेटाशी जुळणारी स्थिती सिद्ध करत नाही.',
+    'Restore करण्यापूर्वी live database schema व collection mapping ची स्वतंत्र पडताळणी आवश्यक आहे.',
+    'Firebase / स्थानिक नोंदींमध्ये कोणताही बदल केलेला नाही.'];
    out.textContent=lines.join('\\n');out.hidden=false;status.textContent='पासफ्रेज योग्य. Decryption व प्राथमिक Preview पूर्ण. Restore केलेले नाही.';
   }catch(error){status.textContent='तपासणी अयशस्वी: '+(error&&error.name==='OperationError'?'पासफ्रेज चुकीचा आहे किंवा फाइलमध्ये बदल झाला आहे.':error.message||String(error))+' कोणताही डेटा बदललेला नाही.'}
   finally{btn.disabled=false;passEl.value=''}
