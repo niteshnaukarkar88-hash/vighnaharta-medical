@@ -1708,8 +1708,11 @@ body{background:#edf6ef!important}
   <h3>Encrypted Backup तपासणी</h3>
   <label>JSON बॅकअप फाइल निवडा<input id="settings-backup-file" type="file" accept=".json,application/json"></label>
   <button id="settings-backup-check" type="button">फाइलची रचना तपासा</button>
+  <label>बॅकअप पासवर्ड<input id="settings-backup-password" type="password" autocomplete="off" maxlength="256" placeholder="पासवर्ड फक्त येथे टाका"></label>
+  <button id="settings-backup-decrypt" type="button" class="secondary">पासवर्ड तपासून Preview तयार करा</button>
   <p id="settings-backup-status" role="status" aria-live="polite" class="muted">फाइल निवडल्यानंतर तपासणी करा.</p>
-  <p class="muted">टीप: ही पहिली तपासणी फक्त JSON व encryption metadata तपासते. ती पासवर्ड उघडत नाही, डेटा restore करत नाही आणि कोणतीही विद्यमान नोंद बदलत नाही.</p>
+  <p id="settings-backup-preview" class="muted" aria-live="polite"></p>
+  <p class="muted">टीप: डिक्रिप्शन फक्त या उपकरणावर होते. Preview मध्ये फक्त मुख्य विभागांची नावे व मोजणी दिसेल; कोणतीही नोंद Restore किंवा बदलली जाणार नाही. पासवर्ड तपासणीनंतर साफ केला जाईल.</p>
  </div>
 </section>
 <section id="bill-scanner-panel" class="hidden" hidden aria-labelledby="scan-title">
@@ -3452,6 +3455,31 @@ el('settings-backup-check').onclick=async()=>{
    typeof data.iv==='string'&&typeof data.ciphertext==='string';
   if(!valid){status.textContent='ही ओळखीच्या Encrypted Backup v1 रचनेशी जुळत नाही. Restore केलेले नाही.';return}
   const decode=v=>{const b=atob(v);return b.length};
+el('settings-backup-decrypt').onclick=async()=>{
+ const status=el('settings-backup-status'),preview=el('settings-backup-preview'),file=el('settings-backup-file').files?.[0],password=el('settings-backup-password').value;
+ preview.textContent='';
+ if(!owner||!user){status.textContent='ही सुविधा फक्त मालकासाठी आहे.';return}
+ if(!file){status.textContent='कृपया आधी JSON फाइल निवडा.';return}
+ if(!password){status.textContent='कृपया बॅकअप पासवर्ड येथे टाका.';return}
+ if(file.size>10*1024*1024){status.textContent='फाइल 10 MB पेक्षा मोठी आहे.';return}
+ try{
+  const data=JSON.parse(await file.text());
+  if(data?.format!=='vighnaharta-encrypted-backup'||data?.version!==1||data?.algorithm!=='AES-256-GCM'||data?.kdf!=='PBKDF2-SHA256'||data?.iterations!==310000)throw new Error('FORMAT');
+  const fromB64=v=>Uint8Array.from(atob(v),c=>c.charCodeAt(0));
+  const salt=fromB64(data.salt),iv=fromB64(data.iv),cipher=fromB64(data.ciphertext);
+  if(salt.length!==16||iv.length!==12||cipher.length<16)throw new Error('FORMAT');
+  const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,cipher);
+  const payload=JSON.parse(new TextDecoder().decode(plain));
+  if(!payload||typeof payload!=='object'||Array.isArray(payload))throw new Error('PAYLOAD');
+  const keys=Object.keys(payload);
+  preview.textContent='डिक्रिप्शन यशस्वी. मुख्य विभाग: '+(keys.join(', ')||'नाही')+'. विभागांची संख्या: '+keys.length+'. डेटा Restore केलेला नाही.';
+  status.textContent='पासवर्ड योग्य आणि फाइल उघडली. हा फक्त Preview तपास आहे.';
+ }catch(e){
+  status.textContent=e?.name==='OperationError'?'पासवर्ड चुकीचा असू शकतो किंवा फाइल खराब आहे.':'फाइल/पासवर्ड तपासणी अयशस्वी. Restore केलेले नाही.';
+ }finally{el('settings-backup-password').value=''}
+};
   const saltBytes=decode(data.salt),ivBytes=decode(data.iv),cipherBytes=decode(data.ciphertext);
   if(saltBytes!==16||ivBytes!==12||cipherBytes<16)throw new Error('Encryption field size mismatch');
   status.textContent='रचना योग्य दिसते: Encrypted Backup v1. फाइल उघडून डेटा तपासलेला नाही; Restore केलेले नाही.';
