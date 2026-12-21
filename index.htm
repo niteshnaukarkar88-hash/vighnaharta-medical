@@ -10632,7 +10632,7 @@ html body #period-report #report-content .report-table tbody th{
 #settings-panel .settings-backup-note{grid-column:1/-1}
 @media(max-width:700px){#settings-panel .settings-grid{grid-template-columns:1fr}#settings-panel .settings-card{padding:14px}#settings-panel .settings-backup-note{grid-column:auto}}
 </style>
-<script id="vighnaharta-settings-screen-v1">
+<script id="vighnaharta-settings-screen-script-v1">
 (()=>{const lang=document.getElementById('app-language'),view=document.getElementById('workspace-view'),lp=document.getElementById('settings-language-proxy'),vp=document.getElementById('settings-view-proxy');if(!lang||!view||!lp||!vp)return;
 const sync=()=>{lp.value=lang.value;vp.value=view.value};
 lp.addEventListener('change',()=>{lang.value=lp.value;lang.dispatchEvent(new Event('change',{bubbles:true}))});
