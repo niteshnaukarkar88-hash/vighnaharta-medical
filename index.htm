@@ -36,7 +36,7 @@
 .report-table td.report-number{text-align:end}
 .report-table tr:last-child td,.report-table tbody tr:last-child th{border-bottom:0}
 .report-table .report-month-link{background:none;color:#075e48;text-decoration:underline;margin:0;padding:0;width:auto;text-align:start}
-.report-print-month,.expense-print-detail{display:none}
+.report-print-month,.expense-print-detail,.report-print-all{display:none}
 .report-example-group>summary{cursor:pointer;color:#075e48;font-weight:700;margin-bottom:8px}
 @media print{
  body.report-print main{max-width:none;padding:0}
@@ -46,7 +46,7 @@
  body.report-print .report-table table{font-size:9pt}
  body.report-print .report-table th,body.report-print .report-table td{padding:4px;white-space:normal}
  body.report-print .report-print-month{display:inline}
- body.report-print .expense-print-detail{display:block}
+ body.report-print .expense-print-detail,body.report-print .report-print-all{display:block}
  body.report-print .expense-detail-panel{display:none}
  body.report-print .report-actions+ p:empty{display:none}
  body.report-print .report-table tr{break-inside:avoid}
@@ -4919,6 +4919,13 @@ function reportDetailRows(parent, label, stock, rows) {
   open.append(attendanceElement('summary', label + ' (' + rows.length + ')'));
   const target = attendanceElement('div');
   open.append(target);
+  const printRows = rows.map(row => [
+    row.date, stock ? row.name || '—' : t(reportModes[row.mode]) || '—',
+    t(options[row.type]) || row.type || '—', row.note || '—', reportPaise(row.amount),
+  ]);
+  const printTable = reportTable(headers, printRows, label);
+  printTable.classList.add('report-print-all');
+  open.append(printTable);
   let page = 0;
   const pageSize = 10;
   const options = stock ? reportStockTypes : reportLedgerTypes;
