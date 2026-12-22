@@ -3458,6 +3458,7 @@ el('settings-backup-create').onclick=async()=>{
    stockistTransactions:collection(db,'stockistTransactions'),
    scanBills:collection(db,'scanBills'),
    attendanceRequests:collection(db,'attendanceRequests'),
+   authorizedStaff:collection(db,'authorizedStaff'),
    attendanceRecords:collection(db,'attendanceAccounts',uid,'records'),
    profitStocks:collection(db,'attendanceAccounts',uid,'profitStocks'),
    salaryPayments:collection(db,'attendanceAccounts',uid,'salaryPayments')
@@ -3474,7 +3475,7 @@ el('settings-backup-create').onclick=async()=>{
   const localAttendance=localAttendanceEntries().map(([key,value])=>({key,value}));
   const payload={
    format:'vighnaharta-full-backup-v1',ownerId:uid,ownerEmail:user.email||null,
-   exportedAt:new Date().toISOString(),scope:'cloud-and-local-attendance',
+   exportedAt:new Date().toISOString(),scope:'cloud-and-local-attendance-and-staff-metadata',
    cloud,settings:settings.exists()?settings.data():null,localAttendance,
    localPreferences:Object.fromEntries(['vighnaharta-ui-language-v1','vighnaharta-medical-theme','vighnaharta-workspace-view'].filter(k=>localStorage.getItem(k)!==null).map(k=>[k,localStorage.getItem(k)]))
   };
