@@ -1705,10 +1705,13 @@ body{background:#edf6ef!important}
  <h2 id="settings-title" class="section-title">⚙ सेटिंग्स</h2>
  <p class="muted">ही सुविधा सध्या मालकासाठी आहे. बॅकअप तपासणी फोनमध्येच होते; पासवर्ड कुठेही पाठवला जात नाही.</p>
  <div class="scan-card">
-  <h3>Encrypted Backup तपासणी</h3>
+  <h3>Encrypted Full Backup</h3>
+  <label>Backup / Restore पासवर्ड<input id="settings-backup-password" type="password" autocomplete="new-password" maxlength="256" placeholder="किमान 8 अक्षरे"></label>
+  <button id="settings-backup-create" type="button">🔐 पूर्ण Encrypted Backup तयार करा</button>
+  <hr>
+  <h3>जुना Backup तपासा / Restore तयारी</h3>
   <label>JSON बॅकअप फाइल निवडा<input id="settings-backup-file" type="file" accept=".json,application/json"></label>
   <button id="settings-backup-check" type="button">फाइलची रचना तपासा</button>
-  <label>बॅकअप पासवर्ड<input id="settings-backup-password" type="password" autocomplete="off" maxlength="256" placeholder="पासवर्ड फक्त येथे टाका"></label>
   <button id="settings-backup-decrypt" type="button" class="secondary">पासवर्ड तपासून Preview तयार करा</button>
   <p id="settings-backup-status" role="status" aria-live="polite" class="muted">फाइल निवडल्यानंतर तपासणी करा.</p>
   <p id="settings-backup-preview" class="muted" aria-live="polite"></p>
@@ -3441,6 +3444,59 @@ el('cm-date').value=el('cs-date').value=new Date().toLocaleDateString('en-CA');
 window.medicalAppReady=true;el('login-btn').onclick=async()=>{localMessage('login-error','लॉगिन सुरू आहे…');try{await signInWithEmailAndPassword(auth,attendanceLoginEmail(el('login-email').value),el('login-password').value);el('login-password').value='';localMessage('login-error','')}catch(e){localMessage('login-error','लॉगिन अयशस्वी: ',e.code||e.message)}};
 el('login-reset-btn').onclick=async()=>{const email=el('login-email').value.trim();if(!email){localMessage('login-error','आधी ईमेल टाका.');return}try{await sendPasswordResetEmail(auth,email);localMessage('login-error','पासवर्ड रीसेट करण्यासाठी ईमेल पाठवला आहे. Inbox/Spam तपासा.')}catch(e){localMessage('login-error','रीसेट ईमेल अयशस्वी: ',e.code||e.message)}};
 el('logout-btn').onclick=()=>signOut(auth).catch(safeError);
+el('settings-backup-create').onclick=async()=>{
+ const status=el('settings-backup-status'),preview=el('settings-backup-preview');
+ const password=el('settings-backup-password').value;
+ const uid=user?.uid;
+ if(!owner||!uid||uid!==ownerUID){status.textContent='फक्त अधिकृत मालक पूर्ण बॅकअप तयार करू शकतो.';return}
+ if(!password||password.length<8){status.textContent='किमान 8 अक्षरांचा पासवर्ड टाका.';return}
+ const button=el('settings-backup-create');button.disabled=true;preview.textContent='';
+ status.textContent='Cloud मधील सर्व विभाग सर्व्हरवरून तपासत आहे…';
+ try{
+  const paths={
+   transactions:collection(db,'transactions'),
+   stockistTransactions:collection(db,'stockistTransactions'),
+   scanBills:collection(db,'scanBills'),
+   attendanceRequests:collection(db,'attendanceRequests'),
+   attendanceRecords:collection(db,'attendanceAccounts',uid,'records'),
+   profitStocks:collection(db,'attendanceAccounts',uid,'profitStocks'),
+   salaryPayments:collection(db,'attendanceAccounts',uid,'salaryPayments')
+  };
+  const names=Object.keys(paths);
+  const [settings,...snaps]=await Promise.all([
+   getDocFromServer(resetSettingsRef(uid)),
+   ...Object.values(paths).map(ref=>getDocsFromServer(ref))
+  ]);
+  if(user?.uid!==uid||!owner)throw Error('लॉगिन बदलले आहे. पुन्हा मालक म्हणून लॉगिन करा.');
+  if([settings,...snaps].some(x=>x.metadata.fromCache||x.metadata.hasPendingWrites))
+   throw Error('काही Cloud डेटा कॅशमध्ये आहे किंवा सिंक बाकी आहे. सर्व सिंक पूर्ण झाल्यावर पुन्हा प्रयत्न करा.');
+  const cloud=Object.fromEntries(names.map((name,i)=>[name,snaps[i].docs.map(d=>({id:d.id,data:d.data()}))]));
+  const localAttendance=localAttendanceEntries().map(([key,value])=>({key,value}));
+  const payload={
+   format:'vighnaharta-full-backup-v1',ownerId:uid,ownerEmail:user.email||null,
+   exportedAt:new Date().toISOString(),scope:'cloud-and-local-attendance',
+   cloud,settings:settings.exists()?settings.data():null,localAttendance,
+   localPreferences:Object.fromEntries(['vighnaharta-ui-language-v1','vighnaharta-medical-theme','vighnaharta-workspace-view'].filter(k=>localStorage.getItem(k)!==null).map(k=>[k,localStorage.getItem(k)]))
+  };
+  const encoder=new TextEncoder(),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const material=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt']);
+  const plain=encoder.encode(JSON.stringify(payload));
+  const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);
+  const toB64=a=>btoa(String.fromCharCode(...a));
+  const fileData={format:'vighnaharta-encrypted-backup',version:1,algorithm:'AES-256-GCM',kdf:'PBKDF2-SHA256',iterations:310000,salt:toB64(salt),iv:toB64(iv),ciphertext:toB64(new Uint8Array(encrypted))};
+  const blob=new Blob([JSON.stringify(fileData)],{type:'application/json'});
+  if(blob.size>10*1024*1024)throw Error('Encrypted Backup 10 MB पेक्षा मोठा झाला. फाइल तयार केली नाही.');
+  if(user?.uid!==uid||!owner)throw Error('लॉगिन बदलले आहे. डाउनलोड थांबवले.');
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download='Vighnaharta_Encrypted_FullBackup_'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  const counts=Object.entries(cloud).map(([name,rows])=>name+': '+rows.length).join(' · ');
+  status.textContent='पूर्ण Encrypted Backup तयार झाला आणि डाउनलोड सुरू झाले.';
+  preview.textContent=counts+' · स्थानिक हजेरी: '+localAttendance.length+' · Settings: '+(settings.exists()?'उपलब्ध':'रिकामे')+'. पासवर्ड सुरक्षित ठेवा; तो विसरल्यास फाइल उघडता येणार नाही.';
+ }catch(e){status.textContent='Backup अयशस्वी: '+(e?.message||e)+' — कोणताही डेटा बदललेला नाही.'}
+ finally{el('settings-backup-password').value='';button.disabled=false}
+};
 el('settings-backup-check').onclick=async()=>{
  const status=el('settings-backup-status'),file=el('settings-backup-file').files?.[0];
  if(!owner||!user){status.textContent='ही सुविधा फक्त मालकासाठी आहे.';return}
