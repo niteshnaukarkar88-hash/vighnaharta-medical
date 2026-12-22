@@ -3552,9 +3552,13 @@ el('settings-backup-decrypt').onclick=async()=>{
   if(payload.localAttendance!==undefined&&(!Array.isArray(payload.localAttendance)||payload.localAttendance.some(row=>!row||typeof row.key!=='string'||typeof row.value!=='string')))throw new Error('PAYLOAD');
   if(payload.localPreferences!==undefined&&(!payload.localPreferences||typeof payload.localPreferences!=='object'||Array.isArray(payload.localPreferences)))throw new Error('PAYLOAD');
   const cloudCounts=cloudNames.map(name=>name+': '+payload.cloud[name].length);
-  const localCount=Array.isArray(payload.localAttendance)?payload.localAttendance.length:0;
+  const localRows=Array.isArray(payload.localAttendance)?payload.localAttendance:[];
+  const localCount=localRows.length;
+  const localKinds={staff:0,day:0,shift:0,salary:0,shiftPlan:0,staffRemoved:0};
+  for(const row of localRows){const kind=row.key.split(':')[2];if(Object.hasOwn(localKinds,kind))localKinds[kind]++;}
+  const localSummary=Object.entries(localKinds).map(([name,count])=>name+': '+count).join(' · ');
   const prefCount=payload.localPreferences?Object.keys(payload.localPreferences).length:0;
-  preview.textContent='डिक्रिप्शन यशस्वी. नोंदी — '+cloudCounts.join(' · ')+' · स्थानिक हजेरी: '+localCount+' · Settings: '+(payload.settings?'उपलब्ध':'रिकामे')+' · स्थानिक पसंती: '+prefCount+' · 900 KB पेक्षा मोठे दस्तऐवज: '+oversizedDocs+'. ही फक्त तपासणी आहे; Restore किंवा डेटा बदललेला नाही.';
+  preview.textContent='डिक्रिप्शन यशस्वी. Cloud नोंदी — '+cloudCounts.join(' · ')+' · स्थानिक हजेरी एकूण: '+localCount+' ('+localSummary+') · Settings: '+(payload.settings?'उपलब्ध — Restore मध्ये आपोआप बदलणार नाही':'रिकामे')+' · स्थानिक पसंती: '+prefCount+' · 900 KB पेक्षा मोठे दस्तऐवज: '+oversizedDocs+'. ही फक्त तपासणी आहे; Restore किंवा डेटा बदललेला नाही.';
   status.textContent='पासवर्ड योग्य आणि फाइल उघडली. Restore केलेले नाही.';
  }catch(e){
   status.textContent=e?.name==='OperationError'?'पासवर्ड चुकीचा असू शकतो किंवा फाइल खराब आहे.':'फाइल/पासवर्ड तपासणी अयशस्वी. Restore केलेले नाही.';
