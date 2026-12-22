@@ -1704,6 +1704,17 @@ body{background:#edf6ef!important}
 <section id="settings-panel" class="hidden" hidden aria-labelledby="settings-title">
  <h2 id="settings-title" class="section-title">⚙ सेटिंग्स</h2>
  <p class="muted">ही सुविधा सध्या मालकासाठी आहे. बॅकअप तपासणी फोनमध्येच होते; पासवर्ड कुठेही पाठवला जात नाही.</p>
+ <div class="scan-card" id="app-health-monitor">
+  <h3>🛡️ App Health Monitor — ॲपची देखरेख</h3>
+  <p id="vh-health-overall" class="muted" role="status" aria-live="polite">तपासणी सुरू होत आहे…</p>
+  <div class="line"><strong>Cloud Sync:</strong> <span id="vh-health-sync">तपासत आहे…</span></div>
+  <div class="line"><strong>Internet:</strong> <span id="vh-health-network">तपासत आहे…</span></div>
+  <div class="line"><strong>JavaScript:</strong> <span id="vh-health-js">त्रुटी नाहीत (या सत्रात)</span></div>
+  <button type="button" id="vh-health-notify" class="secondary">🔔 समस्या आल्यास Notification सुरू करा</button>
+  <p id="vh-health-notify-status" class="muted">Notification साठी तुमची परवानगी आवश्यक आहे. ही तपासणी ॲप उघडे असताना चालते.</p>
+  <button type="button" id="vh-health-refresh" class="secondary">आता पुन्हा तपासा</button>
+  <p class="muted">टीप: हा पहिला मॉनिटर टप्पा आहे. तो इंटरनेट, दिसणारी Sync स्थिती आणि या सत्रातील JavaScript त्रुटी तपासतो. तो स्वतः डेटा दुरुस्त किंवा Restore करत नाही; ॲप बंद असताना सतत देखरेख करत नाही.</p>
+ </div>
  <div class="scan-card">
   <h3>Encrypted Full Backup</h3>
   <label>Backup उघडण्याचा पासवर्ड<input id="settings-backup-password" type="password" autocomplete="new-password" maxlength="256" placeholder="किमान 8 अक्षरे"></label>
@@ -10577,6 +10588,55 @@ html body #period-report #report-content .report-table tbody th{
  html body #period-report #report-content .report-block p.muted{font-size:12.5px!important}
 }
 </style>
+<script id="vighnaharta-app-health-monitor-v1">
+(()=>{
+ const byId=id=>document.getElementById(id);
+ const state={lastAlert:'',jsErrors:0};
+ const safeText=(id,value)=>{const node=byId(id);if(node)node.textContent=value;};
+ function notify(title,body){
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  try{new Notification(title,{body,tag:'vighnaharta-app-health'});}catch(_){}
+ }
+ function check(){
+  const online=navigator.onLine;
+  safeText('vh-health-network',online?'🟢 इंटरनेट उपलब्ध':'🔴 इंटरनेट बंद / Offline');
+  const sync=(byId('sync-state')?.textContent||'स्थिती उपलब्ध नाही').trim();
+  safeText('vh-health-sync',sync||'स्थिती उपलब्ध नाही');
+  const bad=!online||/⚠|अयशस्वी|failed|बाकी|pending|कॅश/i.test(sync);
+  safeText('vh-health-overall',bad?'⚠️ लक्ष द्या — खालील स्थिती तपासा':'🟢 प्राथमिक तपासणीत समस्या दिसत नाही');
+  const signature=(online?'online':'offline')+'|'+sync;
+  if(bad&&signature!==state.lastAlert){
+   const msg=!online?'इंटरनेट बंद आहे.':sync;
+   notify('विघ्नहर्ता मेडिकल — सूचना',msg);
+  }
+  state.lastAlert=bad?signature:'';
+ }
+ function recordJsError(){
+  state.jsErrors++;
+  safeText('vh-health-js','🔴 या सत्रात '+state.jsErrors+' JavaScript त्रुटी आढळल्या');
+  safeText('vh-health-overall','🔴 JavaScript त्रुटी आढळली — तांत्रिक तपासणी आवश्यक');
+  notify('विघ्नहर्ता मेडिकल — तांत्रिक त्रुटी','ॲपमध्ये JavaScript त्रुटी आली. सेटिंग्समधील Health Monitor तपासा.');
+ }
+ window.addEventListener('error',()=>recordJsError());
+ window.addEventListener('unhandledrejection',()=>recordJsError());
+ window.addEventListener('online',check);
+ window.addEventListener('offline',check);
+ const syncNode=byId('sync-state');
+ if(syncNode&&'MutationObserver'in window)new MutationObserver(check).observe(syncNode,{childList:true,characterData:true,subtree:true});
+ byId('vh-health-refresh')?.addEventListener('click',check);
+ byId('vh-health-notify')?.addEventListener('click',async()=>{
+  if(!('Notification'in window)){safeText('vh-health-notify-status','या ब्राउझरमध्ये Notification उपलब्ध नाही.');return;}
+  try{
+   const permission=await Notification.requestPermission();
+   safeText('vh-health-notify-status',permission==='granted'?'🟢 Notification परवानगी सुरू आहे.':'परवानगी मिळाली नाही; ब्राउझर Settings तपासा.');
+   if(permission==='granted')notify('विघ्नहर्ता मेडिकल','Health Monitor सूचना चाचणी यशस्वी.');
+  }catch(_){safeText('vh-health-notify-status','Notification सुरू करता आले नाही.');}
+ });
+ if('Notification'in window)safeText('vh-health-notify-status',Notification.permission==='granted'?'🟢 Notification परवानगी सुरू आहे.': 'Notification साठी बटण दाबून परवानगी द्या.');
+ check();
+ setInterval(check,15000);
+})();
+</script>
 </body></html>
 
 
