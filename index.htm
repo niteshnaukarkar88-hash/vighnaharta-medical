@@ -3483,7 +3483,7 @@ el('settings-backup-create').onclick=async()=>{
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt']);
   const plain=encoder.encode(JSON.stringify(payload));
   const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);
-  const toB64=a=>btoa(String.fromCharCode(...a));
+  const toB64=a=>{let binary='';for(let i=0;i<a.length;i+=0x8000)binary+=String.fromCharCode(...a.subarray(i,i+0x8000));return btoa(binary)};
   const fileData={format:'vighnaharta-encrypted-backup',version:1,algorithm:'AES-256-GCM',kdf:'PBKDF2-SHA256',iterations:310000,salt:toB64(salt),iv:toB64(iv),ciphertext:toB64(new Uint8Array(encrypted))};
   const blob=new Blob([JSON.stringify(fileData)],{type:'application/json'});
   if(blob.size>10*1024*1024)throw Error('Encrypted Backup 10 MB पेक्षा मोठा झाला. फाइल तयार केली नाही.');
