@@ -10938,14 +10938,17 @@ body{background:radial-gradient(ellipse at 15% 0%,#e7efdf 0%,#dce8dc 38%,#eef0e7
  }
 }
 
-/* Keep the day/night control visible on phones: older mobile CSS hid it. */
+/* Put the day/night toggle immediately after the notification bell on mobile and desktop. */
+.app-header #vighnaharta-header-notifications{order:3!important}
 .app-header #medical-theme-toggle{
  display:inline-flex!important;align-items:center!important;justify-content:center!important;
  visibility:visible!important;opacity:1!important;position:relative!important;
- order:2!important;min-width:38px!important;width:38px!important;height:38px!important;
+ order:4!important;min-width:38px!important;width:38px!important;height:38px!important;
  margin:0 2px!important;padding:0!important;border-radius:50%!important;
  font-size:21px!important;line-height:1!important;flex:0 0 38px!important;
 }
+.app-header #medical-account-toggle{order:5!important}
+.app-header #header-more{order:6!important}
 @media(max-width:540px){
  .app-header #medical-theme-toggle{display:inline-flex!important;width:35px!important;height:38px!important;min-width:35px!important;flex-basis:35px!important}
 }
