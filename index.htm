@@ -1839,8 +1839,11 @@ body{background:#edf6ef!important}
   <div class="tile finance-stock-balance"><span>स्टॉकिस्ट महिनाअखेर बाकी</span><strong id="finance-stock-due">—</strong></div>
  </div>
  <div class="finance-breakdown"><h3>तपशील</h3>
-  <p>विक्रीतून आलेले <strong id="finance-sales">—</strong></p>
-  <p>उधारीतून वसूल <strong id="finance-collections">—</strong></p>
+  <p>एकूण निव्वळ विक्री (रोख + उधारी − परतावा) <strong id="finance-total-sales">—</strong></p>
+  <p>रोख / UPI / बँक विक्री जमा <strong id="finance-sales">—</strong></p>
+  <p>उधारीवर केलेली विक्री <strong id="finance-credit-sales">—</strong></p>
+  <p>ग्राहकांकडून उधारी वसुली <strong id="finance-collections">—</strong></p>
+  <p>ग्राहकांकडून येणे बाकी <strong id="finance-credit-due">—</strong></p>
   <p>विक्री परताव्यात दिलेले <strong id="finance-refunds">—</strong></p>
   <p>दुकानखर्च / न वर्गीकृत खर्च <strong id="finance-shop">—</strong></p>
   <p>वैयक्तिक खर्च <strong id="finance-personal">—</strong></p>
@@ -1854,8 +1857,9 @@ body{background:#edf6ef!important}
  <details id="monthly-profit">
   <summary>मासिक नफा-तोटा</summary>
   <form id="profit-stock-form">
-   <label>सुरुवातीचा स्टॉक (खरेदी किंमत ₹)<input name="opening" type="number" min="0" step="0.01" max="999999999" required></label>
-   <label>शेवटचा स्टॉक (खरेदी किंमत ₹)<input name="closing" type="number" min="0" step="0.01" max="999999999" required></label>
+   <label>सुरुवातीचा माल (मागील महिन्याच्या शेवटच्या मूल्यावरून ₹)<input name="opening" type="number" min="0" step="0.01" max="999999999" required></label>
+   <label>शेवटचा माल (खरेदी किमतीनुसार ₹)<input name="closing" type="number" min="0" step="0.01" max="999999999" required></label>
+   <p class="muted">मागील महिन्याचा शेवटचा माल जतन केलेला असल्यास तो पुढील महिन्याच्या सुरुवातीला आपोआप येईल. फक्त शेवटचे मूल्य तपासून भरा.</p>
    <button type="submit" class="secondary" disabled>स्टॉक मूल्य जतन करा</button>
   </form>
   <p id="profit-stock-status" class="muted" role="status"></p>
@@ -5494,9 +5498,10 @@ function financeSummary(month,ledger,stock,payments){
  const inMonth=row=>row.date>=month+'-01'&&row.date<next+'-01';
  const stockPayments=new Map(stock.filter(r=>r.type==='payment').map(r=>[r.id,r]));
  const salaryPayments=new Map(payments.map(r=>[r.id,r]));
- let sales=0,creditSales=0,purchases=0,collections=0,refunds=0,transfer=0,shop=0,personal=0,stockPaid=0,salaryPaid=0,stockDue=0,unclassified=0,invalidLinks=0,linkedCount=0;
+ let sales=0,creditSales=0,purchases=0,collections=0,refunds=0,transfer=0,shop=0,personal=0,stockPaid=0,salaryPaid=0,stockDue=0,creditDue=0,unclassified=0,invalidLinks=0,linkedCount=0;
  const categories=new Map();
  const used=new Set();
+ for(const row of ledger){if(row.date<next+'-01'){const amount=financePaise(row.amount);if(row.type==='credit')creditDue+=amount;if(row.type==='repayment')creditDue-=amount}}
  for(const row of stock){const amount=financePaise(row.amount);if(inMonth(row)&&row.type==='payment')stockPaid+=amount;if(inMonth(row)&&row.type==='purchase')purchases+=amount;if(row.date<next+'-01'){if(['opening','purchase'].includes(row.type))stockDue+=amount;if(row.type==='payment')stockDue-=amount}}
  for(const row of payments)if(inMonth(row))salaryPaid+=financePaise(row.amount);
  for(const row of ledger){
@@ -5526,7 +5531,7 @@ function financeSummary(month,ledger,stock,payments){
  }
  const income=sales+collections-refunds;
  const expense=shop+personal+stockPaid+salaryPaid;
- return {month,income,sales,creditSales,purchases,collections,refunds,shop,personal,transfer,categories,stockPaid,salaryPaid,expense,net:income-expense,stockDue,unclassified,invalidLinks,linkedCount};
+ return {month,income,sales,creditSales,totalSales:sales+creditSales-refunds,purchases,collections,refunds,shop,personal,transfer,categories,stockPaid,salaryPaid,expense,net:income-expense,stockDue,creditDue,unclassified,invalidLinks,linkedCount};
 }
 function matchingFinancePayment(row,target){return !!target&&target.date===row.date&&financePaise(target.amount)===financePaise(row.amount)}
 function salaryExpenseRows(ledger,payments){
@@ -5597,7 +5602,10 @@ function renderMonthlyProfit(stats,salaryDue,sourcesReady){
   el('profit-stock-status').textContent='';
  }
  if(!profitDraft){
-  profitForm.elements.opening.value=valid?stock.opening/100:'';
+  const previousMonth=new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7))-2,1)).toISOString().slice(0,7);
+  const previousClosing=profitStocks.get(previousMonth)?.closing;
+  const carriedOpening=!valid&&profitValueValid(previousClosing)?previousClosing:null;
+  profitForm.elements.opening.value=valid?stock.opening/100:(carriedOpening!==null?carriedOpening/100:'');
   profitForm.elements.closing.value=valid?stock.closing/100:'';
  }
  const stockReady=!!profitMetadata&&!profitMetadata.fromCache&&!profitMetadata.hasPendingWrites;
@@ -5674,7 +5682,7 @@ function renderFinanceSummary(){
  if(unknown)notes.push(unknown+' कर्मचारी / हजेरी-पगार माहिती अपूर्ण; पूर्ण पगार बाकी मोजता आलेली नाही.');
  if(attendanceMeta?.fromCache||attendanceMeta?.hasPendingWrites)notes.push('हजेरी व पगाराचे सिंक / पडताळणी बाकी आहे.');
  try{if(localAttendanceEntries().some(([key])=>!attendanceCloud.has(key)))notes.push('जुन्या हजेरीच्या स्थानिक नोंदी क्लाउडवर कॉपी करणे बाकी.')}catch{}
- for(const [id,value]of [['income',stats.income],['sales',stats.sales],['collections',stats.collections],['refunds',stats.refunds],['shop',stats.shop],['personal',stats.personal],['transfer',stats.transfer],['stock',stats.stockPaid],['salary',stats.salaryPaid],['expense',stats.expense],['net',stats.net]])el('finance-'+id).textContent=complete?financeMoney(value):'—';
+ for(const [id,value]of [['income',stats.income],['total-sales',stats.totalSales],['sales',stats.sales],['credit-sales',stats.creditSales],['credit-due',stats.creditDue],['collections',stats.collections],['refunds',stats.refunds],['shop',stats.shop],['personal',stats.personal],['transfer',stats.transfer],['stock',stats.stockPaid],['salary',stats.salaryPaid],['expense',stats.expense],['net',stats.net]])el('finance-'+id).textContent=complete?financeMoney(value):'—';
  el('finance-category-details').replaceChildren(...(complete?financeCategoryRows(stats).map(([label,amount])=>{
   const row=attendanceElement('p',label+' ');
   row.append(attendanceElement('strong',financeMoney(amount)));
