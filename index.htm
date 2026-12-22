@@ -5660,6 +5660,7 @@ function renderFinanceSummary(){
  const stats=financeSummary(month,cloudMain,cloudStock,salaryPayments),notes=financeNotices(stats);
  const mainMeta=reportSources.get('transactions'),stockMeta=reportSources.get('stockistTransactions');
  const complete=!!mainMeta&&!mainMeta.fromCache&&!mainMeta.hasPendingWrites&&!!stockMeta&&!stockMeta.fromCache&&!stockMeta.hasPendingWrites&&!!salaryPaymentsMeta&&!salaryPaymentsMeta.fromCache&&!salaryPaymentsMeta.hasPendingWrites&&!salaryPaymentsError&&!salaryPaymentsInvalid;
+ const cashflowComplete=complete&&!stats.invalidLinks;
  let salaryDue=0,accruedSalary=0,unknown=0;const rows=[];
  if(attendanceLoaded&&!attendanceCloudError){
   for(const person of attendanceStaff()){
@@ -5683,8 +5684,8 @@ function renderFinanceSummary(){
  if(unknown)notes.push(unknown+' कर्मचारी / हजेरी-पगार माहिती अपूर्ण; पूर्ण पगार बाकी मोजता आलेली नाही.');
  if(attendanceMeta?.fromCache||attendanceMeta?.hasPendingWrites)notes.push('हजेरी व पगाराचे सिंक / पडताळणी बाकी आहे.');
  try{if(localAttendanceEntries().some(([key])=>!attendanceCloud.has(key)))notes.push('जुन्या हजेरीच्या स्थानिक नोंदी क्लाउडवर कॉपी करणे बाकी.')}catch{}
- for(const [id,value]of [['income',stats.income],['total-sales',stats.totalSales],['sales',stats.sales],['credit-sales',stats.creditSales],['credit-due',stats.creditDue],['collections',stats.collections],['refunds',stats.refunds],['shop',stats.shop],['personal',stats.personal],['transfer',stats.transfer],['stock',stats.stockPaid],['salary',stats.salaryPaid],['expense',stats.expense],['net',stats.net]])el('finance-'+id).textContent=complete?financeMoney(value):'—';
- el('finance-category-details').replaceChildren(...(complete?financeCategoryRows(stats).map(([label,amount])=>{
+ for(const [id,value]of [['income',stats.income],['total-sales',stats.totalSales],['sales',stats.sales],['credit-sales',stats.creditSales],['credit-due',stats.creditDue],['collections',stats.collections],['refunds',stats.refunds],['shop',stats.shop],['personal',stats.personal],['transfer',stats.transfer],['stock',stats.stockPaid],['salary',stats.salaryPaid],['expense',stats.expense],['net',stats.net]])el('finance-'+id).textContent=(['shop','personal','transfer','stock','salary','expense','net'].includes(id)?cashflowComplete:complete)?financeMoney(value):'—';
+ el('finance-category-details').replaceChildren(...(cashflowComplete?financeCategoryRows(stats).map(([label,amount])=>{
   const row=attendanceElement('p',label+' ');
   row.append(attendanceElement('strong',financeMoney(amount)));
   return row;
@@ -5692,7 +5693,7 @@ function renderFinanceSummary(){
  el('finance-stock-due').textContent=stockMeta&&!stockMeta.fromCache&&!stockMeta.hasPendingWrites?financeMoney(stats.stockDue):'—';
  el('finance-salary-due').textContent=complete&&!unknown?financeMoney(salaryDue):'—';
  el('finance-state').textContent=notes.length?notes.join(' '):t('सर्व विभाग उपलब्ध. रक्कम नोंदींनुसार आहे.');
- el('finance-formula').textContent=complete?financeMoney(stats.income)+' − '+financeMoney(stats.expense)+' = '+financeMoney(stats.net):t('सर्व विभाग लोड झाल्यावर एकत्र हिशोब दिसेल.');
+ el('finance-formula').textContent=cashflowComplete?financeMoney(stats.income)+' − '+financeMoney(stats.expense)+' = '+financeMoney(stats.net):(complete&&stats.invalidLinks?t('जोडलेले पेमेंट तपासा; तोपर्यंत निव्वळ जमा-खर्च दाखवलेला नाही.'):t('सर्व विभाग लोड झाल्यावर एकत्र हिशोब दिसेल.'));
  el('finance-net').dataset.negative=String(stats.net<0);
  el('finance-payroll-details').replaceChildren();
  for(const row of rows){const p=document.createElement('p');p.className='muted';p.textContent=row.name+' · कपातीनंतर देय '+financeMoney(row.due)+' · दिला '+financeMoney(row.paid)+' · बाकी '+financeMoney(row.unpaid)+(row.excess?' · जास्त दिला '+financeMoney(row.excess):'');el('finance-payroll-details').append(p)}
