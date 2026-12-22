@@ -10377,6 +10377,65 @@ html body #period-report #report-content .report-table tbody th{
 <script id="vighnaharta-day-night-main-placement-v1">
 (()=>{const p=document.querySelector('.app-header .header-preferences');const bell=document.getElementById('vighnaharta-header-notifications');const theme=document.getElementById('medical-theme-toggle');const account=document.getElementById('medical-account-toggle');if(p&&bell&&theme&&account){p.insertBefore(bell,account);p.insertBefore(theme,account);theme.setAttribute('aria-label','लाईट / डार्क मोड बदला');}})();
 </script>
+
+<style id="vighnaharta-night-black-white-gold-v1">
+/* Premium night palette. Keep every label, name and numeric value high-contrast. */
+html[data-medical-theme="dark"]{
+ --medical-bg:#080808!important;--medical-panel:#151515!important;
+ --medical-card:#1d1d1d!important;--medical-field:#111!important;
+ --medical-text:#fff!important;--medical-muted:#dedede!important;
+ --medical-edge:#80672b!important;--medical-glow:#292014!important;
+ --medical-link:#f4d47a!important;--medical-action:#d4af37!important;
+ --medical-action-text:#111!important;--medical-alert:#f2cf70!important;
+ --relief-surface:#171717!important;--relief-inset:#0d0d0d!important;
+ --relief-edge:#80672b!important;--relief-ink:#fff!important;
+ --relief-label:#f2f2f2!important;--relief-gold:#4b3b17!important;
+ color-scheme:dark!important;
+}
+html[data-medical-theme="dark"] body{
+ background:#080808!important;color:#fff!important;
+}
+html[data-medical-theme="dark"] :is(.app-header,#app-nav,#compact-nav,#account-panel,#login-panel,.workspace>section,.workspace>section>header,.workspace .panel,.workspace .card,.workspace .tile,.workspace .report-block,.workspace .dashboard-stockist-summary,.workspace .trend-panel,.workspace .reference-kpi,.workspace .reference-chart-card,.workspace .reference-alert-card){
+ background-color:#171717!important;color:#fff!important;border-color:#80672b!important;
+}
+html[data-medical-theme="dark"] :is(h1,h2,h3,h4,h5,h6,label,legend,p,li,th,td,summary,.section-title,.muted,.help-text,.form-hint,.field-label,.stat-label,.kpi-label,.dashboard-label,.report-text,.report-number,.reference-kpi b,.reference-kpi strong,.reference-kpi small){
+ color:#fff!important;opacity:1!important;
+}
+html[data-medical-theme="dark"] :is(input,select,textarea){
+ background:#101010!important;color:#fff!important;
+ border:1px solid #9a7b2e!important;caret-color:#f4d47a!important;
+}
+html[data-medical-theme="dark"] :is(input,select,textarea)::placeholder{color:#c8c8c8!important;opacity:1!important}
+html[data-medical-theme="dark"] :is(button,.btn,[role="button"],input[type="button"],input[type="submit"]){
+ border-color:#d4af37!important;
+}
+html[data-medical-theme="dark"] :is(.btn-primary,.primary,button.primary,.action-button){
+ background:linear-gradient(145deg,#f3d77c,#b58a20)!important;
+ color:#111!important;border:1px solid #f7df91!important;
+}
+html[data-medical-theme="dark"] :is(a,.link){color:#f4d47a!important}
+html[data-medical-theme="dark"] :is(table,.report-table,table thead,table tbody,table tr,table th,table td){
+ background:#111!important;color:#fff!important;border-color:#55451f!important;
+}
+html[data-medical-theme="dark"] :is(table th,.report-table th){background:#292316!important;color:#f7df91!important}
+html[data-medical-theme="dark"] :is(.dashboard-cards .tile,.attendance-pay-stats .tile,.report-key-cards .tile){
+ background:linear-gradient(145deg,#242424,#111)!important;
+ border:1px solid #9a7b2e!important;color:#fff!important;
+}
+html[data-medical-theme="dark"] :is(.dashboard-cards .tile strong,.dashboard-cards .tile span,.reference-kpi strong,.reference-kpi b,.report-number,.stat-value,.kpi-value){
+ color:#f7df91!important;opacity:1!important;
+}
+html[data-medical-theme="dark"] :is(.app-header,#app-nav,#compact-nav) button,
+html[data-medical-theme="dark"] #medical-theme-toggle{
+ color:#f7df91!important;
+}
+html[data-medical-theme="dark"] :is(.workspace .badge,.status-badge){border-color:#9a7b2e!important}
+@media(max-width:600px){
+ html[data-medical-theme="dark"] :is(label,.field-label,th,td,.report-text,.report-number,.reference-kpi b,.reference-kpi strong){font-size:inherit!important}
+ html[data-medical-theme="dark"] :is(.workspace,.workspace section){color:#fff!important}
+}
+</style>
+
 </body></html>
 
 
