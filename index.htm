@@ -2209,6 +2209,35 @@ body{background:#edf6ef!important}
     for(const doc of docs){if(seen.has(doc.id))dupes.add(doc.id);seen.add(doc.id)}
     if(dupes.size)duplicateSummary.push(name+': '+dupes.size+' duplicate document ID');
    }
+   const manifestChecks=[];
+   if(Array.isArray(data.manifest)){
+    const manifestPaths=new Set();let manifestTotal=0;
+    for(const item of data.manifest){
+     if(!item||typeof item.path!=='string'||!item.path.trim()||!Number.isInteger(item.count)||item.count<0){
+      manifestChecks.push('FAIL: manifest मधील path/count चुकीचा आहे.');continue;
+     }
+     if(manifestPaths.has(item.path))manifestChecks.push('FAIL: manifest मध्ये duplicate path — '+item.path);
+     manifestPaths.add(item.path);manifestTotal+=item.count;
+     const actual=data.collections[item.path];
+     if(!Array.isArray(actual))manifestChecks.push('FAIL: manifest path collection मध्ये नाही — '+item.path);
+     else if(actual.length!==item.count)manifestChecks.push('FAIL: '+item.path+' count mismatch (manifest '+item.count+', प्रत्यक्ष '+actual.length+').');
+     else manifestChecks.push('PASS: '+item.path+' — '+item.count+' नोंदी जुळल्या.');
+     if(item.source!=='Firebase server')manifestChecks.push('WARN: '+item.path+' चा स्रोत Firebase server म्हणून नोंदलेला नाही.');
+    }
+    if(Number.isInteger(data.totalDocuments)){
+     if(manifestTotal!==data.totalDocuments)manifestChecks.push('FAIL: manifest एकूण '+manifestTotal+' पण घोषित एकूण '+data.totalDocuments+'.');
+     else manifestChecks.push('PASS: घोषित एकूण documents '+data.totalDocuments+' जुळले.');
+    }else manifestChecks.push('WARN: totalDocuments उपलब्ध नाही.');
+    if(manifestPaths.size!==collections.length)manifestChecks.push('FAIL: manifest path संख्या आणि collections संख्या वेगळी आहे.');
+    for(const [name] of collections)if(!manifestPaths.has(name))manifestChecks.push('FAIL: manifest मध्ये path नाही — '+name);
+    const expected=['transactions','stockistTransactions','scanBills'];
+    for(const path of expected)if(!manifestPaths.has(path))manifestChecks.push('WARN: अपेक्षित path manifest मध्ये नाही — '+path);
+    for(const suffix of ['/records','/salaryPayments','/profitStocks','/settings/ledgerReset']){
+     if(![...manifestPaths].some(path=>path.endsWith(suffix)))manifestChecks.push('WARN: अपेक्षित attendance path नाही — '+suffix);
+    }
+   }else{
+    manifestChecks.push('LEGACY BACKUP: manifest उपलब्ध नाही; manifest/count तुलना करता येत नाही.');
+   }
    const names=new Set(collections.map(([name])=>name));
    const mapping=[
     'transactions (root): '+(names.has('transactions')?'बॅकअपमध्ये आहे':'बॅकअपमध्ये नाही'),
@@ -2226,6 +2255,8 @@ body{background:#edf6ef!important}
    const lines=['फाइल: '+file.name,'Project: '+(data.project||'नमूद नाही'),'Snapshot तारीख: '+(data.createdAt||'नमूद नाही'),'Collection संख्या: '+collections.length,'एकूण documents: '+collections.reduce((n,[,docs])=>n+docs.length,0),'',
     ...collections.map(([name,docs])=>name+': '+docs.length+' नोंदी'),
     '','अॅपशी संरचना जुळवणी — TEST स्रोत तपासणी:',...mapping,
+    '','Manifest पडताळणी:',...manifestChecks,
+    'Manifest निकाल: '+(manifestChecks.some(x=>x.startsWith('FAIL'))?'FAIL — फाइलची मोजणी/रचना जुळत नाही.':manifestChecks.some(x=>x.startsWith('WARN')||x.startsWith('LEGACY'))?'WARN — काही तपासण्या अपूर्ण आहेत.':'PASS — manifest आणि collections मोजणी जुळली.'),
     '','Duplicate ID तपासणी: '+(duplicateSummary.length?duplicateSummary.join(' | '):'या फाइलमध्ये duplicate document ID आढळले नाहीत.'),
     'प्राथमिक JSON संरचना तपासणी: यशस्वी.',
     'निर्णय: Restore साठी सध्या सुरक्षित नाही — Collection/subcollection mapping अपूर्ण किंवा वेगळी आहे.',
