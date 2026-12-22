@@ -5689,7 +5689,7 @@ function renderFinanceSummary(){
   row.append(attendanceElement('strong',financeMoney(amount)));
   return row;
  }):[]));
- el('finance-stock-due').textContent=reportSources.get('stockistTransactions')?financeMoney(stats.stockDue):'—';
+ el('finance-stock-due').textContent=stockMeta&&!stockMeta.fromCache&&!stockMeta.hasPendingWrites?financeMoney(stats.stockDue):'—';
  el('finance-salary-due').textContent=complete&&!unknown?financeMoney(salaryDue):'—';
  el('finance-state').textContent=notes.length?notes.join(' '):t('सर्व विभाग उपलब्ध. रक्कम नोंदींनुसार आहे.');
  el('finance-formula').textContent=complete?financeMoney(stats.income)+' − '+financeMoney(stats.expense)+' = '+financeMoney(stats.net):t('सर्व विभाग लोड झाल्यावर एकत्र हिशोब दिसेल.');
