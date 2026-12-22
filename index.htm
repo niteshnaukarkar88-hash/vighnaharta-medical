@@ -2132,6 +2132,13 @@ body{background:#edf6ef!important}
   <p class="muted">हा source-code audit आहे. प्रत्यक्ष Firebase परवानग्या, Server वरील document counts किंवा मोबाइलवरील runtime चाचणी केलेली नाही. कोणताही डेटा बदललेला नाही.</p>
   </div>
  </article>
+ <article class="settings-card" style="grid-column:1/-1">
+  <span>🔐</span><div style="width:100%"><h3>टप्पा 3.9 — Encrypted Cloud Backup Export</h3>
+  <p>फक्त Owner खात्यातून सर्व्हरवरील पुष्टी झालेल्या मुख्य लेजर, स्कॅन बिले, हजेरी, पगार, मासिक स्टॉक व रीसेट सेटिंग्जचा एन्क्रिप्टेड JSON तयार करा.</p>
+  <label for="settings-full-backup-pass">नवीन Backup पासफ्रेज (किमान 12 अक्षरे)</label><input id="settings-full-backup-pass" type="password" autocomplete="new-password">
+  <button type="button" id="settings-full-backup-create">सर्व्हरवरून Encrypted Backup तयार करा</button>
+  <p id="settings-full-backup-status" class="muted" role="status" aria-live="polite">इंटरनेट व Owner लॉगिन आवश्यक. पासफ्रेज सुरक्षित ठेवा; तो हरवल्यास फाइल उघडता येणार नाही.</p>
+  <p class="muted">टीप: authorizedStaff आणि सर्व attendanceRequests या टप्प्यात समाविष्ट नाहीत. Restore उपलब्ध नाही.</p></div></article>
  <p class="settings-note" role="note">सुरक्षा: Preview फक्त वाचनासाठी आहे. Restore किंवा डेटा overwrite करत नाही. Restore साठी प्रत्येक बॅकअप प्रकाराची स्वतंत्र पडताळणी आवश्यक आहे.</p>
 </section>
 <script>
@@ -6660,6 +6667,49 @@ scanEl('scan-register-link').addEventListener('click',event=>{
  register.scrollIntoView({block:'start'});
 });
 
+
+
+// Stage 3.9: owner-only, server-confirmed encrypted export. Read-only; never writes to Firestore.
+(()=>{
+ const button=document.getElementById('settings-full-backup-create'),passEl=document.getElementById('settings-full-backup-pass'),status=document.getElementById('settings-full-backup-status');
+ if(!button||!passEl||!status)return;
+ const b64=bytes=>{let s='';for(const x of bytes)s+=String.fromCharCode(x);return btoa(s)};
+ const serverDocs=async(path,ref)=>{const snap=await getDocsFromServer(ref);if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)throw Error(path+' सर्व्हर-पुष्टी अपूर्ण.');return snap.docs.map(d=>({id:d.id,data:d.data()}))};
+ button.addEventListener('click',async()=>{
+  const session=user,pass=passEl.value;
+  if(!owner||!session){status.textContent='फक्त Owner लॉगिनमधून Backup तयार करता येईल.';return}
+  if(pass.length<12){status.textContent='पासफ्रेज किमान 12 अक्षरांचा असावा.';return}
+  if(!crypto.subtle){status.textContent='HTTPS व Web Crypto आवश्यक आहे.';return}
+  button.disabled=true;status.textContent='Firebase सर्व्हरवरील डेटा वाचत आहे…';
+  try{
+   const uid=session.uid;
+   const paths={
+    transactions:collection(db,'transactions'),
+    stockistTransactions:collection(db,'stockistTransactions'),
+    scanBills:collection(db,'scanBills'),
+    ['attendanceAccounts/'+uid+'/records']:collection(db,'attendanceAccounts',uid,'records'),
+    ['attendanceAccounts/'+uid+'/salaryPayments']:collection(db,'attendanceAccounts',uid,'salaryPayments'),
+    ['attendanceAccounts/'+uid+'/profitStocks']:collection(db,'attendanceAccounts',uid,'profitStocks')
+   };
+   const entries=await Promise.all(Object.entries(paths).map(async([name,ref])=>[name,await serverDocs(name,ref)]));
+   if(user!==session||!owner)throw Error('Owner लॉगिन बदलले; Backup थांबवला.');
+   const resetSnap=await getDocFromServer(resetSettingsRef(uid));
+   if(resetSnap.metadata.fromCache||resetSnap.metadata.hasPendingWrites)throw Error('रीसेट सेटिंग्जची Server पुष्टी अपूर्ण.');
+   entries.push(['attendanceAccounts/'+uid+'/settings/ledgerReset',resetSnap.exists()?[{id:'ledgerReset',data:resetSnap.data()}]:[]]);
+   if(user!==session||!owner)throw Error('Owner लॉगिन बदलले; Backup थांबवला.');
+   const payload={format:'vighnaharta-firestore-snapshot',version:1,project:db.app?.options?.projectId||'not-exposed',ownerUid:uid,createdAt:new Date().toISOString(),exportStatus:'server-confirmed-for-listed-paths',collections:Object.fromEntries(entries),excludedPaths:['attendanceRequests (पूर्ण संग्रह समाविष्ट नाही)','authorizedStaff (सुरक्षा कारणास्तव वगळले)'],note:'निवडलेल्या paths चा backup; सर्व Firebase डेटाचा पूर्ण backup नाही.'};
+   const enc=new TextEncoder(),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+   const raw=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
+   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['encrypt']);
+   const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(payload)));
+   const wrapper={format:'vighnaharta-encrypted-backup',version:1,algorithm:'AES-256-GCM',kdf:'PBKDF2-SHA256',iterations:310000,salt:b64(salt),iv:b64(iv),ciphertext:b64(new Uint8Array(cipher))};
+   const blob=new Blob([JSON.stringify(wrapper)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=url;a.download='Vighnaharta_Encrypted_FullBackup_'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+   status.textContent='Encrypted Backup तयार. '+entries.map(([n,docs])=>n+': '+docs.length).join(' | ')+'. वगळलेले: attendanceRequests पूर्ण संग्रह, authorizedStaff. फाइल सुरक्षित ठेवा.';
+  }catch(e){status.textContent='Backup अयशस्वी: '+(e.code||e.message||String(e))+'. कोणताही Cloud डेटा बदललेला नाही.'}
+  finally{passEl.value='';button.disabled=false}
+ });
+})();
 
 onAuthStateChanged(auth,async u=>{try{clearSubs();provisionedStaffId='';el('staff-provision-status').textContent='';el('staff-provision-share').hidden=true;document.body.dataset.signedIn='false';historyPages.clear();resetAttendanceCloud();financeReset();user=null;owner=false;document.body.dataset.attendanceOnly=String(attendanceOnlyLink);clearShiftRequest();stopAttendanceCamera(true);el('self-attendance-send').disabled=true;el('self-attendance-shift').value='';setSelfAttendanceStatus('');el('self-attendance-form').reset();el('self-attendance-form').hidden=true;el('self-attendance-state').textContent='';el('self-attendance').classList.add('hidden');el('nav-self-attendance').classList.add('hidden');el('attendance-request-list').replaceChildren();el('attendance-request-state').textContent='';showAttendance(false);reportSources.clear();currentReport=null;reportPanel.open=false;el('report-content').replaceChildren();el('report-state').textContent='';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');cloudMain=[];cloudStock=[];resetStockistNames=[];resetAttendanceKeys=new Set();
  el('ledger-reset').classList.add('hidden');el('ledger-reset-status').textContent='';clearResetReview();renamePanel.open=false;el('stock-rename-form').reset();renameStatus.textContent='';localizedSnapshots.clear();localizedMessages.delete('cm-list');localizedMessages.delete('cs-list');localMessage('sync-state','Cloud कनेक्शन तपासत आहे…');updateDashboard();el('cm-list').replaceChildren();el('cs-list').replaceChildren();drawWorkspaceTrend('loading');if(!u)return;localMessage('login-error','खाते तपासत आहे…');let authStage='Owner/Staff ओळख';try{owner=u.uid===ownerUID;let staff=owner;if(!owner){const staffCheck=await Promise.race([getDoc(doc(db,'authorizedStaff',u.uid)),new Promise((_,reject)=>setTimeout(()=>reject(Object.assign(new Error('Firestore permission check timed out after 12 seconds.'),{code:'firestore/permission-check-timeout'})),12000))]);staff=staffCheck.exists();}if(!staff){localMessage('login-error','या खात्याला प्रवेश परवानगी नाही.');await signOut(auth);return}if(owner&&attendanceOnlyLink){localMessage('login-error','या लिंकवर कर्मचाऱ्याच्या खात्याने लॉगिन करा.');await signOut(auth);return}authStage='डॅशबोर्ड सुरू करणे';user=u;el('stock-server-backup').hidden=!owner;document.body.dataset.attendanceOnly=String(!owner);renderStockRename();document.body.dataset.signedIn='true';el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');renderCloudIdentity();showAttendance(owner);if(owner){watchResetSettings();watchProfitStocks();watchAttendance();watchSalaryPayments();watchAttendanceRequests();watch('transactions');watch('stockistTransactions');}else openSelfAttendance();navigateWorkspace(true);localMessage('login-error','')}catch(e){localMessage('login-error','लॉगिननंतर अडथळा — '+authStage+': ',e.code||e.message)}}catch(outerError){console.error('Auth callback initialization failed',outerError);try{document.body.dataset.signedIn='false';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');localMessage('login-error','लॉगिननंतर प्रारंभिक अडथळा: ',outerError?.code||outerError?.message||String(outerError));}catch(reportError){console.error('Could not display auth callback error',reportError);}}});
