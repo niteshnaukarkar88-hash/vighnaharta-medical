@@ -10356,6 +10356,27 @@ html body #period-report #report-content .report-table tbody th{
  html body #period-report #report-content .report-block p.muted{font-size:12.5px!important}
 }
 </style>
+
+<style id="vighnaharta-day-night-main-fix-v1">
+/* Main app fix: keep the theme switch visible and readable on mobile and desktop. */
+.app-header #medical-theme-toggle{
+ display:inline-flex!important;visibility:visible!important;opacity:1!important;
+ align-items:center!important;justify-content:center!important;flex:0 0 38px!important;
+ width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important;
+ margin:0 2px!important;padding:0!important;border:1px solid #ffffffb8!important;
+ border-radius:50%!important;background:#ffffff20!important;color:#fff!important;
+ font-size:22px!important;line-height:1!important;position:relative!important;z-index:5!important;
+}
+.app-header #vighnaharta-header-notifications{order:3!important}
+.app-header #medical-theme-toggle{order:4!important}
+.app-header #medical-account-toggle{order:5!important}
+@media(max-width:540px){
+ .app-header #medical-theme-toggle{display:inline-flex!important;width:36px!important;min-width:36px!important;flex-basis:36px!important;height:38px!important}
+}
+</style>
+<script id="vighnaharta-day-night-main-placement-v1">
+(()=>{const p=document.querySelector('.app-header .header-preferences');const bell=document.getElementById('vighnaharta-header-notifications');const theme=document.getElementById('medical-theme-toggle');const account=document.getElementById('medical-account-toggle');if(p&&bell&&theme&&account){p.insertBefore(bell,account);p.insertBefore(theme,account);theme.setAttribute('aria-label','लाईट / डार्क मोड बदला');}})();
+</script>
 </body></html>
 
 
