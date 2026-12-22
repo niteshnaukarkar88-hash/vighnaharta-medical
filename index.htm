@@ -1679,6 +1679,7 @@ body{background:#edf6ef!important}
   <a id="nav-self-attendance" class="hidden" href="#self-attendance">माझी हजेरी</a>
   <a id="nav-attendance" class="hidden" href="#attendance-panel"><span class="nav-icon" aria-hidden="true">◷</span>हजेरी व पगार</a>
   <a href="#period-report"><span class="nav-icon" aria-hidden="true">▤</span>मासिक व वार्षिक रिपोर्ट</a>
+  <a id="nav-settings" class="hidden" href="#settings-panel"><span class="nav-icon" aria-hidden="true">⚙</span>सेटिंग्स</a>
 </nav>
 <nav id="compact-nav" aria-label="अॅपचे विभाग">
   <a href="#dashboard-panel"><span aria-hidden="true">⌂</span><span data-compact-label="home">होम</span></a>
@@ -1699,6 +1700,22 @@ body{background:#edf6ef!important}
     <summary><span id="sync-state" class="warn" role="status">Cloud कनेक्शन तपासत आहे…</span></summary>
     <p class="muted">ऑफलाइन असताना सिंक बाकी असू शकते. सर्व्हरशी सिंक झाल्याची खात्री होईपर्यंत ब्राउझर डेटा साफ करू नका. जुने CSV बॅकअप स्वतंत्र सुरक्षित ठिकाणी ठेवा.</p>
   </details>
+</section>
+<section id="settings-panel" class="hidden" hidden aria-labelledby="settings-title">
+ <h2 id="settings-title" class="section-title">⚙ सेटिंग्स</h2>
+ <p class="muted">ही सुविधा फक्त मालकासाठी आहे. येथे प्राथमिक स्थिती तपासणी उपलब्ध आहे.</p>
+ <div class="scan-card">
+  <h3>🛡️ ॲप स्थिती</h3>
+  <p class="line"><strong>इंटरनेट:</strong> <span id="settings-network-state">तपासत आहे…</span></p>
+  <p class="line"><strong>Cloud Sync:</strong> <span id="settings-sync-state">तपासत आहे…</span></p>
+  <p class="muted">ही प्राथमिक स्थिती माहिती आहे. ती डेटा बदलत किंवा Delete करत नाही. ॲप बंद असताना पार्श्वभूमीत सतत तपासणी होत नाही.</p>
+  <button type="button" id="settings-status-refresh" class="secondary">स्थिती पुन्हा तपासा</button>
+ </div>
+ <div class="scan-card">
+  <h3>🔐 Backup सुरक्षा</h3>
+  <p>सध्याच्या Live आवृत्तीतून नवीन Encrypted Backup तयार करणे, जुना Backup Preview करणे आणि प्रत्यक्ष Restore करणे या सुविधा येथे अद्याप जोडलेल्या नाहीत.</p>
+  <p class="muted">कृपया जुने Backup सुरक्षित ठेवा. हा विभाग कोणताही जुना किंवा नवीन डेटा Restore करत नाही.</p>
+ </div>
 </section>
 <section id="bill-scanner-panel" class="hidden" hidden aria-labelledby="scan-title">
   <div class="scan-intro">
@@ -6516,8 +6533,8 @@ scanEl('scan-register-link').addEventListener('click',event=>{
 });
 
 
-onAuthStateChanged(auth,async u=>{try{clearSubs();provisionedStaffId='';el('staff-provision-status').textContent='';el('staff-provision-share').hidden=true;document.body.dataset.signedIn='false';historyPages.clear();resetAttendanceCloud();financeReset();user=null;owner=false;document.body.dataset.attendanceOnly=String(attendanceOnlyLink);clearShiftRequest();stopAttendanceCamera(true);el('self-attendance-send').disabled=true;el('self-attendance-shift').value='';setSelfAttendanceStatus('');el('self-attendance-form').reset();el('self-attendance-form').hidden=true;el('self-attendance-state').textContent='';el('self-attendance').classList.add('hidden');el('nav-self-attendance').classList.add('hidden');el('attendance-request-list').replaceChildren();el('attendance-request-state').textContent='';showAttendance(false);reportSources.clear();currentReport=null;reportPanel.open=false;el('report-content').replaceChildren();el('report-state').textContent='';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');cloudMain=[];cloudStock=[];resetStockistNames=[];resetAttendanceKeys=new Set();
- el('ledger-reset').classList.add('hidden');el('ledger-reset-status').textContent='';clearResetReview();renamePanel.open=false;el('stock-rename-form').reset();renameStatus.textContent='';localizedSnapshots.clear();localizedMessages.delete('cm-list');localizedMessages.delete('cs-list');localMessage('sync-state','Cloud कनेक्शन तपासत आहे…');updateDashboard();el('cm-list').replaceChildren();el('cs-list').replaceChildren();drawWorkspaceTrend('loading');if(!u)return;localMessage('login-error','खाते तपासत आहे…');let authStage='Owner/Staff ओळख';try{owner=u.uid===ownerUID;let staff=owner;if(!owner){const staffCheck=await Promise.race([getDoc(doc(db,'authorizedStaff',u.uid)),new Promise((_,reject)=>setTimeout(()=>reject(Object.assign(new Error('Firestore permission check timed out after 12 seconds.'),{code:'firestore/permission-check-timeout'})),12000))]);staff=staffCheck.exists();}if(!staff){localMessage('login-error','या खात्याला प्रवेश परवानगी नाही.');await signOut(auth);return}if(owner&&attendanceOnlyLink){localMessage('login-error','या लिंकवर कर्मचाऱ्याच्या खात्याने लॉगिन करा.');await signOut(auth);return}authStage='डॅशबोर्ड सुरू करणे';user=u;el('stock-server-backup').hidden=!owner;document.body.dataset.attendanceOnly=String(!owner);renderStockRename();document.body.dataset.signedIn='true';el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');renderCloudIdentity();showAttendance(owner);if(owner){watchResetSettings();watchProfitStocks();watchAttendance();watchSalaryPayments();watchAttendanceRequests();watch('transactions');watch('stockistTransactions');}else openSelfAttendance();navigateWorkspace(true);localMessage('login-error','')}catch(e){localMessage('login-error','लॉगिननंतर अडथळा — '+authStage+': ',e.code||e.message)}}catch(outerError){console.error('Auth callback initialization failed',outerError);try{document.body.dataset.signedIn='false';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');localMessage('login-error','लॉगिननंतर प्रारंभिक अडथळा: ',outerError?.code||outerError?.message||String(outerError));}catch(reportError){console.error('Could not display auth callback error',reportError);}}});
+onAuthStateChanged(auth,async u=>{try{clearSubs();provisionedStaffId='';el('staff-provision-status').textContent='';el('staff-provision-share').hidden=true;document.body.dataset.signedIn='false';historyPages.clear();resetAttendanceCloud();financeReset();user=null;owner=false;el("nav-settings").classList.add("hidden");el("settings-panel").hidden=true;el("settings-panel").classList.add("hidden");document.body.dataset.attendanceOnly=String(attendanceOnlyLink);clearShiftRequest();stopAttendanceCamera(true);el('self-attendance-send').disabled=true;el('self-attendance-shift').value='';setSelfAttendanceStatus('');el('self-attendance-form').reset();el('self-attendance-form').hidden=true;el('self-attendance-state').textContent='';el('self-attendance').classList.add('hidden');el('nav-self-attendance').classList.add('hidden');el('attendance-request-list').replaceChildren();el('attendance-request-state').textContent='';showAttendance(false);reportSources.clear();currentReport=null;reportPanel.open=false;el('report-content').replaceChildren();el('report-state').textContent='';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');cloudMain=[];cloudStock=[];resetStockistNames=[];resetAttendanceKeys=new Set();
+ el('ledger-reset').classList.add('hidden');el('ledger-reset-status').textContent='';clearResetReview();renamePanel.open=false;el('stock-rename-form').reset();renameStatus.textContent='';localizedSnapshots.clear();localizedMessages.delete('cm-list');localizedMessages.delete('cs-list');localMessage('sync-state','Cloud कनेक्शन तपासत आहे…');updateDashboard();el('cm-list').replaceChildren();el('cs-list').replaceChildren();drawWorkspaceTrend('loading');if(!u)return;localMessage('login-error','खाते तपासत आहे…');let authStage='Owner/Staff ओळख';try{owner=u.uid===ownerUID;el("nav-settings").classList.toggle("hidden",!owner);el("settings-panel").hidden=!owner;el("settings-panel").classList.toggle("hidden",!owner);let staff=owner;if(!owner){const staffCheck=await Promise.race([getDoc(doc(db,'authorizedStaff',u.uid)),new Promise((_,reject)=>setTimeout(()=>reject(Object.assign(new Error('Firestore permission check timed out after 12 seconds.'),{code:'firestore/permission-check-timeout'})),12000))]);staff=staffCheck.exists();}if(!staff){localMessage('login-error','या खात्याला प्रवेश परवानगी नाही.');await signOut(auth);return}if(owner&&attendanceOnlyLink){localMessage('login-error','या लिंकवर कर्मचाऱ्याच्या खात्याने लॉगिन करा.');await signOut(auth);return}authStage='डॅशबोर्ड सुरू करणे';user=u;el('stock-server-backup').hidden=!owner;document.body.dataset.attendanceOnly=String(!owner);renderStockRename();document.body.dataset.signedIn='true';el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');renderCloudIdentity();showAttendance(owner);if(owner){watchResetSettings();watchProfitStocks();watchAttendance();watchSalaryPayments();watchAttendanceRequests();watch('transactions');watch('stockistTransactions');}else openSelfAttendance();navigateWorkspace(true);localMessage('login-error','')}catch(e){localMessage('login-error','लॉगिननंतर अडथळा — '+authStage+': ',e.code||e.message)}}catch(outerError){console.error('Auth callback initialization failed',outerError);try{document.body.dataset.signedIn='false';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');localMessage('login-error','लॉगिननंतर प्रारंभिक अडथळा: ',outerError?.code||outerError?.message||String(outerError));}catch(reportError){console.error('Could not display auth callback error',reportError);}}});
 function saveLedgerEntry(collectionName,edit,data,uid){
  const ref=edit?doc(db,collectionName,edit):doc(collection(db,collectionName));
  return setDoc(ref,{...data,...(edit?{}:{createdBy:uid}),updatedBy:uid,updatedAt:serverTimestamp()},{merge:!!edit});
@@ -10467,6 +10484,22 @@ html[data-medical-theme="dark"] body .workspace :is(.muted,.hint,.help-text,.for
 html[data-medical-theme="dark"] body :is(button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible){outline:2px solid #f7df91!important;outline-offset:2px!important}
 </style>
 
+<script>
+(()=> {
+ const refresh=()=>{
+  const net=document.getElementById('settings-network-state');
+  const sync=document.getElementById('settings-sync-state');
+  if(net)net.textContent=navigator.onLine?'🟢 इंटरनेट उपलब्ध':'🔴 Offline';
+  const source=document.getElementById('sync-state');
+  if(sync)sync.textContent=source?.textContent?.trim()||'स्थिती उपलब्ध नाही';
+ };
+ document.getElementById('settings-status-refresh')?.addEventListener('click',refresh);
+ window.addEventListener('online',refresh);window.addEventListener('offline',refresh);
+ const source=document.getElementById('sync-state');
+ if(source&&'MutationObserver'in window)new MutationObserver(refresh).observe(source,{childList:true,characterData:true,subtree:true});
+ refresh();
+})();
+</script>
 </body></html>
 
 
