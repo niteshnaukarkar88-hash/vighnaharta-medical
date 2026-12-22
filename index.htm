@@ -10877,6 +10877,68 @@ body{background:radial-gradient(ellipse at 15% 0%,#e7efdf 0%,#dce8dc 38%,#eef0e7
  if(backup&&status){backup.addEventListener('click',()=>{status.textContent='सर्व्हरवरील नोंदी तपासून बॅकअप तयार केला जाईल. पूर्ण होईपर्यंत हे पान बंद करू नका.'},{capture:true});}
 })();
 </script>
+
+<style id="vighnaharta-theme-light-override-v1">
+/* Final theme layer: ensure Light mode overrides older fixed-color design layers. */
+@media screen {
+ html[data-medical-theme="light"] { color-scheme: light !important; }
+ html[data-medical-theme="light"] body {
+  color:#173b2b !important;
+  background:radial-gradient(ellipse at 82% 0%,#e5f3e8 0%,transparent 58%),#f7faf5 !important;
+ }
+ html[data-medical-theme="light"] :is(.app-header,#app-nav,#compact-nav,#account-panel,#login-panel,
+  .workspace>section,.dashboard-hero,.dashboard-stockist-summary,.trend-panel,
+  .reference-dashboard,.reference-alert-card,.reference-stock-table,.reference-chart-card) {
+  color:#173b2b !important;
+  background:linear-gradient(145deg,#ffffff,#edf5ed) !important;
+  border-color:#c6d9c8 !important;
+  box-shadow:0 4px 14px #173b2b18 !important;
+ }
+ html[data-medical-theme="light"] .app-header {
+  background:linear-gradient(105deg,#e7f3e8,#cfe8d5 52%,#e7f3e8) !important;
+  color:#17452f !important;border-bottom:2px solid #c7a64b !important;
+ }
+ html[data-medical-theme="light"] :is(.brand,.brand strong,.brand small,.header-date,
+  .header-preferences,.language-control,.workspace-view-control,#app-nav a,#compact-nav a,
+  #compact-nav button,.section-title,.workspace h2,.workspace h3,.workspace label,
+  .muted,.dashboard-hero h2) { color:#173b2b !important; }
+ html[data-medical-theme="light"] :is(#app-nav,#compact-nav) {
+  background:linear-gradient(180deg,#e4f1e5,#d4e8d8) !important;
+  border-color:#c5a34a !important;
+ }
+ html[data-medical-theme="light"] :is(#app-nav a[aria-current],#compact-nav a[aria-current],
+  #compact-nav #compact-add) {
+  background:linear-gradient(145deg,#ffefbd,#e4c66e) !important;color:#173b2b !important;
+ }
+ html[data-medical-theme="light"] .workspace :is(.tile,.line,.attendance-pay-card,
+  .attendance-row,.ledger-form,.finance-card,.report-table,.dashboard-cards .metric,
+  #stock-summary .cards .tile,.reference-kpi,.reference-profit) {
+  color:#173b2b !important;
+  background:linear-gradient(145deg,#ffffff,#edf5ed) !important;
+  border-color:#c6d9c8 !important;box-shadow:0 3px 10px #173b2b12 !important;
+ }
+ html[data-medical-theme="light"] .workspace :is(input,select,textarea) {
+  color:#173b2b !important;background:#ffffff !important;border-color:#b8cfbd !important;
+ }
+ html[data-medical-theme="light"] .workspace :is(th,td,.report-table,.report-table thead th) {
+  color:#173b2b !important;background:#f5faf5 !important;border-color:#cbdccd !important;
+ }
+ html[data-medical-theme="light"] :is(button,.app-header button:not(.secondary),#medical-theme-toggle) {
+  color:#173b2b !important;border-color:#c7a64b !important;
+ }
+ html[data-medical-theme="light"] .app-header button:not(.secondary),
+ html[data-medical-theme="light"] #medical-theme-toggle {
+  background:linear-gradient(145deg,#ffedb0,#d9b653) !important;
+ }
+ html[data-medical-theme="light"] .workspace button:not(.secondary) {
+  background:linear-gradient(145deg,#e5f4e8,#c9e5d0) !important;color:#17452f !important;
+ }
+ html[data-medical-theme="light"] .workspace button.secondary {
+  background:#f4f7f2 !important;color:#315b45 !important;
+ }
+}
+</style>
+
 </body></html>
 
 
