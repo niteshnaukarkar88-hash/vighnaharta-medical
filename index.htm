@@ -6697,7 +6697,17 @@ scanEl('scan-register-link').addEventListener('click',event=>{
    if(resetSnap.metadata.fromCache||resetSnap.metadata.hasPendingWrites)throw Error('रीसेट सेटिंग्जची Server पुष्टी अपूर्ण.');
    entries.push(['attendanceAccounts/'+uid+'/settings/ledgerReset',resetSnap.exists()?[{id:'ledgerReset',data:resetSnap.data()}]:[]]);
    if(user!==session||!owner)throw Error('Owner लॉगिन बदलले; Backup थांबवला.');
-   const payload={format:'vighnaharta-firestore-snapshot',version:1,project:db.app?.options?.projectId||'not-exposed',ownerUid:uid,createdAt:new Date().toISOString(),exportStatus:'server-confirmed-for-listed-paths',collections:Object.fromEntries(entries),excludedPaths:['attendanceRequests (पूर्ण संग्रह समाविष्ट नाही)','authorizedStaff (सुरक्षा कारणास्तव वगळले)'],note:'निवडलेल्या paths चा backup; सर्व Firebase डेटाचा पूर्ण backup नाही.'};
+   const seenPaths=new Set(),manifest=[];let totalDocuments=0;
+   for(const [path,docs] of entries){
+    if(seenPaths.has(path))throw Error('Duplicate collection path: '+path);seenPaths.add(path);
+    const ids=new Set();
+    for(const item of docs){
+     if(!item||typeof item.id!=='string'||!item.id||!item.data||typeof item.data!=='object'||Array.isArray(item.data))throw Error(path+' मध्ये अपूर्ण document आढळला.');
+     if(ids.has(item.id))throw Error(path+' मध्ये duplicate document ID: '+item.id);ids.add(item.id);
+    }
+    totalDocuments+=docs.length;manifest.push({path,count:docs.length,source:'Firebase server',duplicateIds:0});
+   }
+   const payload={format:'vighnaharta-firestore-snapshot',version:1,project:db.app?.options?.projectId||'not-exposed',ownerUid:uid,createdAt:new Date().toISOString(),exportStatus:'server-confirmed-for-listed-paths',manifest,totalDocuments,collections:Object.fromEntries(entries),excludedPaths:['attendanceRequests (पूर्ण संग्रह समाविष्ट नाही)','authorizedStaff (सुरक्षा कारणास्तव वगळले)'],note:'निवडलेल्या paths चा backup; सर्व Firebase डेटाचा पूर्ण backup नाही.'};
    const enc=new TextEncoder(),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
    const raw=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['encrypt']);
