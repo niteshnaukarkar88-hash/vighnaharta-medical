@@ -3627,8 +3627,9 @@ el('settings-backup-compare').onclick=async()=>{
   report.push('localPreferences: '+Object.keys(payload.localPreferences||{}).length+' नोंदी — Restore/overwrite पासून वगळले.');
   report.push('');
   report.push('एकूण Cloud: NEW '+totalNew+' | SAME '+totalSame+' | CONFLICT '+totalConflict);
-  report.push('सुरक्षित पुढील धोरण: फक्त NEW ID साठी create-only (setDoc with exists:false precondition / transaction). SAME आणि CONFLICT वगळा. कोणतेही updateDoc/setDoc overwrite किंवा delete करू नका.');
-  report.push('महत्त्वाचे: हा अहवाल फक्त तुलना आहे. प्रत्यक्ष Restore सुरू केलेले नाही. Firebase Security Rules आणि create-only write precondition स्वतंत्रपणे पडताळल्याशिवाय कोणतीही नोंद लिहिली जाणार नाही.');
+  report.push('सुरक्षित पुढील धोरण: फक्त NEW ID साठी Firestore runTransaction वापरा: transaction.get(docRef) नंतर दस्तऐवज अस्तित्वात नसल्यासच transaction.set(docRef,data); transaction पुन्हा चालल्यासही अस्तित्व तपासणे आवश्यक. SAME आणि CONFLICT वगळा. कोणतेही updateDoc किंवा overwrite करू नका.');
+  report.push('सुरक्षा वगळणी: authorizedStaff मेटाडेटा Restore मध्ये समाविष्ट करू नये; Firebase Auth खाते स्वतंत्रपणे तयार करावे. Settings/ledgerReset आणि स्थानिक Preferences आपोआप Restore करू नयेत.');
+  report.push('महत्त्वाचे: हा अहवाल फक्त तुलना आहे. प्रत्यक्ष Restore सुरू केलेले नाही. Firebase Security Rules, योग्य मालकाची write परवानगी आणि transaction-आधारित create-only वर्तन प्रत्यक्ष पडताळल्याशिवाय कोणतीही नोंद लिहिली जाणार नाही.');
   out.textContent=report.join('\\n');
   lastRestoreConflictReport=out.textContent;el('settings-backup-conflict-download').disabled=false;
   status.textContent='Conflict Report तयार. फक्त वाचन झाले; कोणताही डेटा बदललेला नाही.';
