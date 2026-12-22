@@ -3537,13 +3537,24 @@ el('settings-backup-decrypt').onclick=async()=>{
    if(payload.ownerId!==user.uid)throw new Error('OWNER_MISMATCH');
   const cloudNames=['transactions','stockistTransactions','scanBills','attendanceRequests','authorizedStaff','attendanceRecords','profitStocks','salaryPayments'];
   if(!cloudNames.every(name=>Array.isArray(payload.cloud[name])))throw new Error('PAYLOAD');
-  if(payload.cloud && Object.entries(payload.cloud).some(([name,rows])=>!cloudNames.includes(name)||!Array.isArray(rows)||rows.some(row=>!row||typeof row!=='object'||typeof row.id!=='string'||!row.data||typeof row.data!=='object'||Array.isArray(row.data))))throw new Error('PAYLOAD');
+  if(Object.entries(payload.cloud).some(([name,rows])=>!cloudNames.includes(name)||!Array.isArray(rows)))throw new Error('PAYLOAD');
+  let oversizedDocs=0,duplicateDocs=0;
+  for(const name of cloudNames){
+   const seen=new Set();
+   for(const row of payload.cloud[name]){
+    if(!row||typeof row!=='object'||typeof row.id!=='string'||!row.id.trim()||row.id.length>1500||!row.data||typeof row.data!=='object'||Array.isArray(row.data))throw new Error('PAYLOAD');
+    if(seen.has(row.id))duplicateDocs++;seen.add(row.id);
+    if(new TextEncoder().encode(JSON.stringify(row.data)).length>900000)oversizedDocs++;
+   }
+  }
+  if(duplicateDocs)throw new Error('PAYLOAD');
+  if(payload.settings!==null&&payload.settings!==undefined&&(typeof payload.settings!=='object'||Array.isArray(payload.settings)))throw new Error('PAYLOAD');
   if(payload.localAttendance!==undefined&&(!Array.isArray(payload.localAttendance)||payload.localAttendance.some(row=>!row||typeof row.key!=='string'||typeof row.value!=='string')))throw new Error('PAYLOAD');
   if(payload.localPreferences!==undefined&&(!payload.localPreferences||typeof payload.localPreferences!=='object'||Array.isArray(payload.localPreferences)))throw new Error('PAYLOAD');
   const cloudCounts=cloudNames.map(name=>name+': '+payload.cloud[name].length);
   const localCount=Array.isArray(payload.localAttendance)?payload.localAttendance.length:0;
   const prefCount=payload.localPreferences?Object.keys(payload.localPreferences).length:0;
-  preview.textContent='डिक्रिप्शन यशस्वी. नोंदी — '+cloudCounts.join(' · ')+' · स्थानिक हजेरी: '+localCount+' · Settings: '+(payload.settings?'उपलब्ध':'रिकामे')+' · स्थानिक पसंती: '+prefCount+'. ही फक्त तपासणी आहे; Restore किंवा डेटा बदललेला नाही.';
+  preview.textContent='डिक्रिप्शन यशस्वी. नोंदी — '+cloudCounts.join(' · ')+' · स्थानिक हजेरी: '+localCount+' · Settings: '+(payload.settings?'उपलब्ध':'रिकामे')+' · स्थानिक पसंती: '+prefCount+' · 900 KB पेक्षा मोठे दस्तऐवज: '+oversizedDocs+'. ही फक्त तपासणी आहे; Restore किंवा डेटा बदललेला नाही.';
   status.textContent='पासवर्ड योग्य आणि फाइल उघडली. Restore केलेले नाही.';
  }catch(e){
   status.textContent=e?.name==='OperationError'?'पासवर्ड चुकीचा असू शकतो किंवा फाइल खराब आहे.':'फाइल/पासवर्ड तपासणी अयशस्वी. Restore केलेले नाही.';
