@@ -1704,6 +1704,17 @@ body{background:#edf6ef!important}
 <section id="settings-panel" class="hidden" hidden aria-labelledby="settings-title">
  <h2 id="settings-title" class="section-title">⚙ सेटिंग्स</h2>
  <p class="muted">ही सुविधा सध्या मालकासाठी आहे. बॅकअप तपासणी फोनमध्येच होते; पासवर्ड कुठेही पाठवला जात नाही.</p>
+ <div class="scan-card" id="app-data-safety-monitor">
+  <h3>🔐 Data Safety Monitor — डेटा सुरक्षितता</h3>
+  <p id="vh-safety-overall" class="muted" role="status" aria-live="polite">तपासणी सुरू होत आहे…</p>
+  <div class="line"><strong>व्यवहार Cloud वाचन:</strong> <span id="vh-safety-ledger">तपासत आहे…</span></div>
+  <div class="line"><strong>हजेरी Sync:</strong> <span id="vh-safety-attendance">तपासत आहे…</span></div>
+  <div class="line"><strong>स्थानिक हजेरी नोंदी:</strong> <span id="vh-safety-local">तपासत आहे…</span></div>
+  <div class="line"><strong>Duplicate ID तपासणी:</strong> <span id="vh-safety-duplicates">तपासत आहे…</span></div>
+  <div class="line"><strong>Backup:</strong> <span id="vh-safety-backup">स्वतंत्र तपासणी आवश्यक</span></div>
+  <button type="button" id="vh-safety-refresh" class="secondary">डेटा सुरक्षितता पुन्हा तपासा</button>
+  <p class="muted">ही Read-only प्राथमिक तपासणी आहे. Backup तयार झाला आहे असे ती गृहीत धरत नाही. ती कोणतीही नोंद बदलत किंवा Delete करत नाही.</p>
+ </div>
  <div class="scan-card" id="app-health-monitor">
   <h3>🛡️ App Health Monitor — ॲपची देखरेख</h3>
   <p id="vh-health-overall" class="muted" role="status" aria-live="polite">तपासणी सुरू होत आहे…</p>
@@ -6761,6 +6772,39 @@ window.addEventListener('ledger-language-change', () => {
   renderReport();
 });
 
+
+// Read-only Data Safety Monitor. No Firestore/localStorage writes.
+(()=>{
+ const put=(id,value)=>{const n=document.getElementById(id);if(n)n.textContent=value;};
+ function runDataSafetyCheck(){
+  try{
+   const names=['transactions','stockistTransactions'];
+   const states=names.map(n=>reportSources.get(n));
+   const ready=states.every(Boolean);
+   const bad=states.some(s=>!s||s.hasPendingWrites||s.fromCache);
+   put('vh-safety-ledger',!ready?'Cloud वाचन पूर्ण झालेले नाही':bad?'⚠️ Cache / Pending / अपूर्ण स्थिती':'🟢 दोन्ही व्यवहार विभाग सर्व्हरशी जोडलेले');
+   const attendanceText=document.getElementById('attendance-sync')?.textContent?.trim()||'हजेरी स्थिती उपलब्ध नाही';
+   put('vh-safety-attendance',attendanceText);
+   let localRows=[];
+   try{localRows=localAttendanceEntries();}catch(_){}
+   put('vh-safety-local',String(localRows.length)+' वैध स्थानिक हजेरी नोंदी');
+   const duplicateIds=[];
+   for(const [label,rows] of [['transactions',cloudMain],['stockistTransactions',cloudStock]]){
+    const seen=new Set();
+    for(const row of rows||[]){if(!row?.id)continue;if(seen.has(row.id))duplicateIds.push(label+': '+row.id);seen.add(row.id);}
+   }
+   put('vh-safety-duplicates',duplicateIds.length?'⚠️ '+duplicateIds.length+' duplicate IDs':'या दोन लोड झालेल्या विभागांत duplicate ID दिसली नाही');
+   const backupStatus=document.getElementById('settings-backup-status')?.textContent?.trim()||'';
+   put('vh-safety-backup',/तयार झाला/.test(backupStatus)?'अलीकडील यशस्वी डाउनलोड संदेश दिसतो; फाइल सुरक्षित ठेवा':'Backup ची खात्री नाही — स्वतंत्र Encrypted Backup तयार करून सुरक्षित ठेवा');
+   const attendanceProblem=/अयशस्वी|बाकी|pending|कॅश|local|कॉपी करणे बाकी|उपलब्ध नाही/i.test(attendanceText);
+   const critical=!ready||bad||duplicateIds.length>0||attendanceProblem;
+   put('vh-safety-overall',critical?'⚠️ काही बाबी तपासणे आवश्यक आहे':'🟢 उपलब्ध डेटामध्ये प्राथमिक तपासणीत गंभीर इशारा दिसत नाही');
+  }catch(e){put('vh-safety-overall','⚠️ तपासणी पूर्ण झाली नाही: '+(e?.message||e));}
+ }
+ document.getElementById('vh-safety-refresh')?.addEventListener('click',runDataSafetyCheck);
+ runDataSafetyCheck();
+ setInterval(runDataSafetyCheck,30000);
+})();
 </script>
 <style>
 #vh-advanced-open{position:fixed;right:15px;bottom:18px;z-index:9000;border:0;border-radius:24px;background:#075e48;color:white;padding:13px 18px;width:auto;box-shadow:0 5px 22px #0005;font-weight:800}
