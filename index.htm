@@ -6973,26 +6973,34 @@ body[data-attendance-only="true"] #cloud-panel { grid-template-columns:minmax(0,
   :is(a,button,input,select,textarea,summary):focus-visible{outline-color:var(--medical-link)}
 }
 </style>
-<script>
+<script id="vighnaharta-theme-controller-v2">
 (() => {
  const root=document.documentElement;
  const toggle=document.getElementById('medical-theme-toggle');
+ if(!toggle) return;
  const key='vighnaharta-medical-theme';
+ const sun='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+ const moon='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5 8.6 8.6 0 1 0 20.5 15.2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
  function apply(theme){
-  root.dataset.medicalTheme=theme;
   const light=theme==='light';
-  const label=light?'डार्क मोड':'लाईट मोड';
-  toggle.textContent=light?'☾':'☀';
-  toggle.title=label;
-  toggle.setAttribute('aria-label',label);
+  root.dataset.medicalTheme=light?'light':'dark';
+  toggle.innerHTML=light?moon:sun;
+  toggle.title=light?'डार्क मोड सुरू करा':'लाईट मोड सुरू करा';
+  toggle.setAttribute('aria-label',toggle.title);
+  toggle.setAttribute('aria-pressed',String(light));
+  toggle.style.setProperty('display','inline-flex','important');
+  toggle.style.setProperty('visibility','visible','important');
+  toggle.style.setProperty('opacity','1','important');
+  toggle.style.setProperty('align-items','center','important');
+  toggle.style.setProperty('justify-content','center','important');
  }
- let saved;
- try{saved=localStorage.getItem(key)}catch{}
- apply(saved==='light'?'light':'dark');
+ let saved='dark';
+ try{saved=localStorage.getItem(key)==='light'?'light':'dark'}catch{}
+ apply(saved);
  toggle.addEventListener('click',()=>{
-  const theme=root.dataset.medicalTheme==='light'?'dark':'light';
-  apply(theme);
-  try{localStorage.setItem(key,theme)}catch{}
+  const next=root.dataset.medicalTheme==='light'?'dark':'light';
+  apply(next);
+  try{localStorage.setItem(key,next)}catch{}
  });
 })();
 </script>
@@ -8768,6 +8776,8 @@ document.getElementById('medical-account-toggle').addEventListener('click',event
    else {const dashboard=document.getElementById('dashboard-panel');if(dashboard)dashboard.scrollIntoView({behavior:'smooth',block:'start'});}
  });
  prefs.insertBefore(bell,account);
+ const theme=document.getElementById('medical-theme-toggle');
+ if(theme){prefs.insertBefore(theme,account);theme.style.setProperty('display','inline-flex','important');theme.style.setProperty('visibility','visible','important');}
 })();
 </script>
 
