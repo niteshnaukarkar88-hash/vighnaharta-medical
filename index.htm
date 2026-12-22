@@ -1715,6 +1715,8 @@ body{background:#edf6ef!important}
   <button id="settings-backup-decrypt" type="button" class="secondary">पासवर्ड तपासून Preview तयार करा</button>
   <p id="settings-backup-status" role="status" aria-live="polite" class="muted">फाइल निवडल्यानंतर तपासणी करा.</p>
   <p id="settings-backup-preview" class="muted" aria-live="polite"></p>
+  <button id="settings-backup-compare" type="button" class="secondary" disabled>ID नुसार तुलना / Conflict Report तयार करा</button>
+  <pre id="settings-backup-conflicts" class="muted" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
   <p class="muted">महत्त्वाचे: सध्या येथे फक्त Backup फाइल तपासणी आणि Preview उपलब्ध आहे. प्रत्यक्ष Restore सुविधा अद्याप सुरू केलेली नाही. डिक्रिप्शन या उपकरणावरच होते; कोणतीही नोंद बदलली जात नाही. पासवर्ड तपासणीनंतर साफ केला जातो.</p>
  </div>
 </section>
@@ -3439,6 +3441,7 @@ initializeAppCheck(app,{
 const auth=getAuth(app);let db;
 try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){localMessage('login-error','ऑफलाइन स्टोरेज उपलब्ध नाही: ',e.message);throw e}
 const el=id=>document.getElementById(id);let owner=false,user=null,unsubs=[],editMain=null,editStock=null;let cloudMain=[],cloudStock=[];
+let verifiedRestorePayload=null;
 const safeError=e=>{const msg=e?.code||e?.message||String(e);alert(t('कारवाई पूर्ण झाली नाही: ')+msg)};
 el('cm-date').value=el('cs-date').value=new Date().toLocaleDateString('en-CA');
 window.medicalAppReady=true;el('login-btn').onclick=async()=>{localMessage('login-error','लॉगिन सुरू आहे…');try{await signInWithEmailAndPassword(auth,attendanceLoginEmail(el('login-email').value),el('login-password').value);el('login-password').value='';localMessage('login-error','')}catch(e){localMessage('login-error','लॉगिन अयशस्वी: ',e.code||e.message)}};
@@ -3560,10 +3563,76 @@ el('settings-backup-decrypt').onclick=async()=>{
   const prefCount=payload.localPreferences?Object.keys(payload.localPreferences).length:0;
   preview.textContent='डिक्रिप्शन यशस्वी. Cloud नोंदी — '+cloudCounts.join(' · ')+' · स्थानिक हजेरी एकूण: '+localCount+' ('+localSummary+') · Settings: '+(payload.settings?'उपलब्ध — Restore मध्ये आपोआप बदलणार नाही':'रिकामे')+' · स्थानिक पसंती: '+prefCount+' · 900 KB पेक्षा मोठे दस्तऐवज: '+oversizedDocs+'. ही फक्त तपासणी आहे; Restore किंवा डेटा बदललेला नाही.';
   status.textContent='पासवर्ड योग्य आणि फाइल उघडली. Restore केलेले नाही.';
+  verifiedRestorePayload=payload;el('settings-backup-compare').disabled=false;el('settings-backup-conflicts').textContent='';
  }catch(e){
   status.textContent=e?.name==='OperationError'?'पासवर्ड चुकीचा असू शकतो किंवा फाइल खराब आहे.':'फाइल/पासवर्ड तपासणी अयशस्वी. Restore केलेले नाही.';
  }finally{el('settings-backup-password').value=''}
 };
+
+el('settings-backup-compare').onclick=async()=>{
+ const status=el('settings-backup-status'),out=el('settings-backup-conflicts'),button=el('settings-backup-compare');
+ const payload=verifiedRestorePayload,uid=user?.uid;
+ if(!owner||!uid||uid!==ownerUID||!payload||payload.ownerId!==uid){status.textContent='मालक लॉगिन किंवा तपासलेला Backup उपलब्ध नाही. तुलना केली नाही.';return}
+ button.disabled=true;out.textContent='सर्व्हरवरील विद्यमान नोंदी ID नुसार वाचत आहे…';
+ try{
+  const paths={
+   transactions:collection(db,'transactions'),
+   stockistTransactions:collection(db,'stockistTransactions'),
+   scanBills:collection(db,'scanBills'),
+   attendanceRequests:collection(db,'attendanceRequests'),
+   authorizedStaff:collection(db,'authorizedStaff'),
+   attendanceRecords:collection(db,'attendanceAccounts',uid,'records'),
+   profitStocks:collection(db,'attendanceAccounts',uid,'profitStocks'),
+   salaryPayments:collection(db,'attendanceAccounts',uid,'salaryPayments')
+  };
+  const names=Object.keys(paths);
+  const snaps=await Promise.all(names.map(name=>getDocsFromServer(paths[name])));
+  if(user?.uid!==uid||!owner)throw Error('लॉगिन बदलले आहे. पुन्हा मालक म्हणून लॉगिन करा.');
+  if(snaps.some(s=>s.metadata.fromCache||s.metadata.hasPendingWrites))throw Error('सर्व्हरवरील खात्रीशीर डेटा उपलब्ध नाही किंवा Sync बाकी आहे. तुलना थांबवली.');
+  const canonical=v=>{
+   if(v===null||typeof v!=='object')return v;
+   if(v instanceof Date)return v.toISOString();
+   if(typeof v.toJSON==='function')return canonical(v.toJSON());
+   if(Array.isArray(v))return v.map(canonical);
+   return Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]));
+  };
+  const same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
+  const report=['VIGHNAHARTA MEDICAL — RESTORE CONFLICT REPORT','तयार: '+new Date().toLocaleString('en-IN'),'Mode: READ-ONLY • कोणताही Cloud/Local डेटा बदललेला नाही.','नियम: NEW = नवीन ID (फक्त append candidate); SAME = समान ID + समान डेटा (Skip); CONFLICT = समान ID + वेगळा डेटा (Skip; overwrite नाही).',''];
+  let totalNew=0,totalSame=0,totalConflict=0;
+  for(let i=0;i<names.length;i++){
+   const name=names[i],existing=new Map(snaps[i].docs.map(d=>[d.id,d.data()])),rows=payload.cloud[name];
+   let n=0,s=0,c=0;const details=[];
+   for(const row of rows){
+    if(!existing.has(row.id)){n++;details.push('  + NEW  '+row.id);}
+    else if(same(existing.get(row.id),row.data)){s++;details.push('  = SAME '+row.id);}
+    else{c++;details.push('  ! CONFLICT '+row.id);}
+   }
+   totalNew+=n;totalSame+=s;totalConflict+=c;
+   report.push(name+': Backup '+rows.length+' | Current '+existing.size+' | NEW '+n+' | SAME '+s+' | CONFLICT '+c);
+   report.push(...details.slice(0,150));
+   if(details.length>150)report.push('  … '+(details.length-150)+' additional rows omitted from detail (counts include all).');
+   report.push('');
+  }
+  const localRows=Array.isArray(payload.localAttendance)?payload.localAttendance:[];
+  let localNew=0,localSame=0,localConflict=0;
+  for(const row of localRows){
+   const current=localStorage.getItem(row.key);
+   if(current===null)localNew++;
+   else if(current===row.value)localSame++;
+   else localConflict++;
+  }
+  report.push('localAttendance (या ब्राउझरच्या localStorage शी तुलना): Backup '+localRows.length+' | NEW '+localNew+' | SAME '+localSame+' | CONFLICT '+localConflict);
+  report.push('localPreferences: '+Object.keys(payload.localPreferences||{}).length+' नोंदी — Restore/overwrite पासून वगळले.');
+  report.push('');
+  report.push('एकूण Cloud: NEW '+totalNew+' | SAME '+totalSame+' | CONFLICT '+totalConflict);
+  report.push('सुरक्षित पुढील धोरण: फक्त NEW ID साठी create-only (setDoc with exists:false precondition / transaction). SAME आणि CONFLICT वगळा. कोणतेही updateDoc/setDoc overwrite किंवा delete करू नका.');
+  report.push('महत्त्वाचे: हा अहवाल फक्त तुलना आहे. प्रत्यक्ष Restore सुरू केलेले नाही. Firebase Security Rules आणि create-only write precondition स्वतंत्रपणे पडताळल्याशिवाय कोणतीही नोंद लिहिली जाणार नाही.');
+  out.textContent=report.join('\\n');
+  status.textContent='Conflict Report तयार. फक्त वाचन झाले; कोणताही डेटा बदललेला नाही.';
+ }catch(e){out.textContent='तुलना थांबवली: '+(e?.code||e?.message||String(e));status.textContent='Conflict Report तयार झाला नाही. कोणताही डेटा बदललेला नाही.';}
+ finally{button.disabled=false;}
+};
+
 function clearSubs(){unsubs.forEach(f=>f());unsubs=[]}
 function reset(which){const main=which==='main',prefix=main?'cm':'cs';if(main)editMain=null;else editStock=null;el(prefix+'-cancel').classList.add('hidden');el(prefix+'-submit').textContent=t('Cloud मध्ये नोंद सेव्ह करा');el('cloud-'+(main?'main':'stock')+'-form').reset();el(prefix+'-date').value=new Date().toLocaleDateString('en-CA');if(!main){el('cs-suppliers').open=false;renderStockistPicker()}}
 el('cm-cancel').onclick=()=>reset('main');el('cs-cancel').onclick=()=>reset('stock');
