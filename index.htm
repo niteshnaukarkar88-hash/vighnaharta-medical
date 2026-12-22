@@ -3533,7 +3533,8 @@ el('settings-backup-decrypt').onclick=async()=>{
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,cipher);
   const payload=JSON.parse(new TextDecoder().decode(plain));
-  if(!payload||typeof payload!=='object'||Array.isArray(payload))throw new Error('PAYLOAD');
+  if(!payload||typeof payload!=='object'||Array.isArray(payload)||payload.format!=='vighnaharta-full-backup-v1'||!payload.ownerId||!payload.cloud||typeof payload.cloud!=='object'||Array.isArray(payload.cloud))throw new Error('PAYLOAD');
+   if(payload.ownerId!==user.uid)throw new Error('OWNER_MISMATCH');
   const keys=Object.keys(payload);
   const shape=keys.map(k=>{
    const v=payload[k];
