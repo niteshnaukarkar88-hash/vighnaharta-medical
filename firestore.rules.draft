@@ -22,16 +22,22 @@ service cloud.firestore {
         exists(/databases/$(database)/documents/authorizedStaff/$(request.auth.uid));
     }
 
+    // Legacy staff without a status remain active. Only explicit "suspended" blocks access.
+    function isActiveStaff() {
+      return hasStaffRecord() &&
+        get(/databases/$(database)/documents/authorizedStaff/$(request.auth.uid)).data.get('status', 'active') == 'active';
+    }
+
     function staffRole() {
       return get(/databases/$(database)/documents/authorizedStaff/$(request.auth.uid)).data.get('role', 'attendanceOnly');
     }
 
     function isLedgerStaff() {
-      return hasStaffRecord() && staffRole() == 'ledgerStaff';
+      return isActiveStaff() && staffRole() == 'ledgerStaff';
     }
 
     function isAttendanceOnlyStaff() {
-      return hasStaffRecord() &&
+      return isActiveStaff() &&
         (staffRole() == 'attendanceOnly' || staffRole() == '');
     }
 
