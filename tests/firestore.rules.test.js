@@ -199,3 +199,24 @@ test("Staff cannot grant themselves roles or manage staff accounts", async () =>
   await assertSucceeds(getDoc(doc(ownerDb(), "authorizedStaff/ledger-1")));
   await assertSucceeds(setDoc(doc(ownerDb(), "authorizedStaff/new-staff"), { role: "attendanceOnly" }));
 });
+
+test("Ledger Staff must set their own createdBy in every writable collection", async () => {
+  const db = ledgerDb();
+  for (const collectionName of ["transactions", "stockistTransactions", "scanBills"]) {
+    await assertFails(setDoc(doc(db, collectionName + "/missing-created-by"), { amount: 10 }));
+    await assertFails(setDoc(doc(db, collectionName + "/spoofed-created-by"), {
+      amount: 10, createdBy: "another-user",
+    }));
+    await assertSucceeds(setDoc(doc(db, collectionName + "/valid-created-by"), {
+      amount: 10, createdBy: "ledger-1",
+    }));
+  }
+});
+
+test("Owner can update and delete staff authorization records", async () => {
+  const db = ownerDb();
+  await assertSucceeds(updateDoc(doc(db, "authorizedStaff/ledger-1"), {
+    role: "attendanceOnly",
+  }));
+  await assertSucceeds(deleteDoc(doc(db, "authorizedStaff/attendance-1")));
+});
