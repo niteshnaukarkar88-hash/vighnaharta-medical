@@ -3645,7 +3645,7 @@ function downloadCSV(rows,name){const csv='\ufeff'+rows.map(r=>r.map(x=>'"'+Stri
 el('export-main').onclick=()=>downloadCSV([window.ledgerLanguage.csvHeaders(['Date','Type','Description','Mode','Amount','ID','Expense Category','Linked Payment ID']),...cloudMain.map(r=>[r.date,r.type,r.note,r.mode,r.amount,r.id,r.expenseCategory,r.linkedPaymentId])],'Vighnaharta_Khata_Cloud.csv');
 el('main-server-backup').onclick=async()=>{
  const button=el('main-server-backup'),status=el('main-server-backup-status'),sessionUid=user?.uid;
- if(!owner||!session){status.textContent='फक्त Owner लॉगिनमधून तपासणी करता येईल.';return}
+ if(!owner||!sessionUid){status.textContent='फक्त Owner लॉगिनमधून तपासणी करता येईल.';return}
  button.disabled=true;status.textContent='प्रथम स्थानिक कॅश, नंतर Firebase सर्व्हर वाचत आहे…';
  try{
   let cacheRows=[],cacheStatus='कॅश वाचता आली नाही',serverRows=[],serverStatus='सर्व्हर वाचता आला नाही';
@@ -3666,7 +3666,7 @@ el('main-server-backup').onclick=async()=>{
 el('export-stock').onclick=()=>downloadCSV([window.ledgerLanguage.csvHeaders(['Date','Stockist','Type','Bill/Details','Amount','ID']),...cloudStock.map(r=>[r.date,r.name,r.type,r.note,r.amount,r.id])],'Vighnaharta_Stockist_Cloud.csv');
 el('stock-server-backup').onclick=async()=>{
  const button=el('stock-server-backup'),status=el('stock-server-backup-status'),sessionUid=user?.uid;
- if(!owner||!session){status.textContent='फक्त Owner लॉगिनमधून तपासणी करता येईल.';return}
+ if(!owner||!sessionUid){status.textContent='फक्त Owner लॉगिनमधून तपासणी करता येईल.';return}
  button.disabled=true;status.textContent='प्रथम स्थानिक कॅश, नंतर Firebase सर्व्हर तपासत आहे…';
  try{
   let cacheRows=[],cacheStatus='कॅश वाचता आली नाही',serverRows=[],serverStatus='सर्व्हर वाचता आला नाही';
