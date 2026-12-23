@@ -33,3 +33,9 @@ test("Attendance local-storage keys are namespaced by the signed-in UID", () => 
   assert.match(source, /\['vighnaharta-attendance-v1',\s*user\.uid,\s*kind/);
   assert.ok(source.includes("const prefix=['vighnaharta-attendance-v1',uid,''].join(':')"));
 });
+
+test("A delayed authorization response cannot overwrite a newer account session", () => {
+  assert.match(source, /let authSessionGeneration=0/);
+  assert.match(source, /onAuthStateChanged\(auth,async u=>\{const sessionGeneration=\+\+authSessionGeneration;/);
+  assert.match(source, /if\(sessionGeneration!==authSessionGeneration\|\|auth\.currentUser\?\.uid!==u\.uid\)return/);
+});
