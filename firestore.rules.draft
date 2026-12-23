@@ -1,0 +1,118 @@
+// DRAFT ONLY — NOT DEPLOYED.
+// Review against a read-only production data export and Firebase Emulator tests
+// before applying in Firebase Console.
+// Existing legacy staff documents with no role are treated as attendanceOnly.
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner() {
+      return signedIn() &&
+        request.auth.uid == 'daFV9pOYYqMs3C9APuPtGiOZvhD2';
+    }
+
+    function hasStaffRecord() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/authorizedStaff/$(request.auth.uid));
+    }
+
+    function staffRole() {
+      return get(/databases/$(database)/documents/authorizedStaff/$(request.auth.uid)).data.get('role', 'attendanceOnly');
+    }
+
+    function isLedgerStaff() {
+      return hasStaffRecord() && staffRole() == 'ledgerStaff';
+    }
+
+    function isAttendanceOnlyStaff() {
+      return hasStaffRecord() &&
+        (staffRole() == 'attendanceOnly' || staffRole() == '');
+    }
+
+    function staffOwnsNewRecord() {
+      return signedIn() &&
+        request.resource.data.keys().hasAll(['createdBy']) &&
+        request.resource.data.createdBy == request.auth.uid;
+    }
+
+    match /authorizedStaff/{uid} {
+      allow get: if isOwner() || (signedIn() && request.auth.uid == uid);
+      allow list, create, update, delete: if isOwner();
+    }
+
+    // Main ledger: staff may read and create only their own new records.
+    // Existing records can be read regardless of whether they have createdBy.
+    match /transactions/{transactionId} {
+      allow read: if isOwner() || isLedgerStaff();
+      allow create: if isOwner() || (isLedgerStaff() && staffOwnsNewRecord());
+      allow update, delete: if isOwner();
+    }
+
+    // Stockist ledger: same staff restrictions as the main ledger.
+    match /stockistTransactions/{transactionId} {
+      allow read: if isOwner() || isLedgerStaff();
+      allow create: if isOwner() || (isLedgerStaff() && staffOwnsNewRecord());
+      allow update, delete: if isOwner();
+    }
+
+    // BillScan register. A linked BillScan transaction may also write one
+    // ledger document; each target collection has its own matching permission.
+    match /scanBills/{billId} {
+      allow read: if isOwner() || isLedgerStaff();
+      allow create: if isOwner() || (isLedgerStaff() && staffOwnsNewRecord());
+      allow update, delete: if isOwner();
+    }
+
+    // Attendance requests are separate from Ledger Staff permissions.
+    // Legacy staff accounts without a role remain attendanceOnly.
+    match /attendanceRequests/{requestId} {
+      allow get: if isOwner() ||
+        (isAttendanceOnlyStaff() && resource.data.uid == request.auth.uid);
+      allow list: if isOwner();
+
+      allow create: if isOwner() || (
+        isAttendanceOnlyStaff() &&
+        request.resource.data.keys().hasAll([
+          'uid', 'date', 'shift', 'value', 'photo', 'review', 'submittedAt'
+        ]) &&
+        request.resource.data.keys().hasOnly([
+          'uid', 'date', 'shift', 'value', 'photo', 'review', 'submittedAt'
+        ]) &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.date is string &&
+        request.resource.data.date.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$') &&
+        request.resource.data.shift in ['morning', 'evening'] &&
+        requestId == request.auth.uid + '_' + request.resource.data.date + '_' + request.resource.data.shift &&
+        request.resource.data.value in ['present', 'absent'] &&
+        request.resource.data.photo is string &&
+        request.resource.data.photo.size() <= 140000 &&
+        (
+          (request.resource.data.value == 'present' &&
+            request.resource.data.photo.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')) ||
+          (request.resource.data.value == 'absent' && request.resource.data.photo == '')
+        ) &&
+        request.resource.data.review == 'pending' &&
+        request.resource.data.submittedAt == request.time
+      );
+
+      allow update: if isOwner() &&
+        resource.data.review == 'pending' &&
+        request.resource.data.review == 'approved' &&
+        request.resource.data.reviewedAt == request.time &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['review', 'reviewedAt']);
+      allow delete: if isOwner();
+    }
+
+    // Attendance, salary, staff account administration, backups, settings,
+    // and all other collections remain Owner-only by default.
+    match /{document=**} {
+      allow read, write: if isOwner();
+    }
+  }
+}
