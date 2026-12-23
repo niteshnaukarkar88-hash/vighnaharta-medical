@@ -220,3 +220,71 @@ test("Owner can update and delete staff authorization records", async () => {
   }));
   await assertSucceeds(deleteDoc(doc(db, "authorizedStaff/attendance-1")));
 });
+
+
+test("Explicitly active Ledger Staff retain ledger, stockist, and BillScan access", async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    await updateDoc(doc(context.firestore(), "authorizedStaff/ledger-1"), { status: "active" });
+  });
+  const db = ledgerDb();
+  await assertSucceeds(getDoc(doc(db, "transactions/old-record")));
+  await assertSucceeds(setDoc(doc(db, "transactions/active-new"), { amount: 11, createdBy: "ledger-1" }));
+  await assertSucceeds(setDoc(doc(db, "stockistTransactions/active-new"), { amount: 12, createdBy: "ledger-1" }));
+  await assertSucceeds(setDoc(doc(db, "scanBills/active-new"), { total: 13, createdBy: "ledger-1" }));
+});
+
+test("Suspended Ledger Staff are denied reads and creates in all ledger collections", async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    await updateDoc(doc(context.firestore(), "authorizedStaff/ledger-1"), { status: "suspended" });
+  });
+  const db = ledgerDb();
+  await assertFails(getDoc(doc(db, "transactions/old-record")));
+  await assertFails(setDoc(doc(db, "transactions/suspended-new"), { amount: 20, createdBy: "ledger-1" }));
+  await assertFails(getDoc(doc(db, "stockistTransactions/any")));
+  await assertFails(setDoc(doc(db, "stockistTransactions/suspended-new"), { amount: 20, createdBy: "ledger-1" }));
+  await assertFails(getDoc(doc(db, "scanBills/any")));
+  await assertFails(setDoc(doc(db, "scanBills/suspended-new"), { total: 20, createdBy: "ledger-1" }));
+});
+
+test("Suspended Attendance-only Staff cannot create or read attendance requests", async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    await updateDoc(doc(context.firestore(), "authorizedStaff/attendance-1"), { status: "suspended" });
+    await setDoc(doc(context.firestore(), "attendanceRequests/attendance-1_2026-12-23_morning"), {
+      uid: "attendance-1", date: "2026-12-23", shift: "morning",
+      value: "absent", photo: "", review: "pending", submittedAt: new Date(),
+    });
+  });
+  const db = attendanceDb();
+  await assertFails(getDoc(doc(db, "attendanceRequests/attendance-1_2026-12-23_morning")));
+  await assertFails(setDoc(
+    doc(db, "attendanceRequests/attendance-1_2026-12-23_evening"),
+    attendanceRequest("attendance-1", "2026-12-23", "evening")
+  ));
+});
+
+test("Owner retains full access even when a staff account is suspended", async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    await updateDoc(doc(context.firestore(), "authorizedStaff/ledger-1"), { status: "suspended" });
+  });
+  const db = ownerDb();
+  await assertSucceeds(getDoc(doc(db, "transactions/old-record")));
+  await assertSucceeds(setDoc(doc(db, "transactions/owner-after-suspension"), { amount: 30 }));
+  await assertSucceeds(updateDoc(doc(db, "authorizedStaff/ledger-1"), { status: "active" }));
+});
+
+test("Staff cannot change their own suspension status", async () => {
+  await assertFails(updateDoc(doc(ledgerDb(), "authorizedStaff/ledger-1"), { status: "suspended" }));
+  await assertFails(updateDoc(doc(attendanceDb(), "authorizedStaff/attendance-1"), { status: "active" }));
+});
+
+test("Legacy staff without status remain active, but unknown explicit status is denied", async () => {
+  const legacy = legacyDb();
+  await assertSucceeds(setDoc(doc(legacy, "attendanceRequests/legacy-1_2026-12-23_morning"), attendanceRequest("legacy-1")));
+  await env.withSecurityRulesDisabled(async (context) => {
+    await updateDoc(doc(context.firestore(), "authorizedStaff/legacy-1"), { status: "paused" });
+  });
+  await assertFails(setDoc(
+    doc(legacy, "attendanceRequests/legacy-1_2026-12-23_evening"),
+    attendanceRequest("legacy-1", "2026-12-23", "evening")
+  ));
+});
