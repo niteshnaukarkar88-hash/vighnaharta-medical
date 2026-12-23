@@ -3648,21 +3648,18 @@ el('main-server-backup').onclick=async()=>{
  if(!owner||!session){status.textContent='फक्त Owner लॉगिनमधून तपासणी करता येईल.';return}
  button.disabled=true;status.textContent='प्रथम स्थानिक कॅश, नंतर Firebase सर्व्हर वाचत आहे…';
  try{
-  let cacheRows=[],cacheStatus='कॅश वाचता आली नाही';
-  try{
-   const cacheSnap=await getDocsFromCache(collection(db,'transactions'));
-   cacheRows=cacheSnap.docs.map(d=>({id:d.id,...d.data()}));
-   cacheStatus='वाचली (या डिव्हाइसवर उपलब्ध असलेलीच नोंद)';
-  }catch(e){cacheStatus='उपलब्ध नाही ('+(e.code||e.message)+')';}
+  let cacheRows=[],cacheStatus='कॅश वाचता आली नाही',serverRows=[],serverStatus='सर्व्हर वाचता आला नाही';
+  try{const snap=await getDocsFromCache(collection(db,'transactions'));cacheRows=snap.docs.map(d=>({id:d.id,...d.data()}));cacheStatus='वाचली (या डिव्हाइसवर उपलब्ध असलेलीच नोंद)';}
+  catch(e){cacheStatus='उपलब्ध नाही ('+(e.code||e.message)+')';}
   if(user!==session||!owner)throw new Error('लॉगिन बदलले. पुन्हा Owner म्हणून लॉगिन करा.');
-  const serverSnap=await getDocsFromServer(collection(db,'transactions'));
+  try{const snap=await getDocsFromServer(collection(db,'transactions'));serverRows=snap.docs.map(d=>({id:d.id,...d.data()}));serverStatus='यशस्वी';}
+  catch(e){serverStatus='अयशस्वी ('+(e.code||e.message)+')';}
   if(user!==session||!owner)throw new Error('लॉगिन बदलले. रिपोर्ट तयार केला नाही; पुन्हा Owner म्हणून लॉगिन करा.');
-  const serverRows=serverSnap.docs.map(d=>({id:d.id,...d.data()}));
   const summarize=rows=>{const counts={income:0,expense:0,other:0};for(const r of rows)counts[counts[r.type]!==undefined?r.type:'other']++;const dates=rows.map(r=>r.date).filter(Boolean).sort();return {count:rows.length,counts,from:dates[0]||null,to:dates.at(-1)||null};};
-  const payload={reportType:'READ_ONLY_LEDGER_DIAGNOSTIC',exportedAt:new Date().toISOString(),collection:'transactions',server:summarize(serverRows),localCache:summarize(cacheRows),cacheStatus,serverRows,localCacheRows:cacheRows,note:'Read-only report. Cache contains only data available on this device and is not a full historical backup. No records were created, updated, deleted, or restored.'};
+  const payload={reportType:'READ_ONLY_LEDGER_DIAGNOSTIC',exportedAt:new Date().toISOString(),collection:'transactions',server:summarize(serverRows),localCache:summarize(cacheRows),serverStatus,cacheStatus,serverRows,localCacheRows:cacheRows,note:'Read-only report. Cache contains only data available on this device and is not a full historical backup. Server failure does not prevent exporting the local cache. No records were created, updated, deleted, or restored.'};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');
   link.href=url;link.download='Vighnaharta_MainLedger_ReadOnly_'+new Date().toISOString().slice(0,10)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
-  status.textContent='सर्व्हर: '+serverRows.length+' नोंदी ('+(payload.server.from||'—')+' ते '+(payload.server.to||'—')+') · स्थानिक कॅश: '+cacheRows.length+' नोंदी · कॅश: '+cacheStatus+'. JSON रिपोर्ट डाउनलोड झाला. कोणताही डेटा बदललेला नाही.';
+  status.textContent='सर्व्हर: '+serverRows.length+' ('+serverStatus+') · स्थानिक कॅश: '+cacheRows.length+' ('+cacheStatus+'). JSON रिपोर्ट डाउनलोड झाला. कोणताही डेटा बदललेला नाही.';
  }catch(error){status.textContent='तपासणी अयशस्वी: '+(error.code||error.message||String(error));}
  finally{button.disabled=false}
 };
@@ -3672,26 +3669,18 @@ el('stock-server-backup').onclick=async()=>{
  if(!owner||!session){status.textContent='फक्त Owner लॉगिनमधून तपासणी करता येईल.';return}
  button.disabled=true;status.textContent='प्रथम स्थानिक कॅश, नंतर Firebase सर्व्हर तपासत आहे…';
  try{
-  let cacheRows=[],cacheStatus='कॅश वाचता आली नाही';
-  try{
-   const cacheSnap=await getDocsFromCache(collection(db,'stockistTransactions'));
-   cacheRows=cacheSnap.docs.map(d=>({id:d.id,...d.data()}));
-   cacheStatus='वाचली (या डिव्हाइसवर उपलब्ध असलेलीच नोंद)';
-  }catch(cacheError){cacheStatus='उपलब्ध नाही ('+(cacheError.code||cacheError.message)+')';}
+  let cacheRows=[],cacheStatus='कॅश वाचता आली नाही',serverRows=[],serverStatus='सर्व्हर वाचता आला नाही';
+  try{const snap=await getDocsFromCache(collection(db,'stockistTransactions'));cacheRows=snap.docs.map(d=>({id:d.id,...d.data()}));cacheStatus='वाचली (या डिव्हाइसवर उपलब्ध असलेलीच नोंद)';}
+  catch(e){cacheStatus='उपलब्ध नाही ('+(e.code||e.message)+')';}
   if(user!==session||!owner)throw new Error('लॉगिन बदलले. पुन्हा Owner म्हणून लॉगिन करा.');
-  const serverSnap=await getDocsFromServer(collection(db,'stockistTransactions'));
+  try{const snap=await getDocsFromServer(collection(db,'stockistTransactions'));serverRows=snap.docs.map(d=>({id:d.id,...d.data()}));serverStatus='यशस्वी';}
+  catch(e){serverStatus='अयशस्वी ('+(e.code||e.message)+')';}
   if(user!==session||!owner)throw new Error('लॉगिन बदलले. रिपोर्ट तयार केला नाही; पुन्हा Owner म्हणून लॉगिन करा.');
-  const serverRows=serverSnap.docs.map(d=>({id:d.id,...d.data()}));
-  const summarize=rows=>{
-   const counts={purchase:0,payment:0,opening:0,other:0};
-   for(const row of rows)counts[counts[row.type]!==undefined?row.type:'other']++;
-   const dates=rows.map(row=>row.date).filter(Boolean).sort();
-   return {count:rows.length,counts,from:dates[0]||null,to:dates.at(-1)||null};
-  };
-  const payload={reportType:'READ_ONLY_STOCKIST_DIAGNOSTIC',exportedAt:new Date().toISOString(),collection:'stockistTransactions',server:summarize(serverRows),localCache:summarize(cacheRows),cacheStatus,serverRows,localCacheRows:cacheRows,note:'Read-only report. Cache contains only data available on this device and is not a full historical backup. No records were created, updated, deleted, or restored.'};
+  const summarize=rows=>{const counts={purchase:0,payment:0,opening:0,other:0};for(const row of rows)counts[counts[row.type]!==undefined?row.type:'other']++;const dates=rows.map(row=>row.date).filter(Boolean).sort();return {count:rows.length,counts,from:dates[0]||null,to:dates.at(-1)||null};};
+  const payload={reportType:'READ_ONLY_STOCKIST_DIAGNOSTIC',exportedAt:new Date().toISOString(),collection:'stockistTransactions',server:summarize(serverRows),localCache:summarize(cacheRows),serverStatus,cacheStatus,serverRows,localCacheRows:cacheRows,note:'Read-only report. Cache contains only data available on this device and is not a full historical backup. Server failure does not prevent exporting the local cache. No records were created, updated, deleted, or restored.'};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');
   link.href=url;link.download='Vighnaharta_Stockist_ReadOnly_'+new Date().toISOString().slice(0,10)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
-  status.textContent='सर्व्हर: '+serverRows.length+' नोंदी ('+(payload.server.from||'—')+' ते '+(payload.server.to||'—')+') · स्थानिक कॅश: '+cacheRows.length+' नोंदी · कॅश: '+cacheStatus+'. JSON रिपोर्ट डाउनलोड झाला. कोणताही डेटा बदललेला नाही.';
+  status.textContent='सर्व्हर: '+serverRows.length+' ('+serverStatus+') · स्थानिक कॅश: '+cacheRows.length+' ('+cacheStatus+'). JSON रिपोर्ट डाउनलोड झाला. कोणताही डेटा बदललेला नाही.';
  }catch(error){status.textContent='तपासणी अयशस्वी: '+(error.code||error.message||String(error));}
  finally{button.disabled=false}
 };
