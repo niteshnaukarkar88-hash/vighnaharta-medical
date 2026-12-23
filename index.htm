@@ -3670,32 +3670,28 @@ el('export-stock').onclick=()=>downloadCSV([window.ledgerLanguage.csvHeaders(['D
 el('stock-server-backup').onclick=async()=>{
  const button=el('stock-server-backup'),status=el('stock-server-backup-status'),session=user;
  if(!owner||!session){status.textContent='फक्त Owner लॉगिनमधून तपासणी करता येईल.';return}
- button.disabled=true;status.textContent='सर्व्हर आणि या मोबाइलच्या जुन्या Firestore कॅशची तपासणी सुरू आहे…';
+ button.disabled=true;status.textContent='प्रथम स्थानिक कॅश, नंतर Firebase सर्व्हर तपासत आहे…';
  try{
-  const serverSnap=await getDocsFromServer(collection(db,'stockistTransactions'));
+  let cacheRows=[],cacheStatus='कॅश वाचता आली नाही';
+  try{
+   const cacheSnap=await getDocsFromCache(collection(db,'stockistTransactions'));
+   cacheRows=cacheSnap.docs.map(d=>({id:d.id,...d.data()}));
+   cacheStatus='वाचली (या डिव्हाइसवर उपलब्ध असलेलीच नोंद)';
+  }catch(cacheError){cacheStatus='उपलब्ध नाही ('+(cacheError.code||cacheError.message)+')';}
   if(user!==session||!owner)throw new Error('लॉगिन बदलले. पुन्हा Owner म्हणून लॉगिन करा.');
-  let rows=serverSnap.docs.map(d=>({id:d.id,...d.data()})),source='Firebase सर्व्हर';
-  if(!rows.length){
-   try{
-    const cacheSnap=await getDocsFromCache(collection(db,'stockistTransactions'));
-    rows=cacheSnap.docs.map(d=>({id:d.id,...d.data()}));
-    if(rows.length)source='या मोबाइलच्या Firestore स्थानिक कॅश';
-   }catch(cacheError){
-    status.textContent='सर्व्हरवर 0 नोंदी आणि या मोबाइलच्या कॅशमधूनही नोंदी वाचता आल्या नाहीत ('+(cacheError.code||cacheError.message)+'). डेटा बदललेला नाही. जुना फोन/ब्राउझर डेटा पुसू नका.';
-    return;
-   }
-  }
-  if(!rows.length){status.textContent='सर्व्हरवर 0 आणि या मोबाइलच्या Firestore कॅशमध्येही 0 स्टॉकिस्ट नोंदी मिळाल्या. कोणताही डेटा बदललेला नाही. दुसऱ्या जुन्या फोन/ब्राउझर किंवा Firebase प्रोजेक्टची तपासणी आवश्यक आहे.';return}
-  rows.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-  const counts={purchase:0,payment:0,opening:0,other:0};
-  for(const row of rows)counts[counts[row.type]!==undefined?row.type:'other']++;
-  const payload={exportedAt:new Date().toISOString(),source,count:rows.length,counts,rows};
-  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob),link=document.createElement('a');
-  link.href=url;link.download='Vighnaharta_Stockist_'+(source.includes('कॅश')?'LocalCache_':'Server_')+new Date().toISOString().slice(0,10)+'.json';link.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1500);
-  const dates=rows.map(x=>x.date).filter(Boolean).sort();
-  status.textContent=source+' मधून '+rows.length+' नोंदी मिळाल्या · खरेदी '+counts.purchase+' · पेमेंट '+counts.payment+' · मागील बाकी '+counts.opening+' · तारीख '+(dates[0]||'—')+' ते '+(dates.at(-1)||'—')+'. JSON बॅकअप डाउनलोड झाला. Restore/नावबदल केलेला नाही.';
+  const serverSnap=await getDocsFromServer(collection(db,'stockistTransactions'));
+  if(user!==session||!owner)throw new Error('लॉगिन बदलले. रिपोर्ट तयार केला नाही; पुन्हा Owner म्हणून लॉगिन करा.');
+  const serverRows=serverSnap.docs.map(d=>({id:d.id,...d.data()}));
+  const summarize=rows=>{
+   const counts={purchase:0,payment:0,opening:0,other:0};
+   for(const row of rows)counts[counts[row.type]!==undefined?row.type:'other']++;
+   const dates=rows.map(row=>row.date).filter(Boolean).sort();
+   return {count:rows.length,counts,from:dates[0]||null,to:dates.at(-1)||null};
+  };
+  const payload={reportType:'READ_ONLY_STOCKIST_DIAGNOSTIC',exportedAt:new Date().toISOString(),collection:'stockistTransactions',server:summarize(serverRows),localCache:summarize(cacheRows),cacheStatus,serverRows,localCacheRows:cacheRows,note:'Read-only report. Cache contains only data available on this device and is not a full historical backup. No records were created, updated, deleted, or restored.'};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download='Vighnaharta_Stockist_ReadOnly_'+new Date().toISOString().slice(0,10)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  status.textContent='सर्व्हर: '+serverRows.length+' नोंदी ('+(payload.server.from||'—')+' ते '+(payload.server.to||'—')+') · स्थानिक कॅश: '+cacheRows.length+' नोंदी · कॅश: '+cacheStatus+'. JSON रिपोर्ट डाउनलोड झाला. कोणताही डेटा बदललेला नाही.';
  }catch(error){status.textContent='तपासणी अयशस्वी: '+(error.code||error.message||String(error));}
  finally{button.disabled=false}
 };
