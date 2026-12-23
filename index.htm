@@ -3649,10 +3649,10 @@ el('main-server-backup').onclick=async()=>{
  button.disabled=true;status.textContent='प्रथम स्थानिक कॅश, नंतर Firebase सर्व्हर वाचत आहे…';
  try{
   let cacheRows=[],cacheStatus='कॅश वाचता आली नाही',serverRows=[],serverStatus='सर्व्हर वाचता आला नाही';
-  try{const snap=await getDocsFromCache(collection(db,'transactions'));cacheRows=snap.docs.map(d=>({...d.data(),id:d.id});cacheStatus='वाचली (या डिव्हाइसवर उपलब्ध असलेलीच नोंद)';}
+  try{const snap=await getDocsFromCache(collection(db,'transactions'));cacheRows=snap.docs.map(d=>({...d.data(),id:d.id}));cacheStatus='वाचली (या डिव्हाइसवर उपलब्ध असलेलीच नोंद)';}
   catch(e){cacheStatus='उपलब्ध नाही ('+(e.code||e.message)+')';}
   if(user?.uid!==sessionUid||!owner)throw new Error('लॉगिन बदलले. पुन्हा Owner म्हणून लॉगिन करा.');
-  try{const snap=await getDocsFromServer(collection(db,'transactions'));serverRows=snap.docs.map(d=>({...d.data(),id:d.id});serverStatus='यशस्वी';}
+  try{const snap=await getDocsFromServer(collection(db,'transactions'));serverRows=snap.docs.map(d=>({...d.data(),id:d.id}));serverStatus='यशस्वी';}
   catch(e){serverStatus='अयशस्वी ('+(e.code||e.message)+')';}
   if(user?.uid!==sessionUid||!owner)throw new Error('लॉगिन बदलले. रिपोर्ट तयार केला नाही; पुन्हा Owner म्हणून लॉगिन करा.');
   const summarize=rows=>{const counts={income:0,expense:0,other:0};for(const r of rows)counts[counts[r.type]!==undefined?r.type:'other']++;const dates=rows.map(r=>r.date).filter(Boolean).sort();return {count:rows.length,counts,from:dates[0]||null,to:dates.at(-1)||null};};
@@ -3670,10 +3670,10 @@ el('stock-server-backup').onclick=async()=>{
  button.disabled=true;status.textContent='प्रथम स्थानिक कॅश, नंतर Firebase सर्व्हर तपासत आहे…';
  try{
   let cacheRows=[],cacheStatus='कॅश वाचता आली नाही',serverRows=[],serverStatus='सर्व्हर वाचता आला नाही';
-  try{const snap=await getDocsFromCache(collection(db,'stockistTransactions'));cacheRows=snap.docs.map(d=>({...d.data(),id:d.id});cacheStatus='वाचली (या डिव्हाइसवर उपलब्ध असलेलीच नोंद)';}
+  try{const snap=await getDocsFromCache(collection(db,'stockistTransactions'));cacheRows=snap.docs.map(d=>({...d.data(),id:d.id}));cacheStatus='वाचली (या डिव्हाइसवर उपलब्ध असलेलीच नोंद)';}
   catch(e){cacheStatus='उपलब्ध नाही ('+(e.code||e.message)+')';}
   if(user?.uid!==sessionUid||!owner)throw new Error('लॉगिन बदलले. पुन्हा Owner म्हणून लॉगिन करा.');
-  try{const snap=await getDocsFromServer(collection(db,'stockistTransactions'));serverRows=snap.docs.map(d=>({...d.data(),id:d.id});serverStatus='यशस्वी';}
+  try{const snap=await getDocsFromServer(collection(db,'stockistTransactions'));serverRows=snap.docs.map(d=>({...d.data(),id:d.id}));serverStatus='यशस्वी';}
   catch(e){serverStatus='अयशस्वी ('+(e.code||e.message)+')';}
   if(user?.uid!==sessionUid||!owner)throw new Error('लॉगिन बदलले. रिपोर्ट तयार केला नाही; पुन्हा Owner म्हणून लॉगिन करा.');
   const summarize=rows=>{const counts={purchase:0,payment:0,opening:0,other:0};for(const row of rows)counts[counts[row.type]!==undefined?row.type:'other']++;const dates=rows.map(row=>row.date).filter(Boolean).sort();return {count:rows.length,counts,from:dates[0]||null,to:dates.at(-1)||null};};
