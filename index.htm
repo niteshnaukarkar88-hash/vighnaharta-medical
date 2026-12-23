@@ -1984,6 +1984,7 @@ body{background:#edf6ef!important}
 <summary>कर्मचाऱ्याचे लॉगिन तयार करा</summary>
 <form id="staff-provision-form" class="ledger-form">
  <label>कर्मचाऱ्याचे नाव<input name="name" required maxlength="80" autocomplete="off"></label>
+ <label>कर्मचारी Role<select name="role" required><option value="attendanceOnly">फक्त हजेरी (Attendance Only)</option><option value="ledgerStaff">लेजर + स्टॉकिस्ट + BillScan (Ledger Staff)</option></select></label>
  <button type="submit">लॉगिन तयार करा</button>
 </form>
 <p id="staff-provision-status" role="status"></p>
@@ -4453,10 +4454,11 @@ function attendanceLoginEmail(value){
 el('login-email').type='text';
 el('login-email').inputMode='email';
 document.querySelector('label[for="login-email"]').textContent='ईमेल किंवा स्टाफ ID';
-let provisionedStaffId='';
+let provisionedStaffId='', provisionedStaffRole='attendanceOnly';
 el('staff-provision-share').onclick=async()=>{
  if(!owner||!user||!provisionedStaffId)return;
- const message='स्टाफ ID: '+provisionedStaffId+'\nहजेरी: '+staffAttendanceLink;
+ const accessText=provisionedStaffRole==='ledgerStaff'?'ॲप लॉगिन: '+new URL('index.htm',location.href).href:'हजेरी: '+staffAttendanceLink;
+ const message='स्टाफ ID: '+provisionedStaffId+'\n'+accessText;
  try{
   if(navigator.share)await navigator.share({text:message});
   else await navigator.clipboard.writeText(message);
@@ -4470,7 +4472,8 @@ el('staff-provision-form').onsubmit=async event=>{
  const form=event.currentTarget, button=form.querySelector('button'), status=el('staff-provision-status');
  if(button.disabled)return;
  const name=form.elements.namedItem('name').value.trim();
- if(!name||name.length>80)return;
+ const role=form.elements.namedItem('role').value;
+ if(!name||name.length>80||!['attendanceOnly','ledgerStaff'].includes(role))return;
  const ownerId=user.uid;
  const makeRandom=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
  const username='staff-'+makeRandom().slice(0,16), password=makeRandom();
@@ -4485,10 +4488,11 @@ el('staff-provision-form').onsubmit=async event=>{
   ({user:account}=await createUserWithEmailAndPassword(secondaryAuth,attendanceLoginEmail(username),password));
   if(!owner||user?.uid!==ownerId)throw new Error('मालकाचे सत्र संपले.');
   granting=true;
-  await setDoc(doc(db,'authorizedStaff',account.uid),{name,username,role:'attendanceOnly'});
+  await setDoc(doc(db,'authorizedStaff',account.uid),{name,username,role});
   if(!owner||user?.uid!==ownerId)return;
   provisionedStaffId=username;
-  status.textContent='स्टाफ ID '+username+' · सुरुवातीचा पासवर्ड '+password;
+  provisionedStaffRole=role;
+  status.textContent='स्टाफ ID '+username+' · Role: '+(role==='ledgerStaff'?'Ledger Staff':'Attendance Only')+' · सुरुवातीचा पासवर्ड '+password;
   el('staff-provision-share').hidden=false;
   form.reset();
  }catch(error){
