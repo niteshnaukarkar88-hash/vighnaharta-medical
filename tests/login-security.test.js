@@ -10,7 +10,7 @@ test("Staff authorization is fetched from Firestore server, not cache", () => {
 });
 
 test("Explicit non-active staff status is rejected during login", () => {
-  assert.match(source, /staffData\.status!=null&&staffData\.status!=='active'/);
+  assert.match(source, /staffData\?\.status!=null&&staffData\.status!=='active'/);
 });
 
 test("Existing staff session listens for authorization document changes", () => {
