@@ -10,6 +10,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'tests/**'
+      - 'index.htm'
       - '.github/workflows/firestore-rules-tests.yml'
   pull_request:
     branches:
