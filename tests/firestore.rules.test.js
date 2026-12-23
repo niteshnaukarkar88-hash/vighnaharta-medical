@@ -1,0 +1,106 @@
+const fs = require("node:fs");
+const path = require("node:path");
+const { before, after, beforeEach, test } = require("node:test");
+const {
+  initializeTestEnvironment,
+  assertSucceeds,
+  assertFails,
+} = require("@firebase/rules-unit-testing");
+const { doc, getDoc, setDoc, deleteDoc, writeBatch } = require("firebase/firestore");
+
+const PROJECT_ID = "vighnaharta-medical-rules-test";
+const OWNER_UID = "daFV9pOYYqMs3C9APuPtGiOZvhD2";
+let env;
+
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: PROJECT_ID,
+    firestore: {
+      rules: fs.readFileSync(path.join(__dirname, "..", "firestore.rules.draft"), "utf8"),
+    },
+  });
+});
+
+after(async () => {
+  await env.cleanup();
+});
+
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, "authorizedStaff/ledger-1"), { role: "ledgerStaff" });
+    await setDoc(doc(db, "authorizedStaff/attendance-1"), { role: "attendanceOnly" });
+    await setDoc(doc(db, "authorizedStaff/legacy-1"), { name: "Legacy staff" });
+    await setDoc(doc(db, "transactions/old-record"), { amount: 100, date: "2026-12-01" });
+  });
+});
+
+const ownerDb = () => env.authenticatedContext(OWNER_UID).firestore();
+const ledgerDb = () => env.authenticatedContext("ledger-1").firestore();
+const attendanceDb = () => env.authenticatedContext("attendance-1").firestore();
+const legacyDb = () => env.authenticatedContext("legacy-1").firestore();
+const strangerDb = () => env.unauthenticatedContext().firestore();
+
+test("Owner has full ledger access", async () => {
+  const db = ownerDb();
+  await assertSucceeds(getDoc(doc(db, "transactions/old-record")));
+  await assertSucceeds(setDoc(doc(db, "transactions/owner-new"), { amount: 10 }));
+  await assertSucceeds(setDoc(doc(db, "transactions/owner-new"), { amount: 20 }));
+  await assertSucceeds(deleteDoc(doc(db, "transactions/owner-new")));
+});
+
+test("Ledger Staff can read historical records without createdBy", async () => {
+  await assertSucceeds(getDoc(doc(ledgerDb(), "transactions/old-record")));
+});
+
+test("Ledger Staff can create only with their own createdBy", async () => {
+  const db = ledgerDb();
+  await assertSucceeds(setDoc(doc(db, "transactions/staff-new"), { amount: 25, createdBy: "ledger-1" }));
+  await assertFails(setDoc(doc(db, "transactions/wrong-owner"), { amount: 25, createdBy: "someone-else" }));
+});
+
+test("Ledger Staff cannot edit or delete existing records", async () => {
+  const db = ledgerDb();
+  await assertFails(setDoc(doc(db, "transactions/old-record"), { amount: 999, createdBy: "ledger-1" }));
+  await assertFails(deleteDoc(doc(db, "transactions/old-record")));
+});
+
+test("Ledger Staff can read and create stockist and scan records", async () => {
+  const db = ledgerDb();
+  await assertSucceeds(getDoc(doc(db, "stockistTransactions/missing")));
+  await assertSucceeds(setDoc(doc(db, "stockistTransactions/new"), { amount: 30, createdBy: "ledger-1" }));
+  await assertSucceeds(getDoc(doc(db, "scanBills/missing")));
+  await assertSucceeds(setDoc(doc(db, "scanBills/new"), { total: 30, createdBy: "ledger-1" }));
+});
+
+test("Attendance-only and legacy staff cannot access ledger collections", async () => {
+  for (const db of [attendanceDb(), legacyDb()]) {
+    await assertFails(getDoc(doc(db, "transactions/old-record")));
+    await assertFails(setDoc(doc(db, "transactions/no-access"), { createdBy: "attendance-1" }));
+    await assertFails(getDoc(doc(db, "stockistTransactions/x")));
+    await assertFails(getDoc(doc(db, "scanBills/x")));
+  }
+});
+
+test("Staff cannot access salary and attendance account records", async () => {
+  const db = ledgerDb();
+  await assertFails(getDoc(doc(db, "attendanceAccounts/ledger-1/salaryPayments/x")));
+  await assertFails(getDoc(doc(db, "attendanceAccounts/ledger-1/records/x")));
+});
+
+test("Unauthorized user cannot access ledger data", async () => {
+  await assertFails(getDoc(doc(strangerDb(), "transactions/old-record")));
+});
+
+test("BillScan batch is atomic when a linked ledger write is denied", async () => {
+  const db = attendanceDb();
+  const batch = writeBatch(db);
+  batch.set(doc(db, "scanBills/atomic-test"), { total: 50, createdBy: "attendance-1" });
+  batch.set(doc(db, "transactions/atomic-test"), { amount: 50, createdBy: "attendance-1" });
+  await assertFails(batch.commit());
+  await env.withSecurityRulesDisabled(async (context) => {
+    const snap = await getDoc(doc(context.firestore(), "scanBills/atomic-test"));
+    if (snap.exists()) throw new Error("Atomicity failure: scan bill unexpectedly persisted");
+  });
+});
