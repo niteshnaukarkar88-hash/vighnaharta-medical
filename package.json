@@ -1,0 +1,14 @@
+{
+  "name": "vighnaharta-medical-rules-tests",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Local-only Firestore Rules tests for Vighnaharta Medical",
+  "scripts": {
+    "test:rules": "firebase emulators:exec --only firestore \"node --test tests/firestore.rules.test.js\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.0.0",
+    "firebase-tools": "^13.29.2"
+  }
+}
