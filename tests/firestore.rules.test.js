@@ -6,7 +6,7 @@ const {
   assertSucceeds,
   assertFails,
 } = require("@firebase/rules-unit-testing");
-const { doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp } = require("firebase/firestore");
+const { doc, collection, getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp } = require("firebase/firestore");
 
 const PROJECT_ID = "vighnaharta-medical-rules-test";
 const OWNER_UID = "daFV9pOYYqMs3C9APuPtGiOZvhD2";
@@ -187,7 +187,7 @@ test("Staff can read only their own staff authorization record", async () => {
   await assertSucceeds(getDoc(doc(ledgerDb(), "authorizedStaff/ledger-1")));
   await assertFails(getDoc(doc(ledgerDb(), "authorizedStaff/attendance-1")));
   await assertFails(getDoc(doc(ledgerDb(), "authorizedStaff/legacy-1")));
-  await assertFails(getDoc(doc(ledgerDb(), "authorizedStaff")));
+  await assertFails(getDocs(collection(ledgerDb(), "authorizedStaff")));
   await assertFails(getDoc(doc(attendanceDb(), "authorizedStaff/ledger-1")));
 });
 
