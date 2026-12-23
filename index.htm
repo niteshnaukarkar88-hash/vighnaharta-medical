@@ -1676,6 +1676,7 @@ body{background:#edf6ef!important}
   <a id="nav-finance" class="hidden" href="#combined-finance"><span class="nav-icon" aria-hidden="true">▥</span>एकत्र मासिक हिशोब</a>
   <a href="#ledger-panel"><span class="nav-icon" aria-hidden="true">⇄</span>जमा–खर्च</a>
   <a href="#stock-summary"><span class="nav-icon" aria-hidden="true">▦</span>स्टॉकिस्ट</a>
+  <a id="nav-billscan" href="#bill-scanner-panel"><span class="nav-icon" aria-hidden="true">▧</span>बिल स्कॅनर</a>
   <a id="nav-self-attendance" class="hidden" href="#self-attendance">माझी हजेरी</a>
   <a id="nav-attendance" class="hidden" href="#attendance-panel"><span class="nav-icon" aria-hidden="true">◷</span>हजेरी व पगार</a>
   <a href="#period-report"><span class="nav-icon" aria-hidden="true">▤</span>मासिक व वार्षिक रिपोर्ट</a>
@@ -5391,13 +5392,50 @@ labelCompactNav();
 labelDashboardActions();
 window.addEventListener('ledger-language-change', labelCompactNav);
 window.addEventListener('ledger-language-change', labelDashboardActions);
+function staffAllowedSections(){
+  if(owner && !attendanceOnlyLink)return null;
+  if(ledgerStaff && !attendanceOnlyLink)return new Set(['dashboard-panel','ledger-panel','stock-panel','bill-scanner-panel']);
+  return new Set(['self-attendance']);
+}
+function applyStaffWorkspaceAccess(){
+  const allowed=staffAllowedSections();
+  document.body.dataset.ledgerStaff=String(!!ledgerStaff&&!owner&&!attendanceOnlyLink);
+  document.body.dataset.attendanceOnly=String(!owner&&!ledgerStaff||attendanceOnlyLink);
+  for(const link of workspaceNavLinks){
+    const id=link.hash==='#stock-summary'?'stock-panel':link.hash.slice(1);
+    link.hidden=!!allowed&&!allowed.has(id);
+  }
+  const scanLink=el('nav-billscan');
+  if(scanLink)scanLink.hidden=!!allowed&&!allowed.has('bill-scanner-panel');
+  const attendanceLink=el('nav-attendance');
+  if(attendanceLink)attendanceLink.hidden=!!allowed;
+  const selfLink=el('nav-self-attendance');
+  if(selfLink)selfLink.hidden=!!allowed&&!allowed.has('self-attendance');
+  for(const link of compactLinks){
+    const id=link.hash==='#stock-summary'?'stock-panel':link.hash.slice(1);
+    link.hidden=!!allowed&&!allowed.has(id);
+  }
+  if(allowed){
+    const att=el('compact-attendance');
+    if(ledgerStaff&&!owner&&!attendanceOnlyLink){
+      att.href='#bill-scanner-panel';att.setAttribute('aria-label','बिल स्कॅनर');
+      const label=att.querySelector('[data-compact-label]');if(label)label.textContent='बिल स्कॅन';
+      att.hidden=false;
+    }else if(att){att.href='#self-attendance';att.hidden=!allowed.has('self-attendance');}
+  }
+}
 function navigateWorkspace(scroll = false) {
   if (!user) return;
+  applyStaffWorkspaceAccess();
   const fragment = location.hash.slice(1);
   const target = el(fragment);
   let section = target?.closest('.workspace>section');
   if (section?.classList.contains('hidden')) section = null;
-  const selected = !owner || attendanceOnlyLink ? 'self-attendance' : section?.id ?? 'dashboard-panel';
+  const allowed=staffAllowedSections();
+  let selected=section?.id ?? 'dashboard-panel';
+  if(attendanceOnlyLink||(!owner&&!ledgerStaff))selected='self-attendance';
+  else if(allowed&&!allowed.has(selected))selected='ledger-panel';
+  if(allowed&&selected==='stock-summary')selected='stock-panel';
   const activePage=selected==='stock-panel'?'stock-summary':selected;
   for (const link of workspaceNavLinks) {
     if (link.hash === '#' + activePage) {
@@ -6521,7 +6559,7 @@ scanEl('scan-register-link').addEventListener('click',event=>{
 
 
 onAuthStateChanged(auth,async u=>{try{clearSubs();provisionedStaffId='';el('staff-provision-status').textContent='';el('staff-provision-share').hidden=true;document.body.dataset.signedIn='false';historyPages.clear();resetAttendanceCloud();financeReset();user=null;owner=false;staffRole='none';ledgerStaff=false;document.body.dataset.attendanceOnly=String(attendanceOnlyLink);clearShiftRequest();stopAttendanceCamera(true);el('self-attendance-send').disabled=true;el('self-attendance-shift').value='';setSelfAttendanceStatus('');el('self-attendance-form').reset();el('self-attendance-form').hidden=true;el('self-attendance-state').textContent='';el('self-attendance').classList.add('hidden');el('nav-self-attendance').classList.add('hidden');el('attendance-request-list').replaceChildren();el('attendance-request-state').textContent='';showAttendance(false);reportSources.clear();currentReport=null;reportPanel.open=false;el('report-content').replaceChildren();el('report-state').textContent='';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');cloudMain=[];cloudStock=[];resetStockistNames=[];resetAttendanceKeys=new Set();
- el('ledger-reset').classList.add('hidden');el('ledger-reset-status').textContent='';clearResetReview();renamePanel.open=false;el('stock-rename-form').reset();renameStatus.textContent='';localizedSnapshots.clear();localizedMessages.delete('cm-list');localizedMessages.delete('cs-list');localMessage('sync-state','Cloud कनेक्शन तपासत आहे…');updateDashboard();el('cm-list').replaceChildren();el('cs-list').replaceChildren();drawWorkspaceTrend('loading');if(!u)return;localMessage('login-error','खाते तपासत आहे…');let authStage='Owner/Staff ओळख';try{owner=u.uid===ownerUID;let staff=owner,staffData=null;if(owner){staffRole='owner';ledgerStaff=false;}else{const staffCheck=await Promise.race([getDoc(doc(db,'authorizedStaff',u.uid)),new Promise((_,reject)=>setTimeout(()=>reject(Object.assign(new Error('Firestore permission check timed out after 12 seconds.'),{code:'firestore/permission-check-timeout'})),12000))]);staff=staffCheck.exists();staffData=staff?staffCheck.data():null;staffRole=staff?(staffData?.role==='ledgerStaff'?'ledgerStaff':'attendanceOnly'):'none';ledgerStaff=staffRole==='ledgerStaff';}if(!staff){localMessage('login-error','या खात्याला प्रवेश परवानगी नाही.');await signOut(auth);return}if(owner&&attendanceOnlyLink){localMessage('login-error','या लिंकवर कर्मचाऱ्याच्या खात्याने लॉगिन करा.');await signOut(auth);return}authStage='डॅशबोर्ड सुरू करणे';user=u;el('stock-server-backup').hidden=!owner;document.body.dataset.attendanceOnly=String(!owner);renderStockRename();document.body.dataset.signedIn='true';el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');renderCloudIdentity();showAttendance(owner);if(owner){watchResetSettings();watchProfitStocks();watchAttendance();watchSalaryPayments();watchAttendanceRequests();watch('transactions');watch('stockistTransactions');}else openSelfAttendance();navigateWorkspace(true);localMessage('login-error','')}catch(e){localMessage('login-error','लॉगिननंतर अडथळा — '+authStage+': ',e.code||e.message)}}catch(outerError){console.error('Auth callback initialization failed',outerError);try{document.body.dataset.signedIn='false';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');localMessage('login-error','लॉगिननंतर प्रारंभिक अडथळा: ',outerError?.code||outerError?.message||String(outerError));}catch(reportError){console.error('Could not display auth callback error',reportError);}}});
+ el('ledger-reset').classList.add('hidden');el('ledger-reset-status').textContent='';clearResetReview();renamePanel.open=false;el('stock-rename-form').reset();renameStatus.textContent='';localizedSnapshots.clear();localizedMessages.delete('cm-list');localizedMessages.delete('cs-list');localMessage('sync-state','Cloud कनेक्शन तपासत आहे…');updateDashboard();el('cm-list').replaceChildren();el('cs-list').replaceChildren();drawWorkspaceTrend('loading');if(!u)return;localMessage('login-error','खाते तपासत आहे…');let authStage='Owner/Staff ओळख';try{owner=u.uid===ownerUID;let staff=owner,staffData=null;if(owner){staffRole='owner';ledgerStaff=false;}else{const staffCheck=await Promise.race([getDoc(doc(db,'authorizedStaff',u.uid)),new Promise((_,reject)=>setTimeout(()=>reject(Object.assign(new Error('Firestore permission check timed out after 12 seconds.'),{code:'firestore/permission-check-timeout'})),12000))]);staff=staffCheck.exists();staffData=staff?staffCheck.data():null;staffRole=staff?(staffData?.role==='ledgerStaff'?'ledgerStaff':'attendanceOnly'):'none';ledgerStaff=staffRole==='ledgerStaff';}if(!staff){localMessage('login-error','या खात्याला प्रवेश परवानगी नाही.');await signOut(auth);return}if(owner&&attendanceOnlyLink){localMessage('login-error','या लिंकवर कर्मचाऱ्याच्या खात्याने लॉगिन करा.');await signOut(auth);return}authStage='डॅशबोर्ड सुरू करणे';user=u;el('stock-server-backup').hidden=!owner;document.body.dataset.attendanceOnly=String(!owner);renderStockRename();document.body.dataset.signedIn='true';el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');renderCloudIdentity();applyStaffWorkspaceAccess();showAttendance(owner);if(owner){watchResetSettings();watchProfitStocks();watchAttendance();watchSalaryPayments();watchAttendanceRequests();watch('transactions');watch('stockistTransactions');}else if(!ledgerStaff)openSelfAttendance();navigateWorkspace(true);localMessage('login-error','')}catch(e){localMessage('login-error','लॉगिननंतर अडथळा — '+authStage+': ',e.code||e.message)}}catch(outerError){console.error('Auth callback initialization failed',outerError);try{document.body.dataset.signedIn='false';el('cloud-panel').classList.add('hidden');el('login-panel').classList.remove('hidden');localMessage('login-error','लॉगिननंतर प्रारंभिक अडथळा: ',outerError?.code||outerError?.message||String(outerError));}catch(reportError){console.error('Could not display auth callback error',reportError);}}});
 function saveLedgerEntry(collectionName,edit,data,uid){
  const ref=edit?doc(db,collectionName,edit):doc(collection(db,collectionName));
  return setDoc(ref,{...data,...(edit?{}:{createdBy:uid}),updatedBy:uid,updatedAt:serverTimestamp()},{merge:!!edit});
@@ -6884,6 +6922,7 @@ $('vh-code-clear').onclick=()=>{$('vh-code-value').value='';setStatus('साफ
 <style>
 body[data-attendance-only="true"] :is(#app-nav,#compact-nav,#view-fab,.sync-details,#vh-advanced-open,#vh-multi-launch,#vh-code-launch) { display:none!important; }
 body[data-attendance-only="true"] #cloud-panel { grid-template-columns:minmax(0,1fr); max-width:640px; margin-inline:auto; }
+body[data-ledger-staff="true"] #nav-attendance,body[data-ledger-staff="true"] #nav-self-attendance { display:none!important; }
 </style>
 <style id="medical-color-themes">
 @import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap");
