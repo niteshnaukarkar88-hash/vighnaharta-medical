@@ -6,7 +6,7 @@ const {
   assertSucceeds,
   assertFails,
 } = require("@firebase/rules-unit-testing");
-const { doc, getDoc, setDoc, deleteDoc, writeBatch } = require("firebase/firestore");
+const { doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp } = require("firebase/firestore");
 
 const PROJECT_ID = "vighnaharta-medical-rules-test";
 const OWNER_UID = "daFV9pOYYqMs3C9APuPtGiOZvhD2";
@@ -103,4 +103,77 @@ test("BillScan batch is atomic when a linked ledger write is denied", async () =
     const snap = await getDoc(doc(context.firestore(), "scanBills/atomic-test"));
     if (snap.exists()) throw new Error("Atomicity failure: scan bill unexpectedly persisted");
   });
+});
+
+
+function attendanceRequest(uid, date = "2026-12-23", shift = "morning", extra = {}) {
+  return {
+    uid, date, shift, value: "absent", photo: "",
+    review: "pending", submittedAt: serverTimestamp(), ...extra,
+  };
+}
+
+test("Attendance-only staff can create and read only their own valid attendance request", async () => {
+  const db = attendanceDb();
+  const id = "attendance-1_2026-12-23_morning";
+  await assertSucceeds(setDoc(doc(db, `attendanceRequests/${id}`), attendanceRequest("attendance-1")));
+  await assertSucceeds(getDoc(doc(db, `attendanceRequests/${id}`)));
+  await assertFails(getDoc(doc(db, "attendanceRequests/another-user_2026-12-23_morning")));
+});
+
+test("Attendance staff cannot create requests for another UID or add unexpected fields", async () => {
+  const db = attendanceDb();
+  await assertFails(setDoc(
+    doc(db, "attendanceRequests/another-user_2026-12-23_morning"),
+    attendanceRequest("another-user")
+  ));
+  await assertFails(setDoc(
+    doc(db, "attendanceRequests/attendance-1_2026-12-23_evening"),
+    attendanceRequest("attendance-1", "2026-12-23", "evening", { admin: true })
+  ));
+});
+
+test("Ledger Staff and legacy staff cannot access attendance requests", async () => {
+  for (const db of [ledgerDb(), legacyDb()]) {
+    await assertFails(getDoc(doc(db, "attendanceRequests/attendance-1_2026-12-23_morning")));
+    await assertFails(setDoc(
+      doc(db, "attendanceRequests/not-allowed_2026-12-23_morning"),
+      attendanceRequest(db === ledgerDb() ? "ledger-1" : "legacy-1")
+    ));
+  }
+});
+
+test("Only Owner can approve a pending attendance request with the restricted fields", async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(
+      doc(context.firestore(), "attendanceRequests/attendance-1_2026-12-23_morning"),
+      {
+        uid: "attendance-1", date: "2026-12-23", shift: "morning",
+        value: "absent", photo: "", review: "pending",
+        submittedAt: new Date(),
+      }
+    );
+  });
+  const path = "attendanceRequests/attendance-1_2026-12-23_morning";
+  await assertFails(updateDoc(doc(attendanceDb(), path), {
+    review: "approved", reviewedAt: serverTimestamp(),
+  }));
+  await assertFails(updateDoc(doc(ledgerDb(), path), {
+    review: "approved", reviewedAt: serverTimestamp(),
+  }));
+  await assertFails(updateDoc(doc(ownerDb(), path), {
+    review: "approved", reviewedAt: serverTimestamp(), uid: "changed",
+  }));
+  await assertSucceeds(updateDoc(doc(ownerDb(), path), {
+    review: "approved", reviewedAt: serverTimestamp(),
+  }));
+});
+
+test("Only Owner can write attendance account records", async () => {
+  await assertFails(setDoc(doc(attendanceDb(), "attendanceAccounts/attendance-1/records/shift"), {
+    key: "shift", value: "present",
+  }));
+  await assertSucceeds(setDoc(doc(ownerDb(), "attendanceAccounts/attendance-1/records/shift"), {
+    key: "shift", value: "present",
+  }));
 });
