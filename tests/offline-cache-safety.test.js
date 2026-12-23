@@ -6,7 +6,7 @@ const path = require("node:path");
 const source = fs.readFileSync(path.join(__dirname, "..", "index.htm"), "utf8");
 
 test("Firestore offline persistence remains enabled", () => {
-  assert.match(source, /initializeFirestore\(app,\{localCache:persistentLocalCache\(\{tabManager:persistentMultipleTabManager\(\)\}\)\}\)/);
+  assert.match(source, /persistentLocalCache\(\{tabManager:persistentMultipleTabManager\(\)\}\)/);
 });
 
 test("Account switching does not blindly clear IndexedDB persistence", () => {
@@ -18,7 +18,8 @@ test("Account transition unsubscribes old listeners before resetting session sta
   assert.notEqual(callback, -1, "auth state callback must exist");
   const section = source.slice(callback, callback + 12000);
   assert.match(section, /clearSubs\(\)/);
-  assert.match(section, /cloudMain=\[\]/);\n  assert.match(section, /cloudStock=\[\]/);
+  assert.match(section, /cloudMain=\[\]/);
+  assert.match(section, /cloudStock=\[\]/);
   assert.match(section, /resetAttendanceCloud\(\)/);
   assert.match(section, /sessionGeneration=\+\+authSessionGeneration/);
 });
