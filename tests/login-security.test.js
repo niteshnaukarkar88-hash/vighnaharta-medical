@@ -30,6 +30,6 @@ test("Account changes clear in-memory ledger state before applying the next sess
 });
 
 test("Attendance local-storage keys are namespaced by the signed-in UID", () => {
-  assert.match(source, /\['vighnaharta-attendance-v1',user\.uid,kind/);
+  assert.match(source, /\['vighnaharta-attendance-v1',\s*user\.uid,\s*kind/);
   assert.ok(source.includes("const prefix=['vighnaharta-attendance-v1',uid,''].join(':')"));
 });
