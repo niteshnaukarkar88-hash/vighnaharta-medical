@@ -24,7 +24,7 @@ test("Owner login path is kept separate from staff status checks", () => {
 });
 
 test("Account changes clear in-memory ledger state before applying the next session", () => {
-  assert.match(source, /onAuthStateChanged\(auth,async u=>\{try\{clearSubs\(\);/);
+  assert.match(source, /onAuthStateChanged\(auth,async u=>\{const sessionGeneration=\+\+authSessionGeneration;try\{clearSubs\(\);/);
   assert.match(source, /cloudMain=\[\],cloudStock=\[\]/);
   assert.match(source, /user=null;owner=false;staffRole='none';ledgerStaff=false;/);
 });
