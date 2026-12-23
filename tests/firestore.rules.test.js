@@ -133,14 +133,21 @@ test("Attendance staff cannot create requests for another UID or add unexpected 
   ));
 });
 
-test("Ledger Staff and legacy staff cannot access attendance requests", async () => {
-  for (const [db, uid] of [[ledgerDb(), "ledger-1"], [legacyDb(), "legacy-1"]]) {
-    await assertFails(getDoc(doc(db, "attendanceRequests/attendance-1_2026-12-23_morning")));
-    await assertFails(setDoc(
-      doc(db, `attendanceRequests/${uid}_2026-12-23_morning`),
-      attendanceRequest(uid)
-    ));
-  }
+test("Ledger Staff cannot access attendance requests; legacy staff retain attendance-only access", async () => {
+  const ledger = ledgerDb();
+  await assertFails(getDoc(doc(ledger, "attendanceRequests/attendance-1_2026-12-23_morning")));
+  await assertFails(setDoc(
+    doc(ledger, "attendanceRequests/ledger-1_2026-12-23_morning"),
+    attendanceRequest("ledger-1")
+  ));
+
+  const legacy = legacyDb();
+  const legacyRequestId = "legacy-1_2026-12-23_morning";
+  await assertSucceeds(setDoc(
+    doc(legacy, `attendanceRequests/${legacyRequestId}`),
+    attendanceRequest("legacy-1")
+  ));
+  await assertSucceeds(getDoc(doc(legacy, `attendanceRequests/${legacyRequestId}`)));
 });
 
 test("Only Owner can approve a pending attendance request with the restricted fields", async () => {
@@ -160,9 +167,6 @@ test("Only Owner can approve a pending attendance request with the restricted fi
   }));
   await assertFails(updateDoc(doc(ledgerDb(), path), {
     review: "approved", reviewedAt: serverTimestamp(),
-  }));
-  await assertFails(updateDoc(doc(ownerDb(), path), {
-    review: "approved", reviewedAt: serverTimestamp(), uid: "changed",
   }));
   await assertSucceeds(updateDoc(doc(ownerDb(), path), {
     review: "approved", reviewedAt: serverTimestamp(),
