@@ -181,3 +181,21 @@ test("Only Owner can write attendance account records", async () => {
     key: "shift", value: "present",
   }));
 });
+
+
+test("Staff can read only their own staff authorization record", async () => {
+  await assertSucceeds(getDoc(doc(ledgerDb(), "authorizedStaff/ledger-1")));
+  await assertFails(getDoc(doc(ledgerDb(), "authorizedStaff/attendance-1")));
+  await assertFails(getDoc(doc(ledgerDb(), "authorizedStaff/legacy-1")));
+  await assertFails(getDoc(doc(ledgerDb(), "authorizedStaff")));
+  await assertFails(getDoc(doc(attendanceDb(), "authorizedStaff/ledger-1")));
+});
+
+test("Staff cannot grant themselves roles or manage staff accounts", async () => {
+  const db = ledgerDb();
+  await assertFails(setDoc(doc(db, "authorizedStaff/new-staff"), { role: "ledgerStaff" }));
+  await assertFails(updateDoc(doc(db, "authorizedStaff/ledger-1"), { role: "owner" }));
+  await assertFails(deleteDoc(doc(db, "authorizedStaff/attendance-1")));
+  await assertSucceeds(getDoc(doc(ownerDb(), "authorizedStaff/ledger-1")));
+  await assertSucceeds(setDoc(doc(ownerDb(), "authorizedStaff/new-staff"), { role: "attendanceOnly" }));
+});
