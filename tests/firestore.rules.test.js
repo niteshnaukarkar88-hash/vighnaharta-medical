@@ -134,11 +134,11 @@ test("Attendance staff cannot create requests for another UID or add unexpected 
 });
 
 test("Ledger Staff and legacy staff cannot access attendance requests", async () => {
-  for (const db of [ledgerDb(), legacyDb()]) {
+  for (const [db, uid] of [[ledgerDb(), "ledger-1"], [legacyDb(), "legacy-1"]]) {
     await assertFails(getDoc(doc(db, "attendanceRequests/attendance-1_2026-12-23_morning")));
     await assertFails(setDoc(
-      doc(db, "attendanceRequests/not-allowed_2026-12-23_morning"),
-      attendanceRequest(db === ledgerDb() ? "ledger-1" : "legacy-1")
+      doc(db, `attendanceRequests/${uid}_2026-12-23_morning`),
+      attendanceRequest(uid)
     ));
   }
 });
