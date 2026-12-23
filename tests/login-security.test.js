@@ -22,3 +22,14 @@ test("Existing staff session listens for authorization document changes", () => 
 test("Owner login path is kept separate from staff status checks", () => {
   assert.match(source, /if\(owner\)\{staffRole='owner';ledgerStaff=false;\}/);
 });
+
+test("Account changes clear in-memory ledger state before applying the next session", () => {
+  assert.match(source, /onAuthStateChanged\(auth,async u=>\{try\{clearSubs\(\);/);
+  assert.match(source, /cloudMain=\[\],cloudStock=\[\]/);
+  assert.match(source, /user=null;owner=false;staffRole='none';ledgerStaff=false;/);
+});
+
+test("Attendance local-storage keys are namespaced by the signed-in UID", () => {
+  assert.match(source, /\['vighnaharta-attendance-v1',user\.uid,kind/);
+  assert.match(source, /const prefix=\['vighnaharta-attendance-v1',uid,''\]\.join\(':')/);
+});
