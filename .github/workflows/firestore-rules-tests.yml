@@ -56,3 +56,5 @@ jobs:
         run: npm run test:browser-cache:pending-write
       - name: Run separate Owner persistent / Staff memory cache isolation probe (isolated)
         run: npm run test:browser-cache:isolation
+      - name: Run same Firestore memory-cache account-switch probe (isolated)
+        run: npm run test:browser-cache:same-instance-memory
