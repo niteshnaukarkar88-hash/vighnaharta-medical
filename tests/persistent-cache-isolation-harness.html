@@ -1,0 +1,43 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Separate Persistent Cache + Offline Write Isolation</title></head>
+<body><pre id="result">READY</pre>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {getAuth,connectAuthEmulator,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,connectFirestoreEmulator,doc,setDoc,getDocFromCache,getDocFromServer,disableNetwork,enableNetwork,waitForPendingWrites} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+const cfg={apiKey:"fake-api-key",authDomain:"localhost",projectId:"vighnaharta-account-switch-test",appId:"1:123456789:web:persistent-isolation"};
+const ownerApp=initializeApp(cfg,"persistent-owner-app"),staffApp=initializeApp(cfg,"persistent-staff-app");
+const ownerAuth=getAuth(ownerApp),staffAuth=getAuth(staffApp);
+connectAuthEmulator(ownerAuth,"http://127.0.0.1:9099",{disableWarnings:true});connectAuthEmulator(staffAuth,"http://127.0.0.1:9099",{disableWarnings:true});
+const ownerDb=initializeFirestore(ownerApp,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+const staffDb=initializeFirestore(staffApp,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+connectFirestoreEmulator(ownerDb,"127.0.0.1",8080);connectFirestoreEmulator(staffDb,"127.0.0.1",8080);
+window.runPersistentIsolationProbe=async()=>{
+ const r={status:"started",ownerCachePersistent:false,staffCacheIndependent:null,offlineWriteQueued:false,staffCannotSeePendingOwnerWrite:null,ownerWriteSyncedAfterReauth:null,staffServerReadDenied:null};
+ try{
+  await createUserWithEmailAndPassword(ownerAuth,"owner@example.test","TestPass123!");
+  const staff=await createUserWithEmailAndPassword(staffAuth,"staff@example.test","TestPass123!");
+  await setDoc(doc(ownerDb,"authorizedStaff",staff.user.uid),{role:"ledgerStaff",status:"active"});
+  const ref=doc(ownerDb,"attendanceAccounts","private","salaryPayments","offline-owner-probe");
+  await setDoc(ref,{amount:5000,marker:"OWNER_PRIVATE_OFFLINE_PROBE"});
+  r.ownerCachePersistent=(await getDocFromCache(ref)).exists();
+  await disableNetwork(ownerDb);
+  let writeSettled=false,writeError=null;
+  const pendingWrite=setDoc(ref,{amount:5100,marker:"OWNER_PENDING_OFFLINE_WRITE"}).then(()=>{writeSettled=true}).catch(e=>{writeSettled=true;writeError=e.code||e.message});
+  await new Promise(resolve=>setTimeout(resolve,300));
+  r.offlineWriteQueued=(await getDocFromCache(ref)).data()?.marker==="OWNER_PENDING_OFFLINE_WRITE";
+  await signOut(ownerAuth);
+  try{r.staffCacheIndependent=(await getDocFromCache(doc(staffDb,"attendanceAccounts","private","salaryPayments","offline-owner-probe"))).exists()===false;}catch(e){r.staffCacheIndependent=true}
+  try{r.staffCannotSeePendingOwnerWrite=(await getDocFromCache(doc(staffDb,"attendanceAccounts","private","salaryPayments","offline-owner-probe"))).exists()===false;}catch(e){r.staffCannotSeePendingOwnerWrite=true}
+  try{await getDocFromServer(doc(staffDb,"attendanceAccounts","private","salaryPayments","offline-owner-probe"));r.staffServerReadDenied=false}catch(e){r.staffServerReadDenied=e.code==="permission-denied"}
+  await signInWithEmailAndPassword(ownerAuth,"owner@example.test","TestPass123!");
+  await enableNetwork(ownerDb);
+  await Promise.race([pendingWrite,new Promise((_,reject)=>setTimeout(()=>reject(new Error("pending-write-sync-timeout")),20000))]);
+  await waitForPendingWrites(ownerDb);
+  const server=(await getDocFromServer(ref)).data();
+  r.ownerWriteSyncedAfterReauth=server?.marker==="OWNER_PENDING_OFFLINE_WRITE";
+  r.writeSettled=writeSettled;r.writeError=writeError;
+  r.status="completed";document.querySelector("#result").textContent=JSON.stringify(r);return r;
+ }catch(e){r.status="error";r.error=e.code||e.message;document.querySelector("#result").textContent=JSON.stringify(r);throw e}
+};
+</script></body></html>
