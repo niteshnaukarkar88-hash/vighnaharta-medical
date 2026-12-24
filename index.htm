@@ -3782,7 +3782,7 @@ function renderLedgerSync(){
  else if(states.some(state=>state.fromCache))localMessage('sync-state','📱 स्थानिक कॅश दिसत आहे; सर्व्हरशी संपर्क तपासा');
  else localMessage('sync-state','✅ Firestore सर्व्हरशी कनेक्शन आहे');
 }
-function watch(coll){const prefix=coll==='transactions'?'cm':'cs';unsubs.push(onSnapshot(collection(db,coll),{includeMetadataChanges:true},snap=>{const ds=[...snap.docs].sort((a,b)=>{
+function watch(coll){const prefix=coll==='transactions'?'cm':'cs';unsubs.push(onSnapshot(collection(db,coll),{includeMetadataChanges:true},snap=>{if(snap.metadata.fromCache)return;const ds=[...snap.docs].sort((a,b)=>{
  const left=a.data(),right=b.data();
  return (right.date||'').localeCompare(left.date||'')
    || (right.updatedAt?.toMillis?.()??0)-(left.updatedAt?.toMillis?.()??0);
