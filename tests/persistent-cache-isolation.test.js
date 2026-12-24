@@ -1,5 +1,5 @@
 const test=require("node:test");const assert=require("node:assert/strict");const {chromium}=require("playwright");const path=require("node:path");
-test("separate persistent Owner and Staff caches isolate offline pending writes", {timeout:120000}, async()=>{
+test("separate persistent Owner and Staff caches isolate two-way offline pending writes", {timeout:120000}, async()=>{
  const browser=await chromium.launch({headless:true,timeout:15000});
  try{
   const page=await browser.newPage();page.setDefaultTimeout(20000);
@@ -14,5 +14,9 @@ test("separate persistent Owner and Staff caches isolate offline pending writes"
   assert.equal(result.staffCannotSeePendingOwnerWrite,true,"Staff must not see Owner's pending offline write");
   assert.equal(result.staffServerReadDenied,true,"Staff server access to Owner-only data must be denied");
   assert.equal(result.ownerWriteSyncedAfterReauth,true,"Owner pending write must sync after Owner re-authenticates and network returns");
+  assert.equal(result.staffOfflineWriteQueued,true,"Staff write must queue only in Staff's offline cache");
+  assert.equal(result.ownerCannotSeeStaffPendingWrite,true,"Owner cache must not inherit Staff's pending offline write");
+  assert.equal(result.ownerCannotFlushStaffPendingWrite,true,"Owner session must not flush Staff's pending write");
+  assert.equal(result.staffWriteSyncedAfterStaffReauth,true,"Staff pending write must sync only after Staff re-authenticates and reconnects");
  }finally{await browser.close({timeout:10000});}
 });
