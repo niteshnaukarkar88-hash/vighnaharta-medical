@@ -51,6 +51,7 @@ jobs:
       - name: Run isolated Firestore Rules tests
         run: npm run test:rules
       - name: Install Chromium for browser test
+        if: always()
         run: npx playwright install --with-deps chromium
       - name: Run browser cache visibility probe (isolated)
         run: npm run test:browser-cache:visibility
