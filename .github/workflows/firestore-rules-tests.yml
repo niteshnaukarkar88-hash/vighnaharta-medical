@@ -57,12 +57,17 @@ jobs:
       - name: Run pending write account-switch probe (isolated)
         run: npm run test:browser-cache:pending-write
       - name: Run separate Owner persistent / Staff memory cache isolation probe (isolated)
+        if: always()
         run: npm run test:browser-cache:isolation
       - name: Run same Firestore memory-cache account-switch probe (isolated)
+        if: always()
         run: npm run test:browser-cache:same-instance-memory
       - name: Run role-aware Owner-only cache account-switch probe (isolated)
+        if: always()
         run: npm run test:browser-cache:role-switch
       - name: Run role-aware separate Firebase app cache isolation probe (isolated)
+        if: always()
         run: npm run test:browser-cache:role-separated-apps
       - name: Run separate persistent cache and offline write isolation probe (isolated)
+        if: always()
         run: npm run test:browser-cache:persistent-offline-isolation
