@@ -3,16 +3,20 @@ const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 const path = require("node:path");
 
-test("measure pending Firestore write behavior across Owner-to-Staff account switch", async () => {
-  const browser = await chromium.launch({ headless: true });
+test("measure pending Firestore write behavior across Owner-to-Staff account switch", { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true, timeout: 15000 });
   try {
     const page = await browser.newPage();
+    page.setDefaultTimeout(15000);
     page.on("console", message => {
       if (message.text().includes("PENDING_WRITE_PROBE")) console.log(message.text());
     });
-    await page.goto("file://" + path.join(__dirname, "pending-write-account-switch-harness.html"));
+    await page.goto("file://" + path.join(__dirname, "pending-write-account-switch-harness.html"), { waitUntil: "load", timeout: 15000 });
     await page.waitForFunction(() => typeof window.runPendingWriteProbe === "function", { timeout: 15000 });
-    const result = await page.evaluate(() => window.runPendingWriteProbe());
+    const result = await Promise.race([
+      page.evaluate(() => window.runPendingWriteProbe()),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("pending-write-probe-timeout")), 45000))
+    ]);
     console.log("PENDING_WRITE_PROBE=" + JSON.stringify(result));
     assert.equal(result.status, "completed");
     assert.ok(result.ownerUid && result.staffUid && result.ownerUid !== result.staffUid);
@@ -23,6 +27,6 @@ test("measure pending Firestore write behavior across Owner-to-Staff account swi
     assert.ok(Array.isArray(result.serverDocsVisibleToStaff) || result.serverReadError,
       "server-side visibility or read error must be recorded");
   } finally {
-    await browser.close();
+    await browser.close({ timeout: 10000 });
   }
 });
