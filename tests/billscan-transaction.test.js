@@ -12,8 +12,7 @@ const {
 const fs = require("node:fs");
 const path = require("node:path");
 
-const PROJECT_ID = "vighnaharta-medical-billscan-transaction-test";
-const OWNER_UID = "daFV9pOYYqMs3C9APuPtGiOZvhD2";
+const PROJECT_ID = "vighnaharta-medical-rules-test";
 let env;
 
 before(async () => {
