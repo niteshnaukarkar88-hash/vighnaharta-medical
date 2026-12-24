@@ -27,8 +27,8 @@ window.runPersistentIsolationProbe=async()=>{
   await new Promise(resolve=>setTimeout(resolve,300));
   r.offlineWriteQueued=(await getDocFromCache(ref)).data()?.marker==="OWNER_PENDING_OFFLINE_WRITE";
   await signOut(ownerAuth);
-  try{r.staffCacheIndependent=(await getDocFromCache(doc(staffDb,"attendanceAccounts","private","salaryPayments","offline-owner-probe"))).exists()===false;}catch(e){r.staffCacheIndependent=true}
-  try{r.staffCannotSeePendingOwnerWrite=(await getDocFromCache(doc(staffDb,"attendanceAccounts","private","salaryPayments","offline-owner-probe"))).exists()===false;}catch(e){r.staffCannotSeePendingOwnerWrite=true}
+  try{r.staffCacheIndependent=(await getDocFromCache(doc(staffDb,"attendanceAccounts","private","salaryPayments","offline-owner-probe"))).exists()===false;}catch(e){r.staffCacheIndependent=false;r.staffCacheError=e.code||e.message}
+  try{r.staffCannotSeePendingOwnerWrite=(await getDocFromCache(doc(staffDb,"attendanceAccounts","private","salaryPayments","offline-owner-probe"))).exists()===false;}catch(e){r.staffCannotSeePendingOwnerWrite=false;r.staffPendingCacheError=e.code||e.message}
   try{await getDocFromServer(doc(staffDb,"attendanceAccounts","private","salaryPayments","offline-owner-probe"));r.staffServerReadDenied=false}catch(e){r.staffServerReadDenied=e.code==="permission-denied"}
   await signInWithEmailAndPassword(ownerAuth,"owner@example.test","TestPass123!");
   await enableNetwork(ownerDb);
