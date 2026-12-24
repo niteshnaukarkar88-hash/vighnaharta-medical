@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Same Firestore Memory Cache Account Switch Probe</title></head>
+<body><pre id="result">READY</pre>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {getAuth,connectAuthEmulator,createUserWithEmailAndPassword,signOut,signInWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {initializeFirestore,memoryLocalCache,connectFirestoreEmulator,collection,addDoc,getDocsFromCache,getDocsFromServer} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+const cfg={apiKey:"fake-api-key",authDomain:"localhost",projectId:"vighnaharta-browser-cache-test",appId:"1:123456789:web:same-instance-memory"};
+const app=initializeApp(cfg),auth=getAuth(app);
+connectAuthEmulator(auth,"http://127.0.0.1:9099",{disableWarnings:true});
+const db=initializeFirestore(app,{localCache:memoryLocalCache()});
+connectFirestoreEmulator(db,"127.0.0.1",8080);
+window.runSameInstanceMemoryProbe=async()=>{
+ const result={status:"started",ownerUid:null,staffUid:null,ownerCacheHasDocument:false,ownerDocumentVisibleInStaffMemoryCache:null,staffServerCanReadOwnerDocument:null};
+ try{
+  const owner=await createUserWithEmailAndPassword(auth,"owner@example.test","TestPass123!");
+  result.ownerUid=owner.user.uid;
+  const created=await addDoc(collection(db,"cacheProbe"),{marker:"OWNER_PRIVATE_CACHE_PROBE",createdBy:owner.user.uid});
+  await getDocsFromServer(collection(db,"cacheProbe"));
+  const ownerCache=await getDocsFromCache(collection(db,"cacheProbe"));
+  result.ownerCacheHasDocument=ownerCache.docs.some(d=>d.id===created.id);
+  await signOut(auth);
+  const staff=await createUserWithEmailAndPassword(auth,"staff@example.test","TestPass123!");
+  result.staffUid=staff.user.uid;
+  try{
+   const local=await getDocsFromCache(collection(db,"cacheProbe"));
+   result.ownerDocumentVisibleInStaffMemoryCache=local.docs.some(d=>d.id===created.id);
+  }catch(e){result.ownerDocumentVisibleInStaffMemoryCache=false;result.cacheReadError=e.code||e.message;}
+  try{
+   const server=await getDocsFromServer(collection(db,"cacheProbe"));
+   result.staffServerCanReadOwnerDocument=server.docs.some(d=>d.id===created.id);
+  }catch(e){result.serverReadError=e.code||e.message;}
+  result.status="completed";document.querySelector("#result").textContent=JSON.stringify(result);return result;
+ }catch(e){result.status="error";result.error=e.code||e.message;document.querySelector("#result").textContent=JSON.stringify(result);throw e;}
+};
+</script></body></html>
