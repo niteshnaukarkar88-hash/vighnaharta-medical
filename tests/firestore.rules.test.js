@@ -6,7 +6,7 @@ const {
   assertSucceeds,
   assertFails,
 } = require("@firebase/rules-unit-testing");
-const { doc, collection, getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp } = require("firebase/firestore");
+const { doc, collection, getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, runTransaction, serverTimestamp } = require("firebase/firestore");
 
 const PROJECT_ID = "vighnaharta-medical-rules-test";
 const OWNER_UID = "daFV9pOYYqMs3C9APuPtGiOZvhD2";
@@ -287,4 +287,56 @@ test("Legacy staff without status remain active, but unknown explicit status is 
     doc(legacy, "attendanceRequests/legacy-1_2026-12-23_evening"),
     attendanceRequest("legacy-1", "2026-12-23", "evening")
   ));
+});
+
+
+// BillScan transaction coverage shares this suite's emulator project and fixtures,
+// avoiding concurrent clearFirestore() calls from a second test environment.
+async function saveBillWithOptionalLedger(db, { id, kind, createdBy = "ledger-1" }) {
+  const billRef = doc(db, "scanBills", id);
+  return runTransaction(db, async (tx) => {
+    if ((await tx.get(billRef)).exists()) throw new Error("duplicate bill");
+    const collectionName = kind === "purchase" ? "stockistTransactions" : "transactions";
+    const ledgerRef = doc(db, collectionName, id);
+    if ((await tx.get(ledgerRef)).exists()) throw new Error("duplicate linked ledger record");
+    const ledgerData = kind === "purchase"
+      ? { date: "2026-12-25", name: "ABC Pharma", type: "purchase", note: "Scanned purchase", amount: 1250, createdBy, updatedBy: createdBy, updatedAt: serverTimestamp() }
+      : { date: "2026-12-25", type: "income", note: kind === "sale" ? "Scanned sale" : "Scanned collection", mode: "Cash", amount: 1250, createdBy, updatedBy: createdBy, updatedAt: serverTimestamp() };
+    tx.set(billRef, { kind, date: "2026-12-25", invoice: id, party: "ABC Pharma", total: 1250, payment: "Cash", items: [], rawText: "", linkedLedger: true, createdBy, updatedAt: serverTimestamp() });
+    tx.set(ledgerRef, ledgerData);
+  });
+}
+
+test("BillScan purchase transaction atomically creates scan bill and stockist ledger entry", async () => {
+  const db = ledgerDb();
+  await assertSucceeds(saveBillWithOptionalLedger(db, { id: "purchase-1", kind: "purchase" }));
+  assert.equal((await getDoc(doc(db, "scanBills/purchase-1"))).exists(), true);
+  assert.equal((await getDoc(doc(db, "stockistTransactions/purchase-1"))).exists(), true);
+});
+
+test("BillScan sale and collection transactions create their linked ledger entries", async () => {
+  const db = ledgerDb();
+  for (const kind of ["sale", "collection"]) {
+    const id = kind + "-1";
+    await assertSucceeds(saveBillWithOptionalLedger(db, { id, kind }));
+    assert.equal((await getDoc(doc(db, "scanBills/" + id))).exists(), true);
+    assert.equal((await getDoc(doc(db, "transactions/" + id))).exists(), true);
+  }
+});
+
+test("BillScan transaction is denied atomically when attendance-only staff tries to create ledger entry", async () => {
+  const db = attendanceDb();
+  await assertFails(saveBillWithOptionalLedger(db, { id: "denied-sale-1", kind: "sale", createdBy: "attendance-1" }));
+  await env.withSecurityRulesDisabled(async (context) => {
+    assert.equal((await getDoc(doc(context.firestore(), "scanBills/denied-sale-1"))).exists(), false);
+    assert.equal((await getDoc(doc(context.firestore(), "transactions/denied-sale-1"))).exists(), false);
+  });
+});
+
+test("BillScan transaction rejects duplicate bill and does not create a second ledger entry", async () => {
+  const db = ledgerDb();
+  await assertSucceeds(saveBillWithOptionalLedger(db, { id: "duplicate-1", kind: "purchase" }));
+  await assertFails(saveBillWithOptionalLedger(db, { id: "duplicate-1", kind: "purchase" }));
+  assert.equal((await getDoc(doc(db, "scanBills/duplicate-1"))).exists(), true);
+  assert.equal((await getDoc(doc(db, "stockistTransactions/duplicate-1"))).exists(), true);
 });
