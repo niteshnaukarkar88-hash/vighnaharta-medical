@@ -1,0 +1,35 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Role-aware Separate-App Cache Isolation</title></head>
+<body><pre id="result">READY</pre>
+<script type="module">
+import {initializeApp,deleteApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {getAuth,connectAuthEmulator,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,memoryLocalCache,connectFirestoreEmulator,doc,setDoc,getDocFromCache,getDocFromServer,terminate} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+const cfg={apiKey:"fake-api-key",authDomain:"localhost",projectId:"vighnaharta-account-switch-test",appId:"1:123456789:web:role-separated-apps"};
+const ownerApp=initializeApp(cfg,"role-isolation-owner"),staffApp=initializeApp(cfg,"role-isolation-staff");
+const ownerAuth=getAuth(ownerApp),staffAuth=getAuth(staffApp);
+connectAuthEmulator(ownerAuth,"http://127.0.0.1:9099",{disableWarnings:true});
+connectAuthEmulator(staffAuth,"http://127.0.0.1:9099",{disableWarnings:true});
+const ownerDb=initializeFirestore(ownerApp,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+const staffDb=initializeFirestore(staffApp,{localCache:memoryLocalCache()});
+connectFirestoreEmulator(ownerDb,"127.0.0.1",8080);connectFirestoreEmulator(staffDb,"127.0.0.1",8080);
+window.runSeparatedRoleProbe=async()=>{
+ const r={status:"started",ownerUid:null,staffUid:null,ownerPrivateCached:false,staffCacheCanSeeOwnerRecord:null,staffServerReadDenied:null,ownerCacheRetainedAfterStaffProbe:null};
+ try{
+  const owner=await createUserWithEmailAndPassword(ownerAuth,"owner@example.test","TestPass123!");r.ownerUid=owner.user.uid;
+  const staff=await createUserWithEmailAndPassword(staffAuth,"staff@example.test","TestPass123!");r.staffUid=staff.user.uid;
+  await setDoc(doc(ownerDb,"authorizedStaff",r.staffUid),{role:"ledgerStaff",status:"active"});
+  const privateRef=doc(ownerDb,"attendanceAccounts","private","salaryPayments","owner-pay");
+  await setDoc(privateRef,{amount:5000,marker:"OWNER_PRIVATE_CACHE_RECORD"});
+  r.ownerPrivateCached=(await getDocFromCache(privateRef)).exists();
+  try{r.staffCacheCanSeeOwnerRecord=(await getDocFromCache(doc(staffDb,"attendanceAccounts","private","salaryPayments","owner-pay"))).exists();}
+  catch(e){r.staffCacheCanSeeOwnerRecord=false;r.staffCacheError=e.code||e.message;}
+  try{await getDocFromServer(doc(staffDb,"attendanceAccounts","private","salaryPayments","owner-pay"));r.staffServerReadDenied=false;}
+  catch(e){r.staffServerReadDenied=e.code==="permission-denied";}
+  await signOut(ownerAuth);
+  await signInWithEmailAndPassword(ownerAuth,"owner@example.test","TestPass123!");
+  r.ownerCacheRetainedAfterStaffProbe=(await getDocFromCache(privateRef)).exists();
+  r.status="completed";document.querySelector("#result").textContent=JSON.stringify(r);return r;
+ }catch(e){r.status="error";r.error=e.code||e.message;document.querySelector("#result").textContent=JSON.stringify(r);throw e;}
+};
+</script></body></html>
