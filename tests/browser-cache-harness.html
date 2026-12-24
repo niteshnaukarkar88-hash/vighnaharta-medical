@@ -12,14 +12,18 @@ connectFirestoreEmulator(db,"127.0.0.1",8080);
 const out=document.querySelector("#result");
 window.runCacheProbe=async()=>{
  try{
-  const owner=await createUserWithEmailAndPassword(auth,"owner@example.test","TestPass123!");
+  const ownerEmail="owner@example.test", password="TestPass123!";
+  const owner=await createUserWithEmailAndPassword(auth,ownerEmail,password);
   await addDoc(collection(db,"cacheProbe"),{marker:"OWNER_PRIVATE_CACHE_PROBE",createdBy:owner.user.uid});
   await signOut(auth);
   const staff=await createUserWithEmailAndPassword(auth,"staff@example.test","TestPass123!");
   await new Promise(r=>setTimeout(r,300));
   const cached=await getDocsFromCache(collection(db,"cacheProbe"));
   const leaked=cached.docs.some(d=>d.data().marker==="OWNER_PRIVATE_CACHE_PROBE");
-  const result={status:"completed",ownerUid:owner.user.uid,staffUid:staff.user.uid,ownerDocumentVisibleInStaffCache:leaked,cachedDocumentCount:cached.size};
+  await signOut(auth);
+  await signInWithEmailAndPassword(auth,ownerEmail,password);
+  const ownerAgain=await getDocsFromCache(collection(db,"cacheProbe"));
+  const result={status:"completed",ownerUid:owner.user.uid,staffUid:staff.user.uid,ownerDocumentVisibleInStaffCache:leaked,cachedDocumentCount:cached.size,ownerDocumentVisibleAfterReturn:ownerAgain.docs.some(d=>d.data().marker==="OWNER_PRIVATE_CACHE_PROBE"),ownerCacheCountAfterReturn:ownerAgain.size};
   out.textContent=JSON.stringify(result); return result;
  }catch(e){out.textContent=JSON.stringify({status:"error",code:e.code||"",message:e.message});throw e;}
 };
