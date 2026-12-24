@@ -1,5 +1,5 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>Separate Persistent Cache + Offline Write Isolation</title></head>
+<html><head><meta charset="utf-8"><title>Separate Persistent Cache + Two-way Offline Write Isolation</title></head>
 <body><pre id="result">READY</pre>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
@@ -13,31 +13,50 @@ const ownerDb=initializeFirestore(ownerApp,{localCache:persistentLocalCache({tab
 const staffDb=initializeFirestore(staffApp,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
 connectFirestoreEmulator(ownerDb,"127.0.0.1",8080);connectFirestoreEmulator(staffDb,"127.0.0.1",8080);
 window.runPersistentIsolationProbe=async()=>{
- const r={status:"started",ownerCachePersistent:false,staffCacheIndependent:null,offlineWriteQueued:false,staffCannotSeePendingOwnerWrite:null,ownerWriteSyncedAfterReauth:null,staffServerReadDenied:null};
+ const r={status:"started",ownerCachePersistent:false,staffCacheIndependent:null,offlineWriteQueued:false,staffCannotSeePendingOwnerWrite:null,ownerWriteSyncedAfterReauth:null,staffServerReadDenied:null,staffOfflineWriteQueued:false,ownerCannotSeeStaffPendingWrite:null,ownerCannotFlushStaffPendingWrite:null,staffWriteSyncedAfterStaffReauth:null};
  try{
   await createUserWithEmailAndPassword(ownerAuth,"owner@example.test","TestPass123!");
   const staff=await createUserWithEmailAndPassword(staffAuth,"staff@example.test","TestPass123!");
   await setDoc(doc(ownerDb,"authorizedStaff",staff.user.uid),{role:"ledgerStaff",status:"active"});
-  const ref=doc(ownerDb,"attendanceAccounts","private","salaryPayments","offline-owner-probe");
-  await setDoc(ref,{amount:5000,marker:"OWNER_PRIVATE_OFFLINE_PROBE"});
-  r.ownerCachePersistent=(await getDocFromCache(ref)).exists();
+  const ownerRef=doc(ownerDb,"attendanceAccounts","private","salaryPayments","offline-owner-probe");
+  await setDoc(ownerRef,{amount:5000,marker:"OWNER_PRIVATE_OFFLINE_PROBE"});
+  r.ownerCachePersistent=(await getDocFromCache(ownerRef)).exists();
   await disableNetwork(ownerDb);
   let writeSettled=false,writeError=null;
-  const pendingWrite=setDoc(ref,{amount:5100,marker:"OWNER_PENDING_OFFLINE_WRITE"}).then(()=>{writeSettled=true}).catch(e=>{writeSettled=true;writeError=e.code||e.message});
+  const pendingOwnerWrite=setDoc(ownerRef,{amount:5100,marker:"OWNER_PENDING_OFFLINE_WRITE"}).then(()=>{writeSettled=true}).catch(e=>{writeSettled=true;writeError=e.code||e.message});
   await new Promise(resolve=>setTimeout(resolve,300));
-  r.offlineWriteQueued=(await getDocFromCache(ref)).data()?.marker==="OWNER_PENDING_OFFLINE_WRITE";
+  r.offlineWriteQueued=(await getDocFromCache(ownerRef)).data()?.marker==="OWNER_PENDING_OFFLINE_WRITE";
   await signOut(ownerAuth);
-  const staffRef=doc(staffDb,"attendanceAccounts","private","salaryPayments","offline-owner-probe");
-  try{r.staffCacheIndependent=(await getDocFromCache(staffRef)).exists()===false;}catch(e){r.staffCacheIndependent=e.code==="unavailable";r.staffCacheError=e.code||e.message}
-  try{r.staffCannotSeePendingOwnerWrite=(await getDocFromCache(staffRef)).exists()===false;}catch(e){r.staffCannotSeePendingOwnerWrite=e.code==="unavailable";r.staffPendingCacheError=e.code||e.message}
-  try{await getDocFromServer(staffRef);r.staffServerReadDenied=false}catch(e){r.staffServerReadDenied=e.code==="permission-denied"}
+  const staffOwnerRef=doc(staffDb,"attendanceAccounts","private","salaryPayments","offline-owner-probe");
+  try{r.staffCacheIndependent=(await getDocFromCache(staffOwnerRef)).exists()===false;}catch(e){r.staffCacheIndependent=e.code==="unavailable";r.staffCacheError=e.code||e.message}
+  try{r.staffCannotSeePendingOwnerWrite=(await getDocFromCache(staffOwnerRef)).exists()===false;}catch(e){r.staffCannotSeePendingOwnerWrite=e.code==="unavailable";r.staffPendingCacheError=e.code||e.message}
+  try{await getDocFromServer(staffOwnerRef);r.staffServerReadDenied=false}catch(e){r.staffServerReadDenied=e.code==="permission-denied"}
   await signInWithEmailAndPassword(ownerAuth,"owner@example.test","TestPass123!");
   await enableNetwork(ownerDb);
-  await Promise.race([pendingWrite,new Promise((_,reject)=>setTimeout(()=>reject(new Error("pending-write-sync-timeout")),20000))]);
+  await Promise.race([pendingOwnerWrite,new Promise((_,reject)=>setTimeout(()=>reject(new Error("owner-pending-write-sync-timeout")),20000))]);
   await waitForPendingWrites(ownerDb);
-  const server=(await getDocFromServer(ref)).data();
-  r.ownerWriteSyncedAfterReauth=server?.marker==="OWNER_PENDING_OFFLINE_WRITE";
+  const ownerServer=(await getDocFromServer(ownerRef)).data();
+  r.ownerWriteSyncedAfterReauth=ownerServer?.marker==="OWNER_PENDING_OFFLINE_WRITE";
   r.writeSettled=writeSettled;r.writeError=writeError;
+
+  const staffRef=doc(staffDb,"transactions","staff-offline-probe");
+  await disableNetwork(staffDb);
+  let staffWriteSettled=false,staffWriteError=null;
+  const pendingStaffWrite=setDoc(staffRef,{date:"2026-12-25",type:"income",note:"STAFF_OFFLINE_PROBE",amount:1,createdBy:staff.user.uid,updatedBy:staff.user.uid}).then(()=>{staffWriteSettled=true}).catch(e=>{staffWriteSettled=true;staffWriteError=e.code||e.message});
+  await new Promise(resolve=>setTimeout(resolve,300));
+  r.staffOfflineWriteQueued=(await getDocFromCache(staffRef)).data()?.note==="STAFF_OFFLINE_PROBE";
+  try{r.ownerCannotSeeStaffPendingWrite=(await getDocFromCache(doc(ownerDb,"transactions","staff-offline-probe"))).exists()===false;}catch(e){r.ownerCannotSeeStaffPendingWrite=e.code==="unavailable";r.ownerStaffCacheError=e.code||e.message}
+  await signOut(staffAuth);
+  await enableNetwork(ownerDb);
+  const ownerServerBeforeStaffSync=await getDocFromServer(doc(ownerDb,"transactions","staff-offline-probe"));
+  r.ownerCannotFlushStaffPendingWrite=!ownerServerBeforeStaffSync.exists();
+  await signInWithEmailAndPassword(staffAuth,"staff@example.test","TestPass123!");
+  await enableNetwork(staffDb);
+  await Promise.race([pendingStaffWrite,new Promise((_,reject)=>setTimeout(()=>reject(new Error("staff-pending-write-sync-timeout")),20000))]);
+  await waitForPendingWrites(staffDb);
+  const staffServer=(await getDocFromServer(staffRef)).data();
+  r.staffWriteSyncedAfterStaffReauth=staffServer?.createdBy===staff.user.uid&&staffServer?.note==="STAFF_OFFLINE_PROBE";
+  r.staffWriteSettled=staffWriteSettled;r.staffWriteError=staffWriteError;
   r.status="completed";document.querySelector("#result").textContent=JSON.stringify(r);return r;
  }catch(e){r.status="error";r.error=e.code||e.message;document.querySelector("#result").textContent=JSON.stringify(r);throw e}
 };
