@@ -2,8 +2,12 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /cacheProbe/{docId} {
-      allow read, write: if request.auth != null &&
+      allow read: if request.auth != null &&
         request.auth.token.email.matches('^(owner|staff)@example\\.test$');
+      allow create: if request.auth != null &&
+        request.resource.data.createdBy == request.auth.uid &&
+        request.auth.token.email.matches('^(owner|staff)@example\\.test$');
+      allow update, delete: if false;
     }
   }
 }
