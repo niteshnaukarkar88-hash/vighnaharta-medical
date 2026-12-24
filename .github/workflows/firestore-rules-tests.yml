@@ -62,3 +62,5 @@ jobs:
         run: npm run test:browser-cache:same-instance-memory
       - name: Run role-aware Owner-only cache account-switch probe (isolated)
         run: npm run test:browser-cache:role-switch
+      - name: Run role-aware separate Firebase app cache isolation probe (isolated)
+        run: npm run test:browser-cache:role-separated-apps
