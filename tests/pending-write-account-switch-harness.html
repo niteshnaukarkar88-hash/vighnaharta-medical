@@ -3,8 +3,8 @@
 <body><pre id="result">READY</pre>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
-import {getAuth,connectAuthEmulator,createUserWithEmailAndPassword,signOut,signInWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,connectFirestoreEmulator,collection,doc,setDoc,disableNetwork,enableNetwork,getDocsFromServer,getDocsFromCache,waitForPendingWrites} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+import {getAuth,connectAuthEmulator,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,connectFirestoreEmulator,collection,doc,setDoc,disableNetwork,enableNetwork,getDocsFromServer,getDocsFromCache} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 const app=initializeApp({apiKey:"fake-api-key",authDomain:"localhost",projectId:"vighnaharta-browser-cache-test",appId:"1:123456789:web:browser-cache-test"},"pending-write-probe");
 const auth=getAuth(app);connectAuthEmulator(auth,"http://127.0.0.1:9099",{disableWarnings:true});
 const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
@@ -17,7 +17,8 @@ window.runPendingWriteProbe=async()=>{
   result.ownerUid=owner.user.uid;
   await disableNetwork(db);
   const ref=doc(collection(db,"cacheProbe"),"owner-pending-write");
-  await setDoc(ref,{marker:"OWNER_PENDING_WRITE",createdBy:owner.user.uid});
+  // Do not await: a Firestore write promise resolves only after server acknowledgement.
+  const pendingWrite=setDoc(ref,{marker:"OWNER_PENDING_WRITE",createdBy:owner.user.uid});
   result.writeQueuedOffline=true;
   await signOut(auth);
   const staff=await createUserWithEmailAndPassword(auth,"staff@example.test","TestPass123!");
@@ -27,8 +28,10 @@ window.runPendingWriteProbe=async()=>{
    result.ownerPendingVisibleAfterSwitch=cached.docs.some(d=>d.id==="owner-pending-write"&&d.data().marker==="OWNER_PENDING_WRITE");
   }catch(e){result.cacheReadError=e.code||e.message;}
   await enableNetwork(db);
-  try{await Promise.race([waitForPendingWrites(db),new Promise((_,reject)=>setTimeout(()=>reject(new Error("pending-write-timeout")),10000))]);result.flushOutcome="resolved";}
-  catch(e){result.flushOutcome=e.code||e.message;}
+  try{
+   await Promise.race([pendingWrite,new Promise((_,reject)=>setTimeout(()=>reject(new Error("pending-write-timeout")),10000))]);
+   result.flushOutcome="resolved";
+  }catch(e){result.flushOutcome=e.code||e.message;}
   try{
    const server=await getDocsFromServer(collection(db,"cacheProbe"));
    result.serverDocsVisibleToStaff=server.docs.map(d=>({id:d.id,createdBy:d.data().createdBy}));
