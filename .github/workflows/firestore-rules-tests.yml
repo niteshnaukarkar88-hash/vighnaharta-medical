@@ -1,4 +1,4 @@
-name: Firestore Rules Emulator Tests
+name: Firestore Rules and Browser Cache Tests
 
 on:
   push:
@@ -6,7 +6,9 @@ on:
       - role-based-staff-access
     paths:
       - 'firestore.rules.draft'
+      - 'firestore.browser-test.rules'
       - 'firebase.json'
+      - 'firebase.browser-test.json'
       - 'package.json'
       - 'package-lock.json'
       - 'tests/**'
@@ -17,7 +19,9 @@ on:
       - main
     paths:
       - 'firestore.rules.draft'
+      - 'firestore.browser-test.rules'
       - 'firebase.json'
+      - 'firebase.browser-test.json'
       - 'package.json'
       - 'package-lock.json'
       - 'tests/**'
@@ -44,3 +48,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Run isolated Firestore Rules tests
         run: npm run test:rules
+      - name: Install Chromium for browser test
+        run: npx playwright install --with-deps chromium
+      - name: Run isolated browser cache probe
+        run: npm run test:browser-cache
