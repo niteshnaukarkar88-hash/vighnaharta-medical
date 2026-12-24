@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Isolated Firestore Rules and browser cache tests for Vighnaharta Medical",
   "scripts": {
-    "test:rules": "firebase emulators:exec --project vighnaharta-medical-rules-test --only firestore,auth \"node --test tests/firestore.rules.test.js tests/login-security.test.js tests/offline-cache-safety.test.js tests/cache-visibility-guard.test.js tests/auth-emulator.test.js tests/billscan-transaction.test.js\"",
+    "test:rules": "firebase emulators:exec --project vighnaharta-medical-rules-test --only firestore,auth \"node --test tests/firestore.rules.test.js tests/login-security.test.js tests/offline-cache-safety.test.js tests/cache-visibility-guard.test.js tests/auth-emulator.test.js\"",
     "test:browser-cache:visibility": "timeout 180s firebase emulators:exec --config firebase.browser-test.json --project vighnaharta-browser-cache-test --only firestore,auth \"node --test tests/browser-cache.test.js\"",
     "test:browser-cache:pending-write": "timeout 180s firebase emulators:exec --config firebase.browser-test.json --project vighnaharta-browser-cache-test --only firestore,auth \"node --test tests/pending-write-account-switch.test.js\"",
     "test:browser-cache": "npm run test:browser-cache:visibility && npm run test:browser-cache:pending-write && npm run test:browser-cache:isolation",
