@@ -50,5 +50,7 @@ jobs:
         run: npm run test:rules
       - name: Install Chromium for browser test
         run: npx playwright install --with-deps chromium
-      - name: Run isolated browser cache probe
-        run: npm run test:browser-cache
+      - name: Run browser cache visibility probe (isolated)
+        run: npm run test:browser-cache:visibility
+      - name: Run pending write account-switch probe (isolated)
+        run: npm run test:browser-cache:pending-write
