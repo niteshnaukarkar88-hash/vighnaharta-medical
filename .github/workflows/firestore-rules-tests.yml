@@ -9,6 +9,8 @@ on:
       - 'firestore.browser-test.rules'
       - 'firebase.json'
       - 'firebase.browser-test.json'
+      - 'firebase.account-switch-test.json'
+      - 'firestore.account-switch-test.rules'
       - 'package.json'
       - 'package-lock.json'
       - 'tests/**'
@@ -58,3 +60,5 @@ jobs:
         run: npm run test:browser-cache:isolation
       - name: Run same Firestore memory-cache account-switch probe (isolated)
         run: npm run test:browser-cache:same-instance-memory
+      - name: Run role-aware Owner-only cache account-switch probe (isolated)
+        run: npm run test:browser-cache:role-switch
