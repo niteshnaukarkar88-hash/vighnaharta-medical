@@ -20,6 +20,7 @@ test("measure Firestore persistent cache visibility after Owner-to-Staff account
     console.log("BROWSER_CACHE_PROBE=" + JSON.stringify(result));
     // This is a measurement, not an assumption: both visible and not-visible are valid outcomes.
     assert.equal(typeof result.ownerDocumentVisibleInStaffCache, "boolean");
+    assert.equal(typeof result.ownerDocumentVisibleAfterReturn, "boolean");
   } finally {
     await browser.close({ timeout: 10000 });
   }
