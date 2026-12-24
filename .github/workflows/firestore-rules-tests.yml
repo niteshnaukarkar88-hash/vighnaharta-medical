@@ -54,8 +54,10 @@ jobs:
         if: always()
         run: npx playwright install --with-deps chromium
       - name: Run browser cache visibility probe (isolated)
+        if: always()
         run: npm run test:browser-cache:visibility
       - name: Run pending write account-switch probe (isolated)
+        if: always()
         run: npm run test:browser-cache:pending-write
       - name: Run separate Owner persistent / Staff memory cache isolation probe (isolated)
         if: always()
