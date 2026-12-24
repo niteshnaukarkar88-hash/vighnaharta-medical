@@ -4,39 +4,47 @@
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
 import {getAuth,connectAuthEmulator,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,connectFirestoreEmulator,collection,doc,setDoc,disableNetwork,enableNetwork,getDocsFromServer,getDocsFromCache} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,connectFirestoreEmulator,collection,doc,setDoc,disableNetwork,enableNetwork,getDocFromCache,getDocsFromServer} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 const app=initializeApp({apiKey:"fake-api-key",authDomain:"localhost",projectId:"vighnaharta-browser-cache-test",appId:"1:123456789:web:browser-cache-test"},"pending-write-probe");
 const auth=getAuth(app);connectAuthEmulator(auth,"http://127.0.0.1:9099",{disableWarnings:true});
 const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
 connectFirestoreEmulator(db,"127.0.0.1",8080);
 const out=document.querySelector("#result");
+const within=(p,ms,label)=>Promise.race([p,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+"-timeout")),ms))]);
 window.runPendingWriteProbe=async()=>{
- const result={status:"started",ownerUid:null,staffUid:null,writeQueuedOffline:false,ownerPendingVisibleAfterSwitch:false,flushOutcome:"not-attempted",serverDocsVisibleToStaff:null};
+ const result={status:"started",stage:"init",ownerUid:null,staffUid:null,writeQueuedOffline:false,ownerPendingVisibleAfterSwitch:null,flushOutcome:"not-attempted",serverDocsVisibleToStaff:null};
+ const mark=s=>{result.stage=s;out.textContent=JSON.stringify(result);};
  try{
-  const owner=await createUserWithEmailAndPassword(auth,"owner@example.test","TestPass123!");
+  mark("owner-signup");
+  const owner=await within(createUserWithEmailAndPassword(auth,"owner@example.test","TestPass123!"),10000,"owner-signup");
   result.ownerUid=owner.user.uid;
-  await disableNetwork(db);
+  mark("disable-network");
+  await within(disableNetwork(db),5000,"disable-network");
   const ref=doc(collection(db,"cacheProbe"),"owner-pending-write");
-  // Do not await: a Firestore write promise resolves only after server acknowledgement.
   const pendingWrite=setDoc(ref,{marker:"OWNER_PENDING_WRITE",createdBy:owner.user.uid});
   result.writeQueuedOffline=true;
-  await signOut(auth);
-  const staff=await createUserWithEmailAndPassword(auth,"staff@example.test","TestPass123!");
+  mark("owner-signout");
+  await within(signOut(auth),10000,"owner-signout");
+  mark("staff-signup");
+  const staff=await within(createUserWithEmailAndPassword(auth,"staff@example.test","TestPass123!"),10000,"staff-signup");
   result.staffUid=staff.user.uid;
+  mark("read-local-cache");
   try{
-   const cached=await getDocsFromCache(collection(db,"cacheProbe"));
-   result.ownerPendingVisibleAfterSwitch=cached.docs.some(d=>d.id==="owner-pending-write"&&d.data().marker==="OWNER_PENDING_WRITE");
+   const cached=await within(getDocFromCache(ref),5000,"cache-read");
+   result.ownerPendingVisibleAfterSwitch=cached.exists()&&cached.data().marker==="OWNER_PENDING_WRITE";
   }catch(e){result.cacheReadError=e.code||e.message;}
-  await enableNetwork(db);
+  mark("enable-network");
+  try{await within(enableNetwork(db),5000,"enable-network");result.networkEnabled=true;}
+  catch(e){result.enableNetworkError=e.code||e.message;}
+  mark("await-write-result");
+  try{await within(pendingWrite,10000,"pending-write");result.flushOutcome="resolved";}
+  catch(e){result.flushOutcome=e.code||e.message;}
+  mark("server-read");
   try{
-   await Promise.race([pendingWrite,new Promise((_,reject)=>setTimeout(()=>reject(new Error("pending-write-timeout")),10000))]);
-   result.flushOutcome="resolved";
-  }catch(e){result.flushOutcome=e.code||e.message;}
-  try{
-   const server=await getDocsFromServer(collection(db,"cacheProbe"));
+   const server=await within(getDocsFromServer(collection(db,"cacheProbe")),10000,"server-read");
    result.serverDocsVisibleToStaff=server.docs.map(d=>({id:d.id,createdBy:d.data().createdBy}));
   }catch(e){result.serverReadError=e.code||e.message;}
-  result.status="completed";out.textContent=JSON.stringify(result);return result;
- }catch(e){result.status="error";result.error=e.code||e.message;out.textContent=JSON.stringify(result);throw e;}
+  result.status="completed";mark("completed");return result;
+ }catch(e){result.status="error";result.error=e.code||e.message;mark("error");throw e;}
 };
 </script></body></html>
