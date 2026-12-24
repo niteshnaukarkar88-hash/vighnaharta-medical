@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Isolated Firestore Cache Probe</title></head>
+<body><pre id="result">READY</pre>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+import { getAuth, connectAuthEmulator, createUserWithEmailAndPassword, signOut, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, connectFirestoreEmulator, collection, addDoc, getDocsFromCache } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+const app=initializeApp({apiKey:"fake-api-key",authDomain:"localhost",projectId:"vighnaharta-browser-cache-test",appId:"1:123456789:web:browser-cache-test"},"browser-cache-test");
+const auth=getAuth(app); connectAuthEmulator(auth,"http://127.0.0.1:9099",{disableWarnings:true});
+const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+connectFirestoreEmulator(db,"127.0.0.1",8080);
+const out=document.querySelector("#result");
+window.runCacheProbe=async()=>{
+ try{
+  const owner=await createUserWithEmailAndPassword(auth,"owner@example.test","TestPass123!");
+  await addDoc(collection(db,"cacheProbe"),{marker:"OWNER_PRIVATE_CACHE_PROBE",createdBy:owner.user.uid});
+  await signOut(auth);
+  const staff=await createUserWithEmailAndPassword(auth,"staff@example.test","TestPass123!");
+  await new Promise(r=>setTimeout(r,300));
+  const cached=await getDocsFromCache(collection(db,"cacheProbe"));
+  const leaked=cached.docs.some(d=>d.data().marker==="OWNER_PRIVATE_CACHE_PROBE");
+  const result={status:"completed",ownerUid:owner.user.uid,staffUid:staff.user.uid,ownerDocumentVisibleInStaffCache:leaked,cachedDocumentCount:cached.size};
+  out.textContent=JSON.stringify(result); return result;
+ }catch(e){out.textContent=JSON.stringify({status:"error",code:e.code||"",message:e.message});throw e;}
+};
+</script></body></html>
