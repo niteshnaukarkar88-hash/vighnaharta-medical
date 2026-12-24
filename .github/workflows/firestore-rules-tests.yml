@@ -64,3 +64,5 @@ jobs:
         run: npm run test:browser-cache:role-switch
       - name: Run role-aware separate Firebase app cache isolation probe (isolated)
         run: npm run test:browser-cache:role-separated-apps
+      - name: Run separate persistent cache and offline write isolation probe (isolated)
+        run: npm run test:browser-cache:persistent-offline-isolation
