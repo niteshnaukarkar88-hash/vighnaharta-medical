@@ -2,7 +2,7 @@ const test=require("node:test");
 const assert=require("node:assert/strict");
 const {chromium}=require("playwright");
 const path=require("node:path");
-test("measure same Firestore memory cache visibility after Owner-to-Staff auth switch",{timeout:90000},async()=>{
+test("same Firestore memory cache must not expose Owner data after Staff auth switch", {timeout:90000}, async()=>{
  const browser=await chromium.launch({headless:true,timeout:15000});
  try{
   const page=await browser.newPage();page.setDefaultTimeout(15000);
@@ -13,7 +13,7 @@ test("measure same Firestore memory cache visibility after Owner-to-Staff auth s
   assert.equal(result.status,"completed",JSON.stringify(result));
   assert.notEqual(result.ownerUid,result.staffUid);
   assert.equal(result.ownerCacheHasDocument,true);
-  assert.equal(typeof result.ownerDocumentVisibleInStaffMemoryCache,"boolean");
-  assert.ok(result.staffServerCanReadOwnerDocument===true||result.serverReadError);
+  assert.equal(result.ownerDocumentVisibleInStaffMemoryCache,false,"Owner private cache data must never be visible after Staff sign-in");
+  assert.equal(result.staffServerCanReadOwnerDocument,false,"Staff server access to Owner-only data must be denied");
  }finally{await browser.close({timeout:10000});}
 });
