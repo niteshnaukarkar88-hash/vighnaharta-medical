@@ -1,0 +1,41 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Owner-only Cache Leakage Under Role Rules</title></head>
+<body><pre id="result">READY</pre>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {getAuth,connectAuthEmulator,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {initializeFirestore,memoryLocalCache,connectFirestoreEmulator,doc,setDoc,getDocFromCache,getDocFromServer} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+const cfg={apiKey:"fake-api-key",authDomain:"localhost",projectId:"vighnaharta-account-switch-test",appId:"1:123456789:web:role-cache-probe"};
+const app=initializeApp(cfg),auth=getAuth(app);
+connectAuthEmulator(auth,"http://127.0.0.1:9099",{disableWarnings:true});
+const db=initializeFirestore(app,{localCache:memoryLocalCache()});
+connectFirestoreEmulator(db,"127.0.0.1",8080);
+window.runRoleCacheProbe=async()=>{
+ const result={status:"started",ownerUid:null,staffUid:null,ownerOnlyRecordCached:false,ownerOnlyRecordVisibleToStaffCache:null,staffServerReadDenied:null};
+ try{
+  const owner=await createUserWithEmailAndPassword(auth,"owner@example.test","TestPass123!");
+  result.ownerUid=owner.user.uid;
+  const staffCredential=await createUserWithEmailAndPassword(auth,"staff@example.test","TestPass123!");
+  result.staffUid=staffCredential.user.uid;
+  await signOut(auth);
+  await auth.authStateReady?.();
+  await createUserWithEmailAndPassword(auth,"owner@example.test","TestPass123!").catch(async e=>{
+    if(e.code!=="auth/email-already-in-use") throw e;
+    const {signInWithEmailAndPassword}=await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js");
+    return signInWithEmailAndPassword(auth,"owner@example.test","TestPass123!");
+  });
+  await setDoc(doc(db,"authorizedStaff",result.staffUid),{role:"ledgerStaff",status:"active"});
+  const privateRef=doc(db,"attendanceAccounts","private","salaryPayments","owner-pay");
+  await setDoc(privateRef,{amount:5000,marker:"OWNER_ONLY_CACHE_RECORD"});
+  result.ownerOnlyRecordCached=(await getDocFromCache(privateRef)).exists();
+  await signOut(auth);
+  const {signInWithEmailAndPassword}=await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js");
+  await signInWithEmailAndPassword(auth,"staff@example.test","TestPass123!");
+  try{result.ownerOnlyRecordVisibleToStaffCache=(await getDocFromCache(privateRef)).exists();}
+  catch(e){result.ownerOnlyRecordVisibleToStaffCache=false;result.cacheReadError=e.code||e.message;}
+  try{await getDocFromServer(privateRef);result.staffServerReadDenied=false;}
+  catch(e){result.staffServerReadDenied=e.code==="permission-denied";}
+  result.status="completed";document.querySelector("#result").textContent=JSON.stringify(result);return result;
+ }catch(e){result.status="error";result.error=e.code||e.message;document.querySelector("#result").textContent=JSON.stringify(result);throw e;}
+};
+</script></body></html>
