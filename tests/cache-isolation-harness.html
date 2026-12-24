@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Owner Persistent / Staff Memory Cache Isolation</title></head>
+<body><pre id="result">READY</pre>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+import {getAuth,connectAuthEmulator,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,memoryLocalCache,connectFirestoreEmulator,collection,addDoc,getDocsFromCache,getDocsFromServer} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+const cfg={apiKey:"fake-api-key",authDomain:"localhost",projectId:"vighnaharta-browser-cache-test",appId:"1:123456789:web:cache-isolation"};
+const ownerApp=initializeApp(cfg,"cache-owner-app");
+const staffApp=initializeApp(cfg,"cache-staff-app");
+const ownerAuth=getAuth(ownerApp),staffAuth=getAuth(staffApp);
+connectAuthEmulator(ownerAuth,"http://127.0.0.1:9099",{disableWarnings:true});
+connectAuthEmulator(staffAuth,"http://127.0.0.1:9099",{disableWarnings:true});
+const ownerDb=initializeFirestore(ownerApp,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+const staffDb=initializeFirestore(staffApp,{localCache:memoryLocalCache()});
+connectFirestoreEmulator(ownerDb,"127.0.0.1",8080);
+connectFirestoreEmulator(staffDb,"127.0.0.1",8080);
+window.runCacheIsolationProbe=async()=>{
+ const result={status:"started",ownerUid:null,staffUid:null,ownerCacheHasDocument:false,staffMemoryCacheHasOwnerDocument:null,staffServerCanReadOwnerDocument:null};
+ try{
+  const owner=await createUserWithEmailAndPassword(ownerAuth,"owner@example.test","TestPass123!");
+  result.ownerUid=owner.user.uid;
+  const created=await addDoc(collection(ownerDb,"cacheProbe"),{marker:"OWNER_PRIVATE_CACHE_PROBE",createdBy:owner.user.uid});
+  const ownerCache=await getDocsFromCache(collection(ownerDb,"cacheProbe"));
+  result.ownerCacheHasDocument=ownerCache.docs.some(d=>d.id===created.id);
+  await signOut(ownerAuth);
+  const staff=await createUserWithEmailAndPassword(staffAuth,"staff@example.test","TestPass123!");
+  result.staffUid=staff.user.uid;
+  try{
+   const local=await getDocsFromCache(collection(staffDb,"cacheProbe"));
+   result.staffMemoryCacheHasOwnerDocument=local.docs.some(d=>d.id===created.id);
+  }catch(e){result.staffMemoryCacheHasOwnerDocument=false;result.staffCacheReadError=e.code||e.message;}
+  const server=await getDocsFromServer(collection(staffDb,"cacheProbe"));
+  result.staffServerCanReadOwnerDocument=server.docs.some(d=>d.id===created.id);
+  result.status="completed";document.querySelector("#result").textContent=JSON.stringify(result);return result;
+ }catch(e){result.status="error";result.error=e.code||e.message;document.querySelector("#result").textContent=JSON.stringify(result);throw e;}
+};
+</script></body></html>
