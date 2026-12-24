@@ -2,7 +2,7 @@ const test=require("node:test");
 const assert=require("node:assert/strict");
 const {chromium}=require("playwright");
 const path=require("node:path");
-test("measure Owner-only record cache visibility after role-authorized Staff sign-in",{timeout:90000},async()=>{
+test("Owner-only cache record must remain invisible after role-authorized Staff sign-in", {timeout:90000}, async()=>{
  const browser=await chromium.launch({headless:true,timeout:15000});
  try{
   const page=await browser.newPage();page.setDefaultTimeout(15000);
@@ -13,7 +13,7 @@ test("measure Owner-only record cache visibility after role-authorized Staff sig
   assert.equal(result.status,"completed",JSON.stringify(result));
   assert.notEqual(result.ownerUid,result.staffUid);
   assert.equal(result.ownerOnlyRecordCached,true);
+  assert.equal(result.ownerOnlyRecordVisibleToStaffCache,false,"Staff cache must not inherit Owner-only salary data");
   assert.equal(result.staffServerReadDenied,true,"Staff server access to Owner-only salary record must be denied");
-  assert.equal(typeof result.ownerOnlyRecordVisibleToStaffCache,"boolean");
  }finally{await browser.close({timeout:10000});}
 });
