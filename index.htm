@@ -3936,7 +3936,11 @@ async function migrateLocalAttendance(){
    const created=await runTransaction(token.db,async transaction=>{
     if(!sessionManager.isCurrent(token)||user?.uid!==uid||!owner)throw new Error('खाते बदलले; कॉपी थांबवली.');
     const current=await transaction.get(ref);
+    // Re-check after the asynchronous Cloud read: the account may have changed while it was pending.
+    if(!sessionManager.isCurrent(token)||user?.uid!==uid||!owner)throw new Error('खाते बदलले; कॉपी थांबवली.');
     if(current.exists())return false; // Never replace an existing cloud record during migration.
+    // Keep the final guard adjacent to the write; abort the transaction if this session is no longer active.
+    if(!sessionManager.isCurrent(token)||user?.uid!==uid||!owner)throw new Error('खाते बदलले; कॉपी थांबवली.');
     transaction.set(ref,{key,value,updatedBy:uid,updatedAt:serverTimestamp()});return true;
    });
    if(created)copied++;else skipped++;
