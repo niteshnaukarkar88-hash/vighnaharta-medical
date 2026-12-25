@@ -4392,7 +4392,7 @@ window.addEventListener('storage', event => {
 
 let attendanceRequestDate='', attendanceRequestReady=false, attendanceRequestBusy=false;
 const shiftTitles={morning:'सकाळ · ९:४५ ते २:००',evening:'संध्याकाळ · ५:४५ ते १०:००'};
-const requestRef=(uid,date,shift)=>doc(db,'attendanceRequests',uid+'_'+date+'_'+shift);
+const requestRef=(uid,date,shift,sessionDb=db)=>doc(sessionDb,'attendanceRequests',uid+'_'+date+'_'+shift);
 let stopShiftRequest=null;
 function clearShiftRequest(){
  stopShiftRequest?.();stopShiftRequest=null;
@@ -4421,9 +4421,10 @@ selfStatusButtons.forEach(button=>{
  button.onclick=()=>setSelfAttendanceStatus(button.dataset.attendanceValue);
 });
 function openSelfAttendance(){
- if(!user||owner)return;
+ if(!user||owner||!sessionToken)return;
  clearShiftRequest();
- const uid=user.uid, shift=el('self-attendance-shift').value;
+ const token=sessionToken,uid=user.uid,shift=el('self-attendance-shift').value;
+ if(!sessionManager.isCurrent(token)||token.uid!==uid||token.role==='owner')return;
  attendanceRequestDate=todayInWardha();
  const date=attendanceRequestDate;
  const dateLabel=el('self-attendance-date');
@@ -4445,8 +4446,8 @@ function openSelfAttendance(){
   return;
  }
  if(!shift)return;
- stopShiftRequest=onSnapshot(requestRef(uid,date,shift),{includeMetadataChanges:true},snapshot=>{
-  if(user?.uid!==uid||el('self-attendance-shift').value!==shift)return;
+ stopShiftRequest=onSnapshot(requestRef(uid,date,shift,token.db),{includeMetadataChanges:true},snapshot=>{
+  if(!sessionManager.isCurrent(token)||user?.uid!==uid||el('self-attendance-shift').value!==shift)return;
   const entry=snapshot.data();
   el('self-attendance-form').hidden=Boolean(entry);
   const submittedAt=entry?.submittedAt?.toDate();
@@ -4461,7 +4462,7 @@ function openSelfAttendance(){
    ? (snapshot.metadata.hasPendingWrites?t('सिंक बाकी…'):snapshot.data().review==='approved'?t('हजेरी मंजूर झाली.'):t('मालकाची मंजुरी बाकी.'))
    : snapshot.metadata.fromCache?'Cloud कनेक्शन तपासत आहे…':'';
  },error=>{
-  if(user?.uid!==uid)return;
+  if(!sessionManager.isCurrent(token)||user?.uid!==uid)return;
   attendanceRequestReady=false;
   el('self-attendance-send').disabled=true;
   el('self-attendance-state').textContent=t('हजेरी पाठवण्याची सुविधा उपलब्ध नाही: ')+(error.code||error.message);
@@ -4599,8 +4600,9 @@ function attendancePhoto(image,time){
 }
 el('self-attendance-form').onsubmit=async event=>{
  event.preventDefault();
- if(!user||owner||attendanceRequestBusy||!attendanceRequestReady)return;
- const uid=user.uid,date=attendanceRequestDate,value=el('self-attendance-value').value,shift=el('self-attendance-shift').value;
+ if(!user||owner||!sessionToken||attendanceRequestBusy||!attendanceRequestReady)return;
+ const token=sessionToken,uid=user.uid,date=attendanceRequestDate,value=el('self-attendance-value').value,shift=el('self-attendance-shift').value;
+ if(!sessionManager.isCurrent(token)||token.uid!==uid||token.role==='owner')return;
  if(date!==todayInWardha()){el('self-attendance-state').textContent=t('तारीख बदलली आहे. पेज पुन्हा उघडा.');return;}
  if(!['present','absent'].includes(value)||!Object.hasOwn(shiftTitles,shift))return;
  attendanceRequestBusy=true;
@@ -4608,13 +4610,14 @@ el('self-attendance-form').onsubmit=async event=>{
  try{
   const photo=value==='present'?attendanceCapture:'';
   if(value==='present'&&!photo)throw new Error(t('आधी कॅमेऱ्यातून फोटो घ्या.'));
-  await setDoc(requestRef(uid,date,shift),{uid,date,shift,value,photo,review:'pending',submittedAt:serverTimestamp()});
-  if(user?.uid===uid&&el('self-attendance-shift').value===shift)stopAttendanceCamera(true);
+  if(!sessionManager.isCurrent(token))throw new Error('सत्र बदलले आहे. पुन्हा लॉगिन करा.');
+  await setDoc(requestRef(uid,date,shift,token.db),{uid,date,shift,value,photo,review:'pending',submittedAt:serverTimestamp()});
+  if(sessionManager.isCurrent(token)&&user?.uid===uid&&el('self-attendance-shift').value===shift)stopAttendanceCamera(true);
  }catch(error){
-  if(user?.uid===uid)el('self-attendance-state').textContent=t('हजेरी पाठवता आली नाही: ')+(error.code||error.message);
+  if(sessionManager.isCurrent(token)&&user?.uid===uid)el('self-attendance-state').textContent=t('हजेरी पाठवता आली नाही: ')+(error.code||error.message);
  }finally{
   attendanceRequestBusy=false;
-  if(user?.uid===uid)el('self-attendance-send').disabled=!attendanceRequestReady;
+  if(sessionManager.isCurrent(token)&&user?.uid===uid)el('self-attendance-send').disabled=!attendanceRequestReady;
  }
 };
 function showAttendancePending(count) {
