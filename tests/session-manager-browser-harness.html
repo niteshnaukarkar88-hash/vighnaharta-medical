@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Session Manager Browser Integration</title></head>
+<body><pre id="result">READY</pre>
+<script type="module">
+import { createSessionManager } from "../src/firebase-session-manager.mjs";
+const manager=createSessionManager();
+window.runSessionManagerBrowserProbe=()=>{
+ const results={status:"started",moduleImported:false,oldListenerUnsubscribed:false,staleSessionRejected:false,newSessionAccepted:false,logoutInvalidatesSession:false};
+ try{
+  results.moduleImported=true;
+  const owner=manager.activate({uid:"owner-test",role:"owner",app:{name:"owner"},auth:{uid:"owner-test"},db:{name:"owner-db"}});
+  let cleanupCount=0;
+  manager.registerUnsubscribe(()=>cleanupCount++,owner);
+  const staff=manager.activate({uid:"staff-test",role:"attendanceOnly",app:{name:"staff"},auth:{uid:"staff-test"},db:{name:"staff-db"}});
+  results.oldListenerUnsubscribed=cleanupCount===1;
+  results.staleSessionRejected=!manager.isCurrent(owner);
+  results.newSessionAccepted=manager.isCurrent(staff);
+  manager.deactivate(staff);
+  results.logoutInvalidatesSession=manager.current()===null&&!manager.isCurrent(staff);
+  results.status="completed";
+ }catch(error){results.status="error";results.error=error.message;}
+ document.querySelector("#result").textContent=JSON.stringify(results);
+ return results;
+};
+</script></body></html>
