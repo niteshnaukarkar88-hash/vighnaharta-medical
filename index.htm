@@ -3877,10 +3877,10 @@ function renderAttendanceSync(){
  el('attendance-migrate').disabled=attendanceMigrating||!owner||!attendanceLoaded||!!attendanceCloudError||!!attendanceMeta?.fromCache||!!attendanceMeta?.hasPendingWrites||!localOnly;
 }
 function watchAttendance(){
- if(!owner||!user)return;
- const uid=user.uid;
- unsubs.push(subscribeForSession(sessionManager,sessionToken,(next,error)=>onSnapshot(collection(sessionToken.db,'attendanceAccounts',uid,'records'),{includeMetadataChanges:true},next,error),snap=>{
-  if(!owner||user?.uid!==uid)return;
+ if(!owner||!user||!sessionToken)return;
+ const uid=user.uid,token=sessionToken;
+ unsubs.push(subscribeForSession(sessionManager,token,(next,error)=>onSnapshot(collection(token.db,'attendanceAccounts',uid,'records'),{includeMetadataChanges:true},next,error),snap=>{
+  if(!sessionManager.isCurrent(token)||!owner||user?.uid!==uid)return;
   attendanceCloud.clear();
   for(const entry of snap.docs){const row=entry.data();if(validAttendanceEntry(row.key,row.value,uid))attendanceCloud.set(row.key,row.value)}
   attendanceLoaded=true;attendanceMeta=snap.metadata;attendanceCloudError='';
@@ -3892,7 +3892,7 @@ function watchAttendance(){
   for(const form of el('attendance-salaries').querySelectorAll('form[data-staff-id]')){const values=drafts.get(form.dataset.staffId);if(values&&activeStaff===form.dataset.staffId){[form.elements.salary.value,form.elements.method.value]=values;if(activeField)form.elements[activeField]?.focus()}}
   renderReport();renderAttendanceSync();salaryPaymentPeople();renderFinanceSummary();
  },error=>{
-  if(user?.uid!==uid)return;
+  if(!sessionManager.isCurrent(token)||user?.uid!==uid||!owner)return;
   attendanceCloudError=error.code||error.message;
   renderAttendanceSync();renderFinanceSummary();
   attendanceMessage('हजेरी क्लाउड परवानगी तपासा. जुन्या स्थानिक नोंदी सुरक्षित आहेत.');
