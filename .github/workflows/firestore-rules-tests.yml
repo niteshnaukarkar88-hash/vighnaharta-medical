@@ -14,6 +14,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'tests/**'
+      - 'src/**'
       - 'index.htm'
       - '.github/workflows/firestore-rules-tests.yml'
   pull_request:
@@ -27,6 +28,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'tests/**'
+      - 'src/**'
 
 permissions:
   contents: read
@@ -52,6 +54,8 @@ jobs:
         run: npm run test:scan-parser
       - name: Run Staff ID login and app parity tests
         run: npm run test:staff-login-identity
+      - name: Run Firebase session manager lifecycle tests
+        run: npm run test:session-manager
       - name: Run isolated Firestore Rules tests
         run: npm run test:rules
       - name: Install Chromium for browser test
