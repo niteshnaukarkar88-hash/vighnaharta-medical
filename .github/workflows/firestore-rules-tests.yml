@@ -56,6 +56,8 @@ jobs:
         run: npm run test:staff-login-identity
       - name: Run Firebase session manager lifecycle tests
         run: npm run test:session-manager
+      - name: Run session-scoped database access guard tests
+        run: npm run test:session-db-access
       - name: Run isolated Firestore Rules tests
         run: npm run test:rules
       - name: Install Chromium for browser test
