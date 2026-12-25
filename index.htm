@@ -3863,7 +3863,7 @@ function mergedAttendanceEntries(){
  let entries=[];try{entries=localAttendanceEntries()}catch{}
  return new Map([...entries,...attendanceCloud]);
 }
-function attendanceRecordRef(key,uid=user.uid){return doc(db,'attendanceAccounts',uid,'records',encodeURIComponent(key))}
+function attendanceRecordRef(key,uid=user.uid,sessionDb=db){return doc(sessionDb,'attendanceAccounts',uid,'records',encodeURIComponent(key))}
 function resetAttendanceCloud(){
  attendanceCloud.clear();attendanceLoaded=false;attendanceMeta=null;attendanceCloudError='';
  el('attendance-sync').textContent=t('हजेरी क्लाउड कनेक्शन तपासत आहे…');
@@ -4686,12 +4686,12 @@ function watchAttendanceRequests(){
     const defaultKey=attendanceKey('shiftPlan',personId,row.date.slice(0,7));
     const key=attendanceKey('shift',personId,row.date,row.shift);
     if(!['present','absent'].includes(row.value)||!validAttendanceEntry(key,row.value)||isAttendanceSunday(row.date)){feedback.textContent=t('ही हजेरी मंजूर करता येत नाही.');return;}
-    const ref=attendanceRecordRef(key,uid);
+    const ref=attendanceRecordRef(key,uid,token.db);
     approve.disabled=true;select.disabled=true;
     feedback.textContent=t('मंजुरी सुरू आहे…');
     try{
      await runTransaction(token.db,async transaction=>{
-      const [latest,existing,override,monthly]=await Promise.all([transaction.get(request.ref),transaction.get(ref),transaction.get(attendanceRecordRef(planKey,uid)),transaction.get(attendanceRecordRef(defaultKey,uid))]);
+      const [latest,existing,override,monthly]=await Promise.all([transaction.get(request.ref),transaction.get(ref),transaction.get(attendanceRecordRef(planKey,uid,token.db)),transaction.get(attendanceRecordRef(defaultKey,uid,token.db))]);
       const scheduled=assignedShiftOptions[override.data()?.value||monthly.data()?.value]||[];
       if(!scheduled.includes(row.shift))throw new Error('या तारखेसाठी आधी कर्मचाऱ्याची योग्य शिफ्ट सेट करा.');
       if(!sessionManager.isCurrent(token)||!owner||user?.uid!==uid||!latest.exists()||latest.data().review!=='pending'||latest.data().value!==row.value)throw new Error('हजेरीची विनंती बदलली आहे.');
