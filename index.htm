@@ -3651,16 +3651,18 @@ function downloadCSV(rows,name){const csv='\ufeff'+rows.map(r=>r.map(x=>'"'+Stri
 el('export-main').onclick=()=>downloadCSV([window.ledgerLanguage.csvHeaders(['Date','Type','Description','Mode','Amount','ID','Expense Category','Linked Payment ID']),...cloudMain.map(r=>[r.date,r.type,r.note,r.mode,r.amount,r.id,r.expenseCategory,r.linkedPaymentId])],'Vighnaharta_Khata_Cloud.csv');
 el('export-stock').onclick=()=>downloadCSV([window.ledgerLanguage.csvHeaders(['Date','Stockist','Type','Bill/Details','Amount','ID']),...cloudStock.map(r=>[r.date,r.name,r.type,r.note,r.amount,r.id])],'Vighnaharta_Stockist_Cloud.csv');
 el('stock-server-backup').onclick=async()=>{
- const button=el('stock-server-backup'),status=el('stock-server-backup-status'),session=user;
+ const button=el('stock-server-backup'),status=el('stock-server-backup-status'),session=user,token=sessionToken;
+  if(!token||!sessionManager.isCurrent(token)||token.uid!==session?.uid||token.role!=='owner'){status.textContent='फक्त वैध Owner सत्रातून तपासणी करता येईल.';return}
  if(!owner||!session){status.textContent='फक्त Owner लॉगिनमधून तपासणी करता येईल.';return}
  button.disabled=true;status.textContent='सर्व्हर आणि या मोबाइलच्या जुन्या Firestore कॅशची तपासणी सुरू आहे…';
  try{
-  const serverSnap=await getDocsFromServer(collection(db,'stockistTransactions'));
-  if(user!==session||!owner)throw new Error('लॉगिन बदलले. पुन्हा Owner म्हणून लॉगिन करा.');
+  const serverSnap=await getDocsFromServer(collection(token.db,'stockistTransactions'));
+  if(!sessionManager.isCurrent(token)||user!==session||!owner)throw new Error('लॉगिन बदलले. पुन्हा Owner म्हणून लॉगिन करा.');
   let rows=serverSnap.docs.map(d=>({id:d.id,...d.data()})),source='Firebase सर्व्हर';
   if(!rows.length){
    try{
-    const cacheSnap=await getDocsFromCache(collection(db,'stockistTransactions'));
+    const cacheSnap=await getDocsFromCache(collection(token.db,'stockistTransactions'));
+    if(!sessionManager.isCurrent(token)||user!==session||!owner)throw new Error('लॉगिन बदलले. कॅश तपासणी थांबवली.');
     rows=cacheSnap.docs.map(d=>({id:d.id,...d.data()}));
     if(rows.length)source='या मोबाइलच्या Firestore स्थानिक कॅश';
    }catch(cacheError){
