@@ -5856,7 +5856,7 @@ el('salary-payment-form').onsubmit=async event=>{
   await setDoc(ref,{staffId,staffName:person.name||person.staffName,salaryMonth,date,amount:Math.round(amount*100)/100,mode,note:el('salary-pay-note').value.trim(),updatedBy:uid,updatedAt:serverTimestamp()},{merge:!!salaryPaymentEdit});
   if(sessionManager.isCurrent(token)&&user?.uid===uid&&owner)resetSalaryPaymentForm();
  }catch(error){if(sessionManager.isCurrent(token)&&user?.uid===uid&&owner)el('salary-payment-state').textContent=t('पेमेंट सेव्ह झाले नाही: ')+(error.code||error.message)}
- finally{if(sessionManager.isCurrent(token)&&user?.uid===uid&&owner){salaryPaymentSaving=false;el('salary-pay-submit').disabled=false}}
+ finally{salaryPaymentSaving=false;if(sessionManager.isCurrent(token)&&user?.uid===uid&&owner)el('salary-pay-submit').disabled=false}
 };
 el('cm-type').addEventListener('change',()=>{refreshPayment();financeExpenseFields()});
 window.addEventListener('ledger-language-change', refreshPayment);
