@@ -3921,28 +3921,30 @@ function downloadAttendanceBackup(){
  }catch{attendanceMessage('बॅकअप तयार झाला नाही. पुन्हा प्रयत्न करा.');return false}
 }
 async function migrateLocalAttendance(){
- if(!owner||!user||attendanceMigrating)return;
+ if(!owner||!user||!sessionToken||attendanceMigrating)return;
+ const token=sessionToken,uid=user.uid;
  if(!attendanceLoaded||attendanceCloudError||attendanceMeta?.fromCache||attendanceMeta?.hasPendingWrites){attendanceMessage('जुन्या नोंदी कॉपी करण्यासाठी सर्व्हर जोडणी आणि सिंक पूर्ण होणे आवश्यक आहे.');return}
- const uid=user.uid;let rows;
+ let rows;
  try{rows=localAttendanceEntries().filter(([key])=>!attendanceCloud.has(key))}catch{attendanceMessage('जुन्या स्थानिक नोंदी वाचता आल्या नाहीत.');return}
  if(!rows.length){attendanceMessage('कॉपी करायच्या स्थानिक नोंदी नाहीत.');return}
  if(!downloadAttendanceBackup())return;
  attendanceMigrating=true;renderAttendanceSync();let copied=0,skipped=0;
  try{
   for(const [key,value] of rows){
-   if(!owner||user?.uid!==uid)throw new Error('खाते बदलले; कॉपी थांबवली.');
-   const ref=attendanceRecordRef(key,uid);
+   if(!sessionManager.isCurrent(token)||!owner||user?.uid!==uid)throw new Error('खाते बदलले; कॉपी थांबवली.');
+   const ref=doc(token.db,'attendanceAccounts',uid,'records',encodeURIComponent(key));
    const created=await runTransaction(token.db,async transaction=>{
+    if(!sessionManager.isCurrent(token)||user?.uid!==uid||!owner)throw new Error('खाते बदलले; कॉपी थांबवली.');
     const current=await transaction.get(ref);
     if(current.exists())return false; // Never replace an existing cloud record during migration.
     transaction.set(ref,{key,value,updatedBy:uid,updatedAt:serverTimestamp()});return true;
    });
    if(created)copied++;else skipped++;
-   if(user?.uid===uid)attendanceMessage('जुन्या नोंदी कॉपी होत आहेत: '+copied+' / '+rows.length);
+   if(sessionManager.isCurrent(token)&&user?.uid===uid&&owner)attendanceMessage('जुन्या नोंदी कॉपी होत आहेत: '+copied+' / '+rows.length);
   }
-  if(user?.uid===uid)attendanceMessage('क्लाउडवर कॉपी पूर्ण: '+copied+'; आधीच असलेल्या: '+skipped+'. स्थानिक नोंदी पुसलेल्या नाहीत.');
- }catch(error){if(user?.uid===uid)attendanceMessage('कॉपी थांबली. पूर्ण: '+copied+'. स्थानिक नोंदी सुरक्षित आहेत. पुन्हा प्रयत्न करू शकता. '+(error.code||error.message))}
- finally{attendanceMigrating=false;if(user?.uid===uid)renderAttendanceSync()}
+  if(sessionManager.isCurrent(token)&&user?.uid===uid&&owner)attendanceMessage('क्लाउडवर कॉपी पूर्ण: '+copied+'; आधीच असलेल्या: '+skipped+'. स्थानिक नोंदी पुसलेल्या नाहीत.');
+ }catch(error){if(sessionManager.isCurrent(token)&&user?.uid===uid&&owner)attendanceMessage('कॉपी थांबली. पूर्ण: '+copied+'. स्थानिक नोंदी सुरक्षित आहेत. पुन्हा प्रयत्न करू शकता. '+(error.code||error.message))}
+ finally{attendanceMigrating=false;if(sessionManager.isCurrent(token)&&user?.uid===uid&&owner)renderAttendanceSync()}
 }
 el('attendance-migrate').onclick=migrateLocalAttendance;
 el('attendance-backup').onclick=downloadAttendanceBackup;
