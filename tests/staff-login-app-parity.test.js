@@ -7,7 +7,7 @@ import vm from 'node:vm';
 const html = readFileSync(new URL('../index.htm', import.meta.url), 'utf8');
 const match = html.match(/function attendanceLoginEmail\(value\)\s*\{[\s\S]*?\n \}/);
 assert.ok(match, 'index.htm must define attendanceLoginEmail(value)');
-const appAttendanceLoginEmail = vm.runInNewContext('(' + match[0] + ')');
+const appAttendanceLoginEmail = vm.runInNewContext('(function attendanceLoginEmail(value){' + match[1] + '})');
 
 test('app converts mixed-case staff IDs to the canonical Firebase email', () => {
   assert.equal(appAttendanceLoginEmail('staff-ABCDEF0123456789'), 'staff-abcdef0123456789@staff.vighnaharta.invalid');
