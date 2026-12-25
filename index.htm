@@ -5699,7 +5699,8 @@ profitForm.oninput=()=>{profitDraft=true;};
 profitForm.onsubmit=async event=>{
  event.preventDefault();
  if(!owner||!user||profitForm.querySelector('button').disabled||!profitForm.reportValidity())return;
- const uid=user.uid,month=profitFormMonth;
+ const token=sessionToken,uid=user.uid,month=profitFormMonth;
+ if(!token||!sessionManager.isCurrent(token)||token.uid!==uid||token.role!=='owner')return;
  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))return;
  const opening=financePaise(profitForm.elements.opening.value),closing=financePaise(profitForm.elements.closing.value);
  if(!profitValueValid(opening)||!profitValueValid(closing))return;
