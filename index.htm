@@ -3931,7 +3931,7 @@ async function migrateLocalAttendance(){
   for(const [key,value] of rows){
    if(!owner||user?.uid!==uid)throw new Error('खाते बदलले; कॉपी थांबवली.');
    const ref=attendanceRecordRef(key,uid);
-   const created=await runTransaction(db,async transaction=>{
+   const created=await runTransaction(token.db,async transaction=>{
     const current=await transaction.get(ref);
     if(current.exists())return false; // Never replace an existing cloud record during migration.
     transaction.set(ref,{key,value,updatedBy:uid,updatedAt:serverTimestamp()});return true;
@@ -4661,7 +4661,7 @@ function watchAttendanceRequests(){
    const feedback=attendanceElement('p','','muted');
    feedback.setAttribute('role','status');
    approve.onclick=async()=>{
-    if(!owner||user?.uid!==uid)return;
+    if(!sessionManager.isCurrent(token)||!owner||user?.uid!==uid)return;
     if(!select.value){
      feedback.textContent=t('कर्मचारी निवडा');select.focus();return;
     }
@@ -4681,12 +4681,12 @@ function watchAttendanceRequests(){
       const [latest,existing,override,monthly]=await Promise.all([transaction.get(request.ref),transaction.get(ref),transaction.get(attendanceRecordRef(planKey,uid)),transaction.get(attendanceRecordRef(defaultKey,uid))]);
       const scheduled=assignedShiftOptions[override.data()?.value||monthly.data()?.value]||[];
       if(!scheduled.includes(row.shift))throw new Error('या तारखेसाठी आधी कर्मचाऱ्याची योग्य शिफ्ट सेट करा.');
-      if(!owner||user?.uid!==uid||!latest.exists()||latest.data().review!=='pending'||latest.data().value!==row.value)throw new Error('हजेरीची विनंती बदलली आहे.');
+      if(!sessionManager.isCurrent(token)||!owner||user?.uid!==uid||!latest.exists()||latest.data().review!=='pending'||latest.data().value!==row.value)throw new Error('हजेरीची विनंती बदलली आहे.');
       if(existing.exists()&&existing.data().value!==row.value)throw new Error('या दिवशी वेगळी हजेरी आधीच नोंदलेली आहे.');
       if(!existing.exists())transaction.set(ref,{key,value:row.value,updatedBy:uid,updatedAt:serverTimestamp()});
       transaction.update(request.ref,{review:'approved',reviewedAt:serverTimestamp()});
      });
-     if(user?.uid!==uid||!owner)return;
+     if(!sessionManager.isCurrent(token)||user?.uid!==uid||!owner)return;
      approve.textContent='✓ '+t('हजेरी मंजूर झाली.');
      approve.classList.remove('secondary');
      approve.style.cssText='background:#087344;color:#fff;opacity:1';
@@ -4694,7 +4694,7 @@ function watchAttendanceRequests(){
      approvedCards.set(request.id,card);
      if(!box.contains(card))box.prepend(card);
     }catch(error){
-     if(user?.uid===uid&&owner){
+     if(sessionManager.isCurrent(token)&&user?.uid===uid&&owner){
       const message=t(error.message||String(error));
       if(box.contains(card))feedback.textContent=message;
       else status.textContent=message;
