@@ -3899,17 +3899,18 @@ function watchAttendance(){
  }));
 }
 function saveAttendanceValue(key,value){
- if(!owner||!user)return false;
+ if(!owner||!user||!sessionToken)return false;
+ const token=sessionToken,uid=user.uid;
  if(!attendanceLoaded||attendanceCloudError){attendanceMessage('हजेरी क्लाउड जोडणी / Firebase नियम तपासा. नोंद सेव्ह झालेली नाही.');return false}
  if(!validAttendanceEntry(key,value)){attendanceMessage('हजेरी किंवा पगाराची माहिती तपासा.');return false}
- const uid=user.uid;
  try{
+  if(!sessionManager.isCurrent(token)||user?.uid!==uid||!owner)return false;
   // Firestore's persistent queue accepts offline edits; only metadata confirms server sync.
-  const saving=setDoc(attendanceRecordRef(key),{key,value,updatedBy:uid,updatedAt:serverTimestamp()});
+  const saving=setDoc(doc(token.db,'attendanceAccounts',uid,'records',encodeURIComponent(key)),{key,value,updatedBy:uid,updatedAt:serverTimestamp()});
   attendanceMessage('नोंद सिंक रांगेत दिली. वरील हजेरी सिंक स्थिती पहा.');
-  saving.catch(error=>{if(user?.uid===uid){attendanceMessage('हजेरी / पगार सेव्ह झाला नाही: '+(error.code||error.message));renderAttendanceSync()}});
+  saving.catch(error=>{if(sessionManager.isCurrent(token)&&user?.uid===uid&&owner){attendanceMessage('हजेरी / पगार सेव्ह झाला नाही: '+(error.code||error.message));renderAttendanceSync()}});
   return true;
- }catch(error){attendanceMessage('हजेरी / पगार सेव्ह झाला नाही: '+(error.code||error.message));return false}
+ }catch(error){if(sessionManager.isCurrent(token)&&user?.uid===uid&&owner)attendanceMessage('हजेरी / पगार सेव्ह झाला नाही: '+(error.code||error.message));return false}
 }
 function downloadAttendanceBackup(){
  if(!owner||!user)return false;
@@ -3963,7 +3964,7 @@ el('ledger-reset-cancel').onclick=()=>{
  ledgerResetStatus.textContent='रीसेट रद्द केला.';
 };
 let preparedReset=null;
-const resetSettingsRef=uid=>doc(db,'attendanceAccounts',uid,'settings','ledgerReset');
+const resetSettingsRef=(uid,database=db)=>doc(database,'attendanceAccounts',uid,'settings','ledgerReset');
 
 function watchResetSettings(){
  const uid=user.uid;
@@ -4010,7 +4011,7 @@ ledgerResetButton.onclick=async()=>{
    stockistTransactions:collection(token.db,'stockistTransactions'),
    scanBills:collection(token.db,'scanBills')
   };
-  const settingsRef=resetSettingsRef(uid);
+  const settingsRef=resetSettingsRef(uid,token.db);
   const [settings,...snapshots]=await Promise.all([getDocFromServer(settingsRef),...Object.values(collections).map(ref=>getDocsFromServer(ref))]);
   if(!sessionManager.isCurrent(token)||user?.uid!==uid||!owner)return;
   if([settings,...snapshots].some(snap=>snap.metadata.hasPendingWrites))throw Error('सिंक पूर्ण झाल्यावर पुन्हा प्रयत्न करा.');
