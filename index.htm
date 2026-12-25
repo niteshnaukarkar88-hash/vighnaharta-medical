@@ -4489,13 +4489,14 @@ el('staff-provision-share').onclick=async()=>{
 };
 el('staff-provision-form').onsubmit=async event=>{
  event.preventDefault();
- if(!owner||!user)return;
+ if(!owner||!user||!sessionToken)return;
+ const token=sessionToken,ownerId=user.uid;
+ if(!sessionManager.isCurrent(token)||token.uid!==ownerId||token.role!=='owner')return;
  const form=event.currentTarget, button=form.querySelector('button'), status=el('staff-provision-status');
  if(button.disabled)return;
  const name=form.elements.namedItem('name').value.trim();
  const role=form.elements.namedItem('role').value;
  if(!name||name.length>80||!['attendanceOnly','ledgerStaff'].includes(role))return;
- const ownerId=user.uid;
  const makeRandom=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
  const username='staff-'+makeRandom().slice(0,16), password=makeRandom();
  let secondaryApp, account, granting=false;
@@ -4507,10 +4508,11 @@ el('staff-provision-form').onsubmit=async event=>{
   secondaryApp=initializeApp(config,'staff-provision-'+username);
   const secondaryAuth=initializeAuth(secondaryApp,{persistence:inMemoryPersistence});
   ({user:account}=await createUserWithEmailAndPassword(secondaryAuth,attendanceLoginEmail(username),password));
-  if(!owner||user?.uid!==ownerId)throw new Error('मालकाचे सत्र संपले.');
+  if(!sessionManager.isCurrent(token)||!owner||user?.uid!==ownerId||token.uid!==ownerId)throw new Error('मालकाचे सत्र संपले.');
   granting=true;
-  await setDoc(doc(db,'authorizedStaff',account.uid),{name,username,role});
-  if(!owner||user?.uid!==ownerId)return;
+  if(!sessionManager.isCurrent(token)||!owner||user?.uid!==ownerId)throw new Error('मालकाचे सत्र संपले.');
+  await setDoc(doc(token.db,'authorizedStaff',account.uid),{name,username,role});
+  if(!sessionManager.isCurrent(token)||!owner||user?.uid!==ownerId)return;
   provisionedStaffId=username;
   provisionedStaffRole=role;
   status.textContent='स्टाफ ID '+username+' · Role: '+(role==='ledgerStaff'?'Ledger Staff':'Attendance Only')+' · सुरुवातीचा पासवर्ड '+password;
@@ -4518,9 +4520,9 @@ el('staff-provision-form').onsubmit=async event=>{
   form.reset();
  }catch(error){
   if(account&&(!granting||error.code==='permission-denied'))await deleteUser(account).catch(()=>{});
-  if(user?.uid===ownerId)status.textContent='खाते सेटअप पूर्ण झाला नाही. '+(error.code||error.message);
+  if(sessionManager.isCurrent(token)&&user?.uid===ownerId)status.textContent='खाते सेटअप पूर्ण झाला नाही. '+(error.code||error.message);
  }finally{
-  button.disabled=false;
+  if(sessionManager.isCurrent(token)&&user?.uid===ownerId)button.disabled=false;
   if(secondaryApp)await deleteApp(secondaryApp).catch(()=>{});
  }
 };
