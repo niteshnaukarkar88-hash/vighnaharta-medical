@@ -6,10 +6,10 @@ const path = require("node:path");
 test("BillScan OCR columns preserve medicine names and split aligned fields", () => {
   const source = fs.readFileSync(path.join(__dirname, "..", "index.htm"), "utf8");
   assert.ok(source.includes("line.includes('|')"), "production parser must support pipe-delimited OCR rows");
-  assert.ok(source.includes(String.raw\`matchAll(/\\S(?:.*?\\S)?(?=[ \\t]{2,}|$)/g)\`), "production parser must split on aligned whitespace, not single spaces");
+  assert.ok(source.includes(String.raw`matchAll(/\S(?:.*?\S)?(?=[ \t]{2,}|$)/g)`), "production parser must split on aligned whitespace, not single spaces");
 
   const row = "PARACETAMOL 500 MG  AB123  12/2027  10  25.00  30.00  3004";
-  const cells = [...row.matchAll(/\\S(?:.*?\\S)?(?=[ \\t]{2,}|$)/g)].map(match => match[0]);
+  const cells = [...row.matchAll(/\S(?:.*?\S)?(?=[ \t]{2,}|$)/g)].map(match => match[0]);
   assert.deepEqual(cells, [
     "PARACETAMOL 500 MG",
     "AB123",
