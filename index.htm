@@ -3879,7 +3879,7 @@ function renderAttendanceSync(){
 function watchAttendance(){
  if(!owner||!user)return;
  const uid=user.uid;
- unsubs.push(onSnapshot(collection(db,'attendanceAccounts',uid,'records'),{includeMetadataChanges:true},snap=>{
+ unsubs.push(subscribeForSession(sessionManager,sessionToken,(next,error)=>onSnapshot(collection(sessionToken.db,'attendanceAccounts',uid,'records'),{includeMetadataChanges:true},next,error),snap=>{
   if(!owner||user?.uid!==uid)return;
   attendanceCloud.clear();
   for(const entry of snap.docs){const row=entry.data();if(validAttendanceEntry(row.key,row.value,uid))attendanceCloud.set(row.key,row.value)}
@@ -3967,14 +3967,14 @@ const resetSettingsRef=uid=>doc(db,'attendanceAccounts',uid,'settings','ledgerRe
 
 function watchResetSettings(){
  const uid=user.uid;
- unsubs.push(onSnapshot(resetSettingsRef(uid),{includeMetadataChanges:true},snap=>{
+ unsubs.push(subscribeForSession(sessionManager,sessionToken,(next,error)=>onSnapshot(doc(sessionToken.db,'attendanceAccounts',uid,'settings','ledgerReset'),{includeMetadataChanges:true},next,error),snap=>{
   if(!owner||user?.uid!==uid)return;
   const settings=snap.data()??{};
   resetStockistNames=settings.stockistNames??[];
   resetAttendanceKeys=new Set(settings.attendanceKeys??[]);
   ledgerResetButton.classList.toggle('hidden',snap.metadata.fromCache||snap.metadata.hasPendingWrites);
   renderStockistPicker();renderAttendance();renderReport();renderFinanceSummary();
- },()=>ledgerResetButton.classList.add('hidden')));
+ },()=>ledgerResetButton.classList.add('hidden'))));
 }
 
 function resetDocumentFingerprint(snapshot){
