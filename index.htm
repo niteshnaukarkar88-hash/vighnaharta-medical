@@ -5818,16 +5818,15 @@ function renderSalaryPaymentHistory(){
  if(pages>1){const bar=document.createElement('div');bar.className='history-page';for(const [label,step]of [['मागील',-1],['पुढील',1]]){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.disabled=step<0?salaryPaymentPage===0:salaryPaymentPage===pages-1;b.onclick=()=>{salaryPaymentPage+=step;renderSalaryPaymentHistory()};bar.append(b)}box.append(bar)}
 }
 function watchSalaryPayments(){
- if(!owner||!user)return;const uid=user.uid;
- unsubs.push(onSnapshot(collection(db,'attendanceAccounts',uid,'salaryPayments'),{includeMetadataChanges:true},snap=>{
-  if(user?.uid!==uid||!owner)return;
+ if(!owner||!user||!sessionToken)return;const uid=user.uid,token=sessionToken;
+ unsubs.push(subscribeForSession(sessionManager,token,(onValue,onError)=>onSnapshot(collection(token.db,'attendanceAccounts',uid,'salaryPayments'),{includeMetadataChanges:true},onValue,onError),snap=>{
   const allPayments=snap.docs.map(d=>({...d.data(),id:d.id}));salaryPayments=allPayments.filter(validSalaryPayment);salaryPaymentsInvalid=allPayments.length-salaryPayments.length;salaryPaymentsMeta=snap.metadata;salaryPaymentsError='';
   el('salary-payment-state').textContent=snap.metadata.hasPendingWrites?t('पगार पेमेंट: सिंक बाकी.'):snap.metadata.fromCache?t('पगार पेमेंट: स्थानिक कॅश; सर्व्हर पडताळणी बाकी.'):t('पगार पेमेंट: सर्व्हरशी सिंक झाले.');
   salaryPaymentPeople();renderSalaryPaymentHistory();renderAttendancePaySummary();renderSalaryPaymentSummary();financePaymentChoices();renderFinanceSummary();
   updateDashboard();renderReport();
   const ledger=localizedSnapshots.get('transactions');
   if(ledger){display('transactions',ledger.docs,ledger.metadata);drawWorkspaceTrend('ready');}
- },error=>{if(user?.uid!==uid)return;salaryPaymentsError=error.code||error.message;salaryPaymentsMeta=null;renderAttendancePaySummary();el('salary-payment-state').textContent='पगार पेमेंट वाचता आले नाही: '+salaryPaymentsError;renderFinanceSummary();renderReport()}));
+ },error=>{salaryPaymentsError=error.code||error.message;salaryPaymentsMeta=null;renderAttendancePaySummary();el('salary-payment-state').textContent='पगार पेमेंट वाचता आले नाही: '+salaryPaymentsError;renderFinanceSummary();renderReport()}));
 }
 function resetSalaryPaymentForm(){salaryPaymentEdit=null;el('salary-payment-form').reset();el('salary-pay-date').value=todayInWardha();el('salary-pay-month').value=attendancePayMonth.value || todayInWardha().slice(0,7);el('salary-payment-cancel').hidden=true;el('salary-pay-submit').textContent=t('दिलेल्या पगाराची नोंद करा')}
 el('salary-payment-cancel').onclick=resetSalaryPaymentForm;
