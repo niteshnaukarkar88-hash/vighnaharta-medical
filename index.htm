@@ -4491,7 +4491,7 @@ el('staff-provision-form').onsubmit=async event=>{
  event.preventDefault();
  if(!owner||!user||!sessionToken)return;
  const token=sessionToken,ownerId=user.uid;
- if(!sessionManager.isCurrent(token)||token.uid!==ownerId||token.role!=='owner')return;
+ if(!sessionManager.isCurrent(token)||token.uid!==ownerId||token.role!=='none')return;
  const form=event.currentTarget, button=form.querySelector('button'), status=el('staff-provision-status');
  if(button.disabled)return;
  const name=form.elements.namedItem('name').value.trim();
