@@ -4682,7 +4682,7 @@ function watchAttendanceRequests(){
     approve.disabled=true;select.disabled=true;
     feedback.textContent=t('मंजुरी सुरू आहे…');
     try{
-     await runTransaction(db,async transaction=>{
+     await runTransaction(token.db,async transaction=>{
       const [latest,existing,override,monthly]=await Promise.all([transaction.get(request.ref),transaction.get(ref),transaction.get(attendanceRecordRef(planKey,uid)),transaction.get(attendanceRecordRef(defaultKey,uid))]);
       const scheduled=assignedShiftOptions[override.data()?.value||monthly.data()?.value]||[];
       if(!scheduled.includes(row.shift))throw new Error('या तारखेसाठी आधी कर्मचाऱ्याची योग्य शिफ्ट सेट करा.');
