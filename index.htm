@@ -6064,7 +6064,7 @@ function scanColumnRows(raw,purchase){
  const rows=[];
  for(const line of lines.slice(table+1)){
   if(/^\s*(?:net\b|grand total|total\b|sub\s*total|taxable\b|please pay)/i.test(line))break;
-  const cells=[...line.matchAll(/[^\s|]+(?:[ \t][^\s|]+)*/g)]
+  const cells=[...line.matchAll(/[^\s|]+(?:[ \t]{2,}[^\s|]+)*/g)]
    .map(m=>({text:m[0].replace(/^\|\s*|\s*\|$/g,'').trim(),index:m.index})).filter(cell=>cell.text);
   const values={};
   if(cells.length===columns.length||(cells.length===columns.length+1&&/^\d+[.)]?$/.test(cells[0].text))){
