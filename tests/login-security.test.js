@@ -23,10 +23,12 @@ test("Owner login path is kept separate from staff status checks", () => {
   assert.match(source, /if\(owner\)\{staffRole='owner';ledgerStaff=false;\}/);
 });
 
-test("Account changes clear in-memory ledger state before applying the next session", () => {
-  assert.match(source, /onAuthStateChanged\(auth,async u=>\{const sessionGeneration=\+\+authSessionGeneration;try\{clearSubs\(\);/);
+test("Account changes invalidate the old session and clear in-memory ledger state", () => {
+  assert.match(source, /onAuthStateChanged\(auth,async u=>\{const sessionGeneration=\+\+authSessionGeneration;try\{/);
+  assert.match(source, /onAuthStateChanged\(auth,async u=>\{const sessionGeneration=\+\+authSessionGeneration;try\{[\s\S]{0,350}clearSubs\(\);/);
   assert.match(source, /cloudMain=\[\],cloudStock=\[\]/);
   assert.match(source, /user=null;owner=false;staffRole='none';ledgerStaff=false;/);
+  assert.match(source, /if\(sessionToken\)\{sessionManager\.deactivate\(sessionToken\);sessionToken=null;\}/);
 });
 
 test("Attendance local-storage keys are namespaced by the signed-in UID", () => {
