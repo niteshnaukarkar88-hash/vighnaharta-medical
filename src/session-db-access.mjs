@@ -36,3 +36,34 @@ export function runForSession(manager, token, operation) {
   }
   return result;
 }
+
+/**
+ * Attach a realtime listener to one captured session.
+ * Stale snapshots/errors are ignored, and the unsubscribe is registered with
+ * the session manager so account changes clean up the listener automatically.
+ */
+export function subscribeForSession(manager, token, subscribe, onValue, onError = () => {}) {
+  getSessionDatabase(manager, token);
+  if (typeof subscribe !== "function" || typeof onValue !== "function") {
+    throw new TypeError("subscribe and onValue callbacks are required");
+  }
+  let active = true;
+  const unsubscribe = subscribe(
+    value => {
+      if (active && manager.isCurrent(token)) onValue(value, token);
+    },
+    error => {
+      if (active && manager.isCurrent(token)) onError(error, token);
+    }
+  );
+  if (typeof unsubscribe !== "function") {
+    throw new TypeError("subscribe must return an unsubscribe function");
+  }
+  const guardedUnsubscribe = () => {
+    if (!active) return;
+    active = false;
+    unsubscribe();
+  };
+  if (!manager.registerUnsubscribe(guardedUnsubscribe, token)) return () => {};
+  return guardedUnsubscribe;
+}
