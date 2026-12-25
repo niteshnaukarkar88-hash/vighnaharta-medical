@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 // Verify the real browser helper in index.htm, not only the test-side copy.
 const html = readFileSync(new URL('../index.htm', import.meta.url), 'utf8');
-const match = html.match(/function attendanceLoginEmail\(value\)\s*\{[\s\S]*?\n \}/);
+const match = html.match(/function attendanceLoginEmail\(value\)\s*\{([\s\S]*?)\n \}/);
 assert.ok(match, 'index.htm must define attendanceLoginEmail(value)');
 const appAttendanceLoginEmail = vm.runInNewContext('(function attendanceLoginEmail(value){' + match[1] + '})');
 
