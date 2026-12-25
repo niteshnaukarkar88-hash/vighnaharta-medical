@@ -61,6 +61,9 @@ jobs:
       - name: Install Chromium for browser test
         if: always()
         run: npx playwright install --with-deps chromium
+      - name: Run session manager browser integration test
+        if: always()
+        run: npm run test:session-manager:browser
       - name: Run browser cache visibility probe (isolated)
         if: always()
         run: npm run test:browser-cache:visibility
