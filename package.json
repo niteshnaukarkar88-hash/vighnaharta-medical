@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Isolated Firestore Rules and browser cache tests for Vighnaharta Medical",
   "scripts": {
-    "test:scan-parser": "node --test tests/scan-column-parser.test.js tests/scan-multipage.test.js",
+    "test:scan-parser": "node --test tests/scan-column-parser.test.js tests/scan-multipage.test.js tests/billscan-inventory-plan.test.js",
     "test:rules": "firebase emulators:exec --project vighnaharta-medical-rules-test --only firestore,auth \"node --test tests/firestore.rules.test.js tests/login-security.test.js tests/offline-cache-safety.test.js tests/cache-visibility-guard.test.js tests/auth-emulator.test.js\"",
     "test:browser-cache:visibility": "timeout 180s firebase emulators:exec --config firebase.browser-test.json --project vighnaharta-browser-cache-test --only firestore,auth \"node --test tests/browser-cache.test.js\"",
     "test:browser-cache:pending-write": "timeout 180s firebase emulators:exec --config firebase.browser-test.json --project vighnaharta-browser-cache-test --only firestore,auth \"node --test tests/pending-write-account-switch.test.js\"",
@@ -13,7 +13,8 @@
     "test:browser-cache:same-instance-memory": "timeout 180s firebase emulators:exec --config firebase.browser-test.json --project vighnaharta-browser-cache-test --only firestore,auth \"node --test tests/same-instance-memory-cache.test.js\"",
     "test:browser-cache:role-switch": "timeout 180s firebase emulators:exec --config firebase.account-switch-test.json --project vighnaharta-account-switch-test --only firestore,auth \"node --test tests/role-cache-account-switch.test.js\"",
     "test:browser-cache:role-separated-apps": "timeout 180s firebase emulators:exec --config firebase.account-switch-test.json --project vighnaharta-account-switch-test --only firestore,auth \"node --test tests/role-separated-app-cache.test.js\"",
-    "test:browser-cache:persistent-offline-isolation": "timeout 240s firebase emulators:exec --config firebase.account-switch-test.json --project vighnaharta-account-switch-test --only firestore,auth \"node --test tests/persistent-cache-isolation.test.js\""
+    "test:browser-cache:persistent-offline-isolation": "timeout 240s firebase emulators:exec --config firebase.account-switch-test.json --project vighnaharta-account-switch-test --only firestore,auth \"node --test tests/persistent-cache-isolation.test.js\"",
+    "test:scan-inventory-plan": "node --test tests/billscan-inventory-plan.test.js"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",
