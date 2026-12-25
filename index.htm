@@ -3559,7 +3559,8 @@ renameTo.addEventListener('input', renderStockRename);
 el('stock-rename-form').onsubmit = async event => {
   event.preventDefault();
   if (!owner || !user || renameBusy) return;
-  const uid = user.uid, from = renameFrom.value, to = renameTo.value.trim();
+  const uid = user.uid, token = sessionToken, from = renameFrom.value, to = renameTo.value.trim();
+  if(!token||!sessionManager.isCurrent(token)||token.uid!==uid||token.role!=='owner')return;
   const {matching, merges} = stockRenamePlan(cloudStock, from, to);
   if (!to || !matching.length) return;
   if (matching.length > 450) {
@@ -3571,21 +3572,22 @@ el('stock-rename-form').onsubmit = async event => {
   renderStockRename();
   renameStatus.textContent = 'Cloud मध्ये बदल सेव्ह होत आहे…';
   try {
-    const docs = await getDocsFromServer(collection(db, 'stockistTransactions'));
+    const docs = await getDocsFromServer(collection(token.db, 'stockistTransactions'));
+    if(!sessionManager.isCurrent(token)||user?.uid!==uid||!owner)throw new Error('लॉगिन बदलले. पुन्हा Owner म्हणून लॉगिन करा.');
     const latest = stockRenamePlan(docs.docs.map(snapshot => ({...snapshot.data(), id:snapshot.id})), from, to);
     const expected = new Map(matching.map(row => [row.id, row.name]));
     if (latest.merges !== merges || latest.matching.length !== matching.length || latest.matching.some(row => expected.get(row.id) !== row.name)) {
       throw new Error('Cloud नोंदी बदलल्या आहेत. यादी पुन्हा तपासून प्रयत्न करा.');
     }
-    const refs = matching.map(row => doc(db, 'stockistTransactions', row.id));
-    await runTransaction(db, async transaction => {
+    const refs = matching.map(row => doc(token.db, 'stockistTransactions', row.id));
+    await runTransaction(token.db, async transaction => {
       const snapshots = await Promise.all(refs.map(ref => transaction.get(ref)));
-      if (!owner || user?.uid !== uid || snapshots.some(snapshot => !snapshot.exists() || snapshot.data().name !== expected.get(snapshot.id))) {
+      if (!sessionManager.isCurrent(token)||!owner || user?.uid !== uid || snapshots.some(snapshot => !snapshot.exists() || snapshot.data().name !== expected.get(snapshot.id))) {
         throw new Error('Cloud नोंदी बदलल्या आहेत. यादी पुन्हा तपासून प्रयत्न करा.');
       }
       for (const ref of refs) transaction.update(ref, {name:to});
     });
-    if (user?.uid === uid) {
+    if (sessionManager.isCurrent(token)&&user?.uid === uid) {
       el('stock-rename-form').reset();
       renameStatus.textContent = matching.length + ' नोंदींमध्ये नाव दुरुस्त झालं.';
     }
