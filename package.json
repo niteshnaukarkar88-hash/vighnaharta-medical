@@ -16,7 +16,8 @@
     "test:browser-cache:persistent-offline-isolation": "timeout 240s firebase emulators:exec --config firebase.account-switch-test.json --project vighnaharta-account-switch-test --only firestore,auth \"node --test tests/persistent-cache-isolation.test.js\"",
     "test:scan-inventory-plan": "node --test tests/billscan-inventory-plan.test.js",
     "test:staff-login-identity": "node --test tests/staff-login-identity.test.js tests/staff-login-app-parity.test.js",
-    "test:session-manager": "node --test tests/firebase-session-manager.test.mjs"
+    "test:session-manager": "node --test tests/firebase-session-manager.test.mjs",
+    "test:session-manager:browser": "node --test tests/session-manager-browser.test.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",
