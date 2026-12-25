@@ -3788,7 +3788,7 @@ function watch(coll){const prefix=coll==='transactions'?'cm':'cs';if(!sessionTok
  const left=a.data(),right=b.data();
  return (right.date||'').localeCompare(left.date||'')
    || (right.updatedAt?.toMillis?.()??0)-(left.updatedAt?.toMillis?.()??0);
- });if(coll==='transactions'){cloudMain=ds.map(d=>({...d.data(),id:d.id}));drawWorkspaceTrend('ready')}else cloudStock=ds.map(d=>({...d.data(),id:d.id}));updateDashboard();display(coll,ds,snap.metadata);setReportSource(coll,snap.metadata);renderLedgerSync()},e=>{localMessage('sync-state','⚠️ Cloud वाचन अयशस्वी: ',e.code||e.message);localizedSnapshots.delete(coll);localMessage(prefix+'-list','डेटा वाचता आला नाही');setReportSource(coll,null);renderLedgerSync();if(coll==='transactions')drawWorkspaceTrend('error')})))}
+ });if(coll==='transactions'){cloudMain=ds.map(d=>({...d.data(),id:d.id}));drawWorkspaceTrend('ready')}else cloudStock=ds.map(d=>({...d.data(),id:d.id}));updateDashboard();display(coll,ds,snap.metadata);setReportSource(coll,snap.metadata);renderLedgerSync()},e=>{localMessage('sync-state','⚠️ Cloud वाचन अयशस्वी: ',e.code||e.message);localizedSnapshots.delete(coll);localMessage(prefix+'-list','डेटा वाचता आला नाही');setReportSource(coll,null);renderLedgerSync();if(coll==='transactions')drawWorkspaceTrend('error')}))}
 const attendanceStatus = {
   present: 'हजर', absent: 'गैरहजर', leave: 'रजा', holiday: 'सुट्टी',
   halfDay: 'अर्धा दिवस', unpaidLeave: 'विनापगारी रजा', unpaidHoliday: 'विनापगारी सुट्टी',
