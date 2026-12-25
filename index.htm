@@ -3974,7 +3974,7 @@ function watchResetSettings(){
   resetAttendanceKeys=new Set(settings.attendanceKeys??[]);
   ledgerResetButton.classList.toggle('hidden',snap.metadata.fromCache||snap.metadata.hasPendingWrites);
   renderStockistPicker();renderAttendance();renderReport();renderFinanceSummary();
- },()=>ledgerResetButton.classList.add('hidden'))));
+ },()=>ledgerResetButton.classList.add('hidden')));
 }
 
 function resetDocumentFingerprint(snapshot){
