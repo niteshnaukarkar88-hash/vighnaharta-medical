@@ -5809,15 +5809,16 @@ function renderSalaryPaymentSummary(){
  formula.style.gridColumn='1 / -1';formula.style.fontWeight='700';box.append(formula);
 }
 function renderSalaryPaymentHistory(){
- if(!owner)return;
+ if(!owner||!user||!sessionToken)return;
+ const token=sessionToken,uid=user.uid;
  const box=el('salary-payment-history');box.replaceChildren();
  const list=salaryPayments.filter(row=>row.salaryMonth===(attendancePayMonth.value||todayInWardha().slice(0,7))).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
  const pages=Math.max(1,Math.ceil(list.length/5));salaryPaymentPage=Math.min(salaryPaymentPage,pages-1);
  for(const row of list.slice(salaryPaymentPage*5,(salaryPaymentPage+1)*5)){
   const line=document.createElement('div');line.className='line';const text=document.createElement('p');text.textContent=row.date+' · '+row.staffName+' · पगार महिना '+row.salaryMonth+' · '+row.mode+' · '+financeMoney(financePaise(row.amount));line.append(text);
   const buttons=document.createElement('div');buttons.className='buttons';const edit=document.createElement('button'),del=document.createElement('button');edit.type=del.type='button';edit.textContent='Edit';del.textContent=t('काढा');del.className='secondary';
-  edit.onclick=()=>{salaryPaymentEdit=row.id;el('salary-pay-person').value=row.staffId;el('salary-pay-month').value=row.salaryMonth;el('salary-pay-date').value=row.date;el('salary-pay-amount').value=row.amount;el('salary-pay-mode').value=row.mode;el('salary-pay-note').value=row.note||'';el('salary-payment-cancel').hidden=false;el('salary-pay-submit').textContent='पेमेंट बदल सेव्ह करा';el('salary-payment-form').scrollIntoView({behavior:'smooth'})};
-  del.onclick=async()=>{if(!owner||!user||!confirm('पगार दिल्याची ही नोंद कायमची काढायची? यामुळे दिलेला पगार व बाकीचा हिशोब बदलेल.'))return;try{await deleteDoc(doc(db,'attendanceAccounts',user.uid,'salaryPayments',row.id))}catch(e){safeError(e)}};
+  edit.onclick=()=>{if(!sessionManager.isCurrent(token)||!owner||user?.uid!==uid)return;salaryPaymentEdit=row.id;el('salary-pay-person').value=row.staffId;el('salary-pay-month').value=row.salaryMonth;el('salary-pay-date').value=row.date;el('salary-pay-amount').value=row.amount;el('salary-pay-mode').value=row.mode;el('salary-pay-note').value=row.note||'';el('salary-payment-cancel').hidden=false;el('salary-pay-submit').textContent='पेमेंट बदल सेव्ह करा';el('salary-payment-form').scrollIntoView({behavior:'smooth'})};
+  del.onclick=async()=>{if(!sessionManager.isCurrent(token)||!owner||user?.uid!==uid||!confirm('पगार दिल्याची ही नोंद कायमची काढायची? यामुळे दिलेला पगार व बाकीचा हिशोब बदलेल.'))return;try{await deleteDoc(doc(token.db,'attendanceAccounts',uid,'salaryPayments',row.id))}catch(e){if(sessionManager.isCurrent(token)&&user?.uid===uid)safeError(e)}};
   buttons.append(edit,del);line.append(buttons);box.append(line);
  }
  if(!list.length){const p=document.createElement('p');p.className='muted';p.textContent='पगार दिल्याची नोंद अद्याप नाही. हजेरीवरून मोजलेला पगार आपोआप दिला असे धरला जात नाही.';box.append(p)}
@@ -5839,19 +5840,21 @@ el('salary-payment-cancel').onclick=resetSalaryPaymentForm;
 el('salary-pay-person').addEventListener('change',renderSalaryPaymentSummary);
 el('salary-pay-month').addEventListener('change',renderSalaryPaymentSummary);
 el('salary-payment-form').onsubmit=async event=>{
- event.preventDefault();if(!owner||!user||salaryPaymentSaving)return;
+ event.preventDefault();if(!owner||!user||!sessionToken||salaryPaymentSaving)return;
+ const token=sessionToken,sessionUid=user.uid;
  if(!salaryPaymentsMeta||salaryPaymentsError){el('salary-payment-state').textContent=t('आधी पगार पेमेंट क्लाउड जोडणी तपासा.');return}
  const staffId=el('salary-pay-person').value,person=attendanceStaff().find(p=>p.id===staffId)||salaryPayments.find(p=>p.staffId===staffId);
  const amount=Number(el('salary-pay-amount').value),date=el('salary-pay-date').value,salaryMonth=el('salary-pay-month').value,mode=el('salary-pay-mode').value;
  if(!person||!(amount>0)||amount>9999999||!Number.isFinite(amount)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{4}-(0[1-9]|1[0-2])$/.test(salaryMonth)||!['Cash','UPI','Bank'].includes(mode)){el('salary-payment-state').textContent=t('कर्मचारी, महिना, तारीख व रक्कम तपासा.');return}
- salaryPaymentSaving=true;el('salary-pay-submit').disabled=true;const uid=user.uid;
+ salaryPaymentSaving=true;el('salary-pay-submit').disabled=true;const uid=sessionUid;
  try{
-  const ref=salaryPaymentEdit?doc(db,'attendanceAccounts',uid,'salaryPayments',salaryPaymentEdit):doc(collection(db,'attendanceAccounts',uid,'salaryPayments'));
+  if(!sessionManager.isCurrent(token)||user?.uid!==uid||!owner)throw Error('खाते बदलले आहे. पगार पेमेंट थांबवले.');
+  const ref=salaryPaymentEdit?doc(token.db,'attendanceAccounts',uid,'salaryPayments',salaryPaymentEdit):doc(collection(token.db,'attendanceAccounts',uid,'salaryPayments'));
   el('salary-payment-state').textContent=t('पेमेंट सेव्ह / सिंक होत आहे. पुन्हा नोंद करू नका.');
   await setDoc(ref,{staffId,staffName:person.name||person.staffName,salaryMonth,date,amount:Math.round(amount*100)/100,mode,note:el('salary-pay-note').value.trim(),updatedBy:uid,updatedAt:serverTimestamp()},{merge:!!salaryPaymentEdit});
-  if(user?.uid===uid)resetSalaryPaymentForm();
- }catch(error){if(user?.uid===uid)el('salary-payment-state').textContent=t('पेमेंट सेव्ह झाले नाही: ')+(error.code||error.message)}
- finally{salaryPaymentSaving=false;el('salary-pay-submit').disabled=false}
+  if(sessionManager.isCurrent(token)&&user?.uid===uid&&owner)resetSalaryPaymentForm();
+ }catch(error){if(sessionManager.isCurrent(token)&&user?.uid===uid&&owner)el('salary-payment-state').textContent=t('पेमेंट सेव्ह झाले नाही: ')+(error.code||error.message)}
+ finally{if(sessionManager.isCurrent(token)&&user?.uid===uid&&owner){salaryPaymentSaving=false;el('salary-pay-submit').disabled=false}}
 };
 el('cm-type').addEventListener('change',()=>{refreshPayment();financeExpenseFields()});
 window.addEventListener('ledger-language-change', refreshPayment);
