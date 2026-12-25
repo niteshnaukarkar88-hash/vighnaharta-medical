@@ -1712,7 +1712,7 @@ body{background:#edf6ef!important}
     <h3 id="scan-capture-title">बिलाचा फोटो</h3>
     <div class="scan-grid">
       <label class="scan-picker"><strong>कॅमेरा</strong><span>नवीन फोटो काढा</span><input id="scan-camera" type="file" accept="image/*" capture="environment"></label>
-      <label class="scan-picker"><strong>गॅलरी</strong><span>फोनमधील फोटो निवडा</span><input id="scan-photo" type="file" accept="image/*"></label>
+      <label class="scan-picker"><strong>गॅलरी</strong><span>फोनमधील फोटो निवडा</span><input id="scan-photo" type="file" accept="image/*" multiple></label>
     </div>
     <div class="scan-preview-frame"><img id="scan-preview" alt="बिल फोटो पूर्वावलोकन" style="display:none;max-width:100%;max-height:280px;object-fit:contain;border-radius:10px"/></div>
     <p class="scan-hint">फोटो निवडताच विनामूल्य OCR सुरू होतो. फोटो या स्कॅनसाठी उपकरणावरच वाचला जातो.</p>
@@ -5871,7 +5871,7 @@ const scanSyncStatus=msg=>{scanEl('scan-sync-status').textContent=msg};
 const scanToday=()=>new Date().toLocaleDateString('en-CA');
 scanEl('scan-date').value=scanToday();
 const scanEscape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let scanFile=null,scanRotation=0,scanObjectUrl=null;
+let scanFiles=[],scanObjectUrls=[],scanFile=null,scanRotation=0,scanObjectUrl=null;
 const scanDraftFields=['scan-date','scan-invoice','scan-party','scan-total','scan-payment','scan-items','scan-raw'];
 const scanResetVerification=()=>{scanEl('scan-verified').checked=false};
 for(const id of [...scanDraftFields,'scan-kind','scan-ledger']){
@@ -5893,15 +5893,18 @@ function scanPreview(){
 }
 for(const id of ['scan-photo','scan-camera']){
  scanEl(id).addEventListener('change',event=>{
-  const file=event.currentTarget.files[0];
-  if(!file||scanEl('scan-save').disabled)return;
+  const files=Array.from(event.currentTarget.files||[]).filter(file=>file.type.startsWith('image/'));
+  if(!files.length||scanEl('scan-save').disabled)return;
   event.currentTarget.value='';
-  if(scanObjectUrl)URL.revokeObjectURL(scanObjectUrl);
-  scanFile=file;
-  scanObjectUrl=URL.createObjectURL(file);
+  scanObjectUrls.forEach(url=>URL.revokeObjectURL(url));
+  scanFiles=files;
+  scanObjectUrls=files.map(file=>URL.createObjectURL(file));
+  scanFile=files[0];
+  scanObjectUrl=scanObjectUrls[0];
   scanRotation=0;
   scanPreview();
   scanResetDraft();
+  scanStatus(files.length>1?files.length+' फोटो निवडले. सर्व पानांचे OCR सुरू होत आहे…':'फोटो निवडला. OCR सुरू होत आहे…');
   void scanPhoto();
  });
 }
@@ -6198,10 +6201,12 @@ function scanWatch(){if(!user)return;unsubs.push(onSnapshot(collection(db,'scanB
 scanEl('scan-clear').onclick=()=>{
  scanResetDraft();
  scanEl('scan-date').value=scanToday();
+ scanFiles=[];
  scanFile=null;
  scanEl('scan-retry').hidden=true;
  scanRotation=0;
- if(scanObjectUrl)URL.revokeObjectURL(scanObjectUrl);
+ scanObjectUrls.forEach(url=>URL.revokeObjectURL(url));
+ scanObjectUrls=[];
  scanObjectUrl=null;
  scanPreview();
  scanStatus('नवीन बिलासाठी फॉर्म तयार');
@@ -6368,7 +6373,7 @@ function scanProgress(message,value){
 }
 async function scanPhoto(){
  if(scanRun||scanEl('scan-save').disabled)return;
- if(!scanFile){scanStatus('प्रथम बिलाचा फोटो निवडा');return}
+ if(!scanFiles.length){scanStatus('प्रथम बिलाचा फोटो निवडा');return}
  scanEl('scan-retry').hidden=false;
  const account=user;
  if(!account){scanStatus('प्रथम लॉगिन करा आणि Retry दाबा.');return}
@@ -6386,18 +6391,26 @@ async function scanPhoto(){
  scanEl('scan-progress').hidden=false;
  scanProgress('फोटो तयार करत आहे…');
  try{
-  const image=await scanStage(run.signal,15000,'फोटो तयार करण्यास जास्त वेळ लागला.',()=>scanJpeg(scanObjectUrl,scanRotation));
-  if(user!==account)return;
-  const {canvas,cropped,enhanced}=scanEnhance(image);
-  scanDiagnostic('Image '+canvas.width+' × '+canvas.height+'; crop '+(cropped?'yes':'no')+'; contrast and sharpening '+(enhanced?'yes':'no')+'.');
-  const result=await scanWithOcr(canvas,run.signal);
-  if(user!==account)return;
-  scanEl('scan-raw').value=result.text;
+  const pageTexts=[];
+  let lowestConfidence=100;
+  for(let index=0;index<scanObjectUrls.length;index++){
+   scanProgress('पान '+(index+1)+' / '+scanObjectUrls.length+' तयार करत आहे…');
+   const image=await scanStage(run.signal,15000,'पान '+(index+1)+' चा फोटो तयार करण्यास जास्त वेळ लागला.',()=>scanJpeg(scanObjectUrls[index],scanRotation));
+   if(user!==account)return;
+   const {canvas,cropped,enhanced}=scanEnhance(image);
+   scanDiagnostic('Page '+(index+1)+': '+canvas.width+' × '+canvas.height+'; crop '+(cropped?'yes':'no')+'; enhancement '+(enhanced?'yes':'no')+'.');
+   scanProgress('पान '+(index+1)+' / '+scanObjectUrls.length+' चे OCR सुरू आहे…');
+   const result=await scanWithOcr(canvas,run.signal);
+   if(user!==account)return;
+   lowestConfidence=Math.min(lowestConfidence,result.confidence||0);
+   pageTexts.push('--- पान '+(index+1)+' ---\\n'+result.text);
+  }
+  scanEl('scan-raw').value=pageTexts.join('\\n\\n');
   scanExtract();
   const elapsed=((performance.now()-started)/1000).toFixed(1);
-  scanDiagnostic('Elapsed: '+elapsed+' s');
-  scanStatus(scanEl('scan-status').textContent+' ('+elapsed+' सेकंद)');
-  if(result.confidence<80)scanEl('scan-diagnostics').open=true;
+  scanDiagnostic(scanObjectUrls.length+' page(s) OCR completed in '+elapsed+' s');
+  scanStatus(scanObjectUrls.length+' पानांचे OCR पूर्ण ('+elapsed+' सेकंद). मजकूर तपासा.');
+  if(lowestConfidence<80)scanEl('scan-diagnostics').open=true;
  }catch(error){
   if(run.signal.aborted)scanStatus('स्कॅन रद्द केला. पुन्हा सुरू करण्यासाठी Retry दाबा.');
   else{
