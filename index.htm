@@ -3967,14 +3967,15 @@ const resetSettingsRef=uid=>doc(db,'attendanceAccounts',uid,'settings','ledgerRe
 
 function watchResetSettings(){
  const uid=user.uid;
- unsubs.push(subscribeForSession(sessionManager,sessionToken,(next,error)=>onSnapshot(doc(sessionToken.db,'attendanceAccounts',uid,'settings','ledgerReset'),{includeMetadataChanges:true},next,error),snap=>{
-  if(!owner||user?.uid!==uid)return;
+ const token=sessionToken;
+ unsubs.push(subscribeForSession(sessionManager,token,(next,error)=>onSnapshot(doc(token.db,'attendanceAccounts',uid,'settings','ledgerReset'),{includeMetadataChanges:true},next,error),snap=>{
+  if(!sessionManager.isCurrent(token)||!owner||user?.uid!==uid)return;
   const settings=snap.data()??{};
   resetStockistNames=settings.stockistNames??[];
   resetAttendanceKeys=new Set(settings.attendanceKeys??[]);
   ledgerResetButton.classList.toggle('hidden',snap.metadata.fromCache||snap.metadata.hasPendingWrites);
   renderStockistPicker();renderAttendance();renderReport();renderFinanceSummary();
- },()=>ledgerResetButton.classList.add('hidden')));
+ },()=>{if(sessionManager.isCurrent(token)&&user?.uid===uid)ledgerResetButton.classList.add('hidden')}));
 }
 
 function resetDocumentFingerprint(snapshot){
@@ -5827,13 +5828,14 @@ function renderSalaryPaymentHistory(){
 function watchSalaryPayments(){
  if(!owner||!user||!sessionToken)return;const uid=user.uid,token=sessionToken;
  unsubs.push(subscribeForSession(sessionManager,token,(onValue,onError)=>onSnapshot(collection(token.db,'attendanceAccounts',uid,'salaryPayments'),{includeMetadataChanges:true},onValue,onError),snap=>{
+  if(!sessionManager.isCurrent(token)||!owner||user?.uid!==uid)return;
   const allPayments=snap.docs.map(d=>({...d.data(),id:d.id}));salaryPayments=allPayments.filter(validSalaryPayment);salaryPaymentsInvalid=allPayments.length-salaryPayments.length;salaryPaymentsMeta=snap.metadata;salaryPaymentsError='';
   el('salary-payment-state').textContent=snap.metadata.hasPendingWrites?t('पगार पेमेंट: सिंक बाकी.'):snap.metadata.fromCache?t('पगार पेमेंट: स्थानिक कॅश; सर्व्हर पडताळणी बाकी.'):t('पगार पेमेंट: सर्व्हरशी सिंक झाले.');
   salaryPaymentPeople();renderSalaryPaymentHistory();renderAttendancePaySummary();renderSalaryPaymentSummary();financePaymentChoices();renderFinanceSummary();
   updateDashboard();renderReport();
   const ledger=localizedSnapshots.get('transactions');
   if(ledger){display('transactions',ledger.docs,ledger.metadata);drawWorkspaceTrend('ready');}
- },error=>{salaryPaymentsError=error.code||error.message;salaryPaymentsMeta=null;renderAttendancePaySummary();el('salary-payment-state').textContent='पगार पेमेंट वाचता आले नाही: '+salaryPaymentsError;renderFinanceSummary();renderReport()}));
+ },error=>{if(!sessionManager.isCurrent(token)||!owner||user?.uid!==uid)return;salaryPaymentsError=error.code||error.message;salaryPaymentsMeta=null;renderAttendancePaySummary();el('salary-payment-state').textContent='पगार पेमेंट वाचता आले नाही: '+salaryPaymentsError;renderFinanceSummary();renderReport()}));
 }
 function resetSalaryPaymentForm(){salaryPaymentEdit=null;el('salary-payment-form').reset();el('salary-pay-date').value=todayInWardha();el('salary-pay-month').value=attendancePayMonth.value || todayInWardha().slice(0,7);el('salary-payment-cancel').hidden=true;el('salary-pay-submit').textContent=t('दिलेल्या पगाराची नोंद करा')}
 el('salary-payment-cancel').onclick=resetSalaryPaymentForm;
