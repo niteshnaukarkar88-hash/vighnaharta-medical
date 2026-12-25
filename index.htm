@@ -5642,16 +5642,17 @@ function financeNotices(stats){
 let profitStocks=new Map(),profitMetadata=null,profitStockError='',profitFormMonth='',profitDraft=false;
 const profitForm=el('profit-stock-form');
 const profitValueValid=value=>Number.isSafeInteger(value)&&value>=0&&value<=99999999900;
-function profitStockCollection(uid){return collection(db,'attendanceAccounts',uid,'profitStocks');}
+function profitStockCollection(uid,sessionDb=db){return collection(sessionDb,'attendanceAccounts',uid,'profitStocks');}
 function watchProfitStocks(){
- const uid=user.uid;
- unsubs.push(onSnapshot(profitStockCollection(uid),{includeMetadataChanges:true},snap=>{
-  if(user?.uid!==uid||!owner)return;
+ const token=sessionToken,uid=user?.uid;
+ if(!token||!sessionManager.isCurrent(token)||token.uid!==uid||token.role!=='owner')return;
+ unsubs.push(onSnapshot(profitStockCollection(uid,token.db),{includeMetadataChanges:true},snap=>{
+  if(!sessionManager.isCurrent(token)||user?.uid!==uid||!owner)return;
   profitStocks=new Map(snap.docs.map(row=>[row.id,row.data()]));
   profitMetadata=snap.metadata;profitStockError='';
   renderFinanceSummary();
  },error=>{
-  if(user?.uid!==uid||!owner)return;
+  if(!sessionManager.isCurrent(token)||user?.uid!==uid||!owner)return;
   profitMetadata=null;profitStockError=error.code||error.message;
   renderFinanceSummary();
  }));
@@ -5705,15 +5706,15 @@ profitForm.onsubmit=async event=>{
  const status=el('profit-stock-status');
  profitForm.querySelector('button').disabled=true;
  try{
-  await setDoc(doc(profitStockCollection(uid),month),{opening,closing,updatedAt:serverTimestamp()});
-  if(user?.uid!==uid||profitFormMonth!==month)return;
+  await setDoc(doc(profitStockCollection(uid,token.db),month),{opening,closing,updatedAt:serverTimestamp()});
+  if(!sessionManager.isCurrent(token)||user?.uid!==uid||profitFormMonth!==month)return;
   const sameDraft=financePaise(profitForm.elements.opening.value)===opening&&financePaise(profitForm.elements.closing.value)===closing;
   if(sameDraft)profitDraft=false;
   status.textContent=t('स्टॉक मूल्य क्लाउडशी सिंक झाले.');
  }catch(error){
-  if(user?.uid===uid&&profitFormMonth===month)status.textContent=t('स्टॉक मूल्य सेव्ह झाले नाही: ')+(error.code||error.message);
+  if(sessionManager.isCurrent(token)&&user?.uid===uid&&profitFormMonth===month)status.textContent=t('स्टॉक मूल्य सेव्ह झाले नाही: ')+(error.code||error.message);
  }finally{
-  if(user?.uid===uid)renderFinanceSummary();
+  if(sessionManager.isCurrent(token)&&user?.uid===uid)renderFinanceSummary();
  }
 };
 
