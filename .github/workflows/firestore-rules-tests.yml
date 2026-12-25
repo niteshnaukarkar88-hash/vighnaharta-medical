@@ -50,6 +50,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Run BillScan OCR column parser regression tests
         run: npm run test:scan-parser
+      - name: Run Staff ID login and app parity tests
+        run: npm run test:staff-login-identity
       - name: Run isolated Firestore Rules tests
         run: npm run test:rules
       - name: Install Chromium for browser test
