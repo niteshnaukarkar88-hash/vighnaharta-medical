@@ -5,11 +5,11 @@ const path = require("node:path");
 
 test("BillScan column OCR parser keeps product names intact and separates double-space columns", () => {
   const source = fs.readFileSync(path.join(__dirname, "..", "index.htm"), "utf8");
-  const productionPattern = String.raw`matchAll(/[^\\s|]+(?:[ \\t]{2,}[^\\s|]+)*/g)`;
+  const productionPattern = String.raw\`matchAll(/[^\s|]+(?:[ \t]{2,}[^\s|]+)*/g)\`;
   assert.ok(source.includes(productionPattern), "index.htm must use the corrected double-space column separator");
 
   const row = "PARACETAMOL 500 MG  AB123  12/2027  10  25.00  30.00  3004";
-  const cells = [...row.matchAll(/[^\\s|]+(?:[ \\t]{2,}[^\\s|]+)*/g)].map(match => match[0]);
+  const cells = [...row.matchAll(/[^\s|]+(?:[ \t]{2,}[^\s|]+)*/g)].map(match => match[0]);
   assert.deepEqual(cells, [
     "PARACETAMOL 500 MG",
     "AB123",
