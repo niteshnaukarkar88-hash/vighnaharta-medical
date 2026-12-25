@@ -3996,21 +3996,22 @@ function downloadLedgerResetBackup(data){
 }
 
 ledgerResetButton.onclick=async()=>{
- if(!owner||!user||ledgerResetButton.disabled)return;
- const uid=user.uid;
+ if(!owner||!user||!sessionToken||ledgerResetButton.disabled)return;
+ const uid=user.uid,token=sessionToken;
  ledgerResetButton.disabled=true;
  ledgerResetStatus.textContent='सर्व्हरवरील नोंदी तपासत आहे…';
  try{
-  if(!preparedReset||preparedReset.uid!==uid){
+  if(!preparedReset||preparedReset.uid!==uid||preparedReset.token!==token){
   // This reset is limited to financial transactions and stockist ledger only.
   // Employee profiles, attendance, salary records and attendance requests are preserved.
   const collections={
-   transactions:collection(db,'transactions'),
-   stockistTransactions:collection(db,'stockistTransactions'),
-   scanBills:collection(db,'scanBills')
+   transactions:collection(token.db,'transactions'),
+   stockistTransactions:collection(token.db,'stockistTransactions'),
+   scanBills:collection(token.db,'scanBills')
   };
   const settingsRef=resetSettingsRef(uid);
   const [settings,...snapshots]=await Promise.all([getDocFromServer(settingsRef),...Object.values(collections).map(ref=>getDocsFromServer(ref))]);
+  if(!sessionManager.isCurrent(token)||user?.uid!==uid||!owner)return;
   if([settings,...snapshots].some(snap=>snap.metadata.hasPendingWrites))throw Error('सिंक पूर्ण झाल्यावर पुन्हा प्रयत्न करा.');
   const documents=Object.fromEntries(Object.keys(collections).map((name,i)=>[
    name,snapshots[i].docs
@@ -4029,14 +4030,14 @@ ledgerResetButton.onclick=async()=>{
   }
   const keys=[...(previous.attendanceKeys??[])];
   const stockistNames=[...names.values()];
-  if(!owner||user?.uid!==uid)return;
+  if(!sessionManager.isCurrent(token)||!owner||user?.uid!==uid)return;
   downloadLedgerResetBackup({
    format:'vighnaharta-ledger-reset-v1',exportedAt:new Date().toISOString(),
    stockistNames,deviceAttendance,
    records:Object.fromEntries(Object.entries(documents).map(([name,rows])=>[name,rows.map(entry=>({id:entry.id,data:entry.data()}))]))
   });
   const count='जमा-खर्च / खरेदी-विक्री व्यवहार: '+documents.transactions.length+'\nस्टॉकिस्ट व्यवहार: '+documents.stockistTransactions.length+'\nस्कॅन केलेली खरेदी-विक्री बिले: '+documents.scanBills.length+'\nकर्मचारी माहिती, हजेरी आणि पगार: सुरक्षित ठेवले जातील.';
-  preparedReset={uid,settingsRef,entries,settings,stockistNames,keys,count};
+  preparedReset={uid,token,settingsRef,entries,settings,stockistNames,keys,count};
   ledgerResetButton.textContent='रीसेटची पुष्टी करा';
   ledgerResetAck.checked=false;
   ledgerResetReview.classList.remove('hidden');
@@ -4048,20 +4049,24 @@ ledgerResetButton.onclick=async()=>{
    return;
   }
   const {settingsRef,entries,settings,stockistNames,keys}=preparedReset;
+  if(!sessionManager.isCurrent(token)||user?.uid!==uid||!owner)throw Error('खाते बदलले आहे. सुरक्षिततेसाठी रीसेट थांबवला.');
   clearResetReview();
   ledgerResetStatus.textContent='रीसेट सुरू आहे…';
-  await runTransaction(db,async transaction=>{
+  await runTransaction(token.db,async transaction=>{
+   if(!sessionManager.isCurrent(token)||user?.uid!==uid||!owner)throw Error('खाते बदलले आहे. रीसेट थांबवला.');
    const current=await Promise.all([settingsRef,...entries.map(entry=>entry.ref)].map(ref=>transaction.get(ref)));
    const original=[settings,...entries];
    if(current.some((entry,i)=>resetDocumentFingerprint(entry)!==resetDocumentFingerprint(original[i])))
     throw Error('बॅकअपनंतर नोंदी बदलल्या. नवीन बॅकअपसाठी पुन्हा प्रयत्न करा.');
+   if(!sessionManager.isCurrent(token)||user?.uid!==uid||!owner)throw Error('खाते बदलले आहे. रीसेट थांबवला.');
    transaction.set(settingsRef,{stockistNames,attendanceKeys:keys,resetAt:serverTimestamp()});
    for(const entry of entries)transaction.delete(entry.ref);
   });
+  if(!sessionManager.isCurrent(token)||user?.uid!==uid||!owner)return;
   ledgerResetStatus.textContent='बॅकअपमधील जुन्या नोंदी रीसेट झाल्या. आता नवीन नोंद करा.';
  }catch(error){
-  ledgerResetStatus.textContent='रीसेट पूर्ण झाला नाही. '+(error.code||error.message);
- }finally{ledgerResetButton.disabled=false;}
+  if(sessionManager.isCurrent(token)&&user?.uid===uid&&owner)ledgerResetStatus.textContent='रीसेट पूर्ण झाला नाही. '+(error.code||error.message);
+ }finally{if(sessionManager.isCurrent(token)&&user?.uid===uid&&owner)ledgerResetButton.disabled=false;}
 };
 
 
