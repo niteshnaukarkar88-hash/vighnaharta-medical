@@ -19,6 +19,7 @@ export function createRoleAuthObserverCoordinator({
   let activeRole = null;
   let activeUid = null;
   let expectedRole = null;
+  let roleTransition = Promise.resolve();
   let stopped = true;
   let unsubscribers = [];
 
@@ -49,6 +50,7 @@ export function createRoleAuthObserverCoordinator({
     activeUid = user.uid;
 
     if (previous) await onDeactivate(previous, "account-switch");
+    await roleTransition;
     if (!isCurrent(token)) return;
     await onActivate({ role, user, token, isCurrent: () => isCurrent(token) });
   }
@@ -64,7 +66,9 @@ export function createRoleAuthObserverCoordinator({
       expectedRole = role;
       activeRole = null;
       activeUid = null;
-      if (previous) void onDeactivate(previous, "role-selected");
+      if (previous) {
+        roleTransition = roleTransition.then(() => onDeactivate(previous, "role-selected"));
+      }
     },
     start({ ownerAuth, staffAuth } = {}) {
       if (!stopped) throw new Error("AUTH_OBSERVERS_ALREADY_STARTED");
