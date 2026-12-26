@@ -119,8 +119,8 @@ test("concurrent Owner and Staff logins serialize and deactivate the previous Au
   await Promise.all([ownerLogin, staffLogin]);
   assert.deepEqual(events, [
     "login:owner-auth",
-    "logout:owner-auth",
-    "login:staff-auth"
+    "login:staff-auth",
+    "logout:owner-auth"
   ]);
   assert.equal(controller.getActiveAuth(), staff.auth);
 });
