@@ -46,6 +46,7 @@ test("ignores initial null event from inactive observer", async () => {
 test("activates only the observer that reports a signed-in user", async () => {
   const h = harness();
   h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  h.coordinator.selectRole("staff");
   h.listeners.get("staff")({ uid: "staff-1" });
   await flush();
   assert.equal(h.coordinator.getSnapshot().activeRole, "staff");
@@ -56,8 +57,10 @@ test("activates only the observer that reports a signed-in user", async () => {
 test("switching roles deactivates previous session before activating next", async () => {
   const h = harness();
   h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  h.coordinator.selectRole("owner");
   h.listeners.get("owner")({ uid: "owner-1" });
   await flush();
+  h.coordinator.selectRole("staff");
   h.listeners.get("staff")({ uid: "staff-1" });
   await flush();
   const deactivateIndex = h.events.findIndex(e => e[0] === "deactivate" && e[1] === "owner");
@@ -71,8 +74,10 @@ test("stale async activation cannot become current after a newer login event", a
   const gate = new Promise(resolve => { release = resolve; });
   const h = harness({ activationGate: async context => { if (context.user.uid === "owner-slow") await gate; } });
   h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  h.coordinator.selectRole("owner");
   h.listeners.get("owner")({ uid: "owner-slow" });
   await flush();
+  h.coordinator.selectRole("staff");
   h.listeners.get("staff")({ uid: "staff-fast" });
   await flush();
   release();
@@ -96,6 +101,7 @@ test("inactive observer sign-out does not clear active account", async () => {
 test("active observer sign-out invalidates the active session", async () => {
   const h = harness();
   h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  h.coordinator.selectRole("staff");
   h.listeners.get("staff")({ uid: "staff-1" });
   await flush();
   h.listeners.get("staff")(null);
@@ -107,6 +113,7 @@ test("active observer sign-out invalidates the active session", async () => {
 test("stop unsubscribes both observers and invalidates pending callbacks", async () => {
   const h = harness();
   h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  h.coordinator.selectRole("owner");
   h.listeners.get("owner")({ uid: "owner-1" });
   await flush();
   h.coordinator.stop();
