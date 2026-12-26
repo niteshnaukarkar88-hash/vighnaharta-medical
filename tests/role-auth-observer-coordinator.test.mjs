@@ -271,3 +271,22 @@ test("deactivation failure fails closed and blocks subsequent role activation", 
   assert.equal(h.events.some(e => e[0] === "activate" && e[1] === "staff"), false);
   h.coordinator.stop();
 });
+
+
+test("activation failure cleans up and blocks later role activation", async () => {
+  const h = harness({ activationGate: async context => {
+    if (context.user.uid === "owner-activation-fails") throw new Error("activation failed");
+  }});
+  h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  h.coordinator.selectRole("owner");
+  h.listeners.get("owner")({ uid: "owner-activation-fails" });
+  await flush();
+  assert.equal(h.coordinator.getSnapshot().activationFailed, true);
+  assert.equal(h.coordinator.getSnapshot().activeRole, null);
+  assert.equal(h.events.some(e => e[0] === "deactivate" && e[3] === "activation-failed"), true);
+  h.coordinator.selectRole("staff");
+  h.listeners.get("staff")({ uid: "staff-must-not-activate-after-failure" });
+  await flush();
+  assert.equal(h.events.some(e => e[0] === "activate" && e[1] === "staff"), false);
+  h.coordinator.stop();
+});
