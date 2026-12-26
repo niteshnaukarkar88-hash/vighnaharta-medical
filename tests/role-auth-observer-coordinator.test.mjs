@@ -355,3 +355,34 @@ test("explicit login role selection overrides any previously selected role", asy
   assert.equal(h.coordinator.getSnapshot().activeRole, "staff");
   assert.equal(h.coordinator.getSnapshot().activeUid, "new-staff-login");
 });
+
+
+test("startup restores the sole persisted role only after both initial Auth states arrive", async () => {
+  const h = harness();
+  h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  h.listeners.get("staff")({ uid: "persisted-staff" });
+  await flush();
+  assert.equal(h.coordinator.getSnapshot().activeRole, null);
+  assert.equal(h.coordinator.getSnapshot().initialAuthStatesReceived, 1);
+  h.listeners.get("owner")(null);
+  await flush();
+  assert.equal(h.coordinator.getSnapshot().expectedRole, "staff");
+  assert.equal(h.coordinator.getSnapshot().activeRole, "staff");
+  assert.equal(h.coordinator.getSnapshot().activeUid, "persisted-staff");
+});
+
+test("startup refuses to guess when both Owner and Staff have persisted sessions", async () => {
+  const h = harness();
+  h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  h.listeners.get("owner")({ uid: "persisted-owner" });
+  h.listeners.get("staff")({ uid: "persisted-staff" });
+  await flush();
+  assert.equal(h.coordinator.getSnapshot().ambiguousPersistedSessions, true);
+  assert.equal(h.coordinator.getSnapshot().activeRole, null);
+  assert.equal(h.events.some(event => event[0] === "activate"), false);
+  await h.coordinator.selectRole("staff");
+  h.listeners.get("staff")({ uid: "staff-explicit" });
+  await flush();
+  assert.equal(h.coordinator.getSnapshot().ambiguousPersistedSessions, false);
+  assert.equal(h.coordinator.getSnapshot().activeRole, "staff");
+});
