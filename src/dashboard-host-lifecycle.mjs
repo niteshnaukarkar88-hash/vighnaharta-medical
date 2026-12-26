@@ -11,15 +11,18 @@ export function createDashboardHostLifecycle({ clearSessionUi, startSessionUi } 
   let tail = Promise.resolve();
   let failure = null;
   let generation = 0;
+  let pending = 0;
 
   function enqueue(operation) {
+    pending += 1;
     const task = tail.then(async () => {
       if (failure) throw new Error("DASHBOARD_HOST_LIFECYCLE_FAILED", { cause: failure });
       return operation();
     });
-    tail = task.catch(error => {
-      failure ??= error;
-    });
+    tail = task.then(
+      () => { pending -= 1; },
+      error => { pending -= 1; failure ??= error; }
+    );
     return task;
   }
 
@@ -40,7 +43,7 @@ export function createDashboardHostLifecycle({ clearSessionUi, startSessionUi } 
     getSnapshot() {
       return Object.freeze({
         generation,
-        pending: tail !== Promise.resolve(),
+        pending,
         failed: !!failure
       });
     }
