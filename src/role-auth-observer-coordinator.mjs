@@ -104,7 +104,7 @@ export function createRoleAuthObserverCoordinator({
       expectedRole = null;
       unsubscribers.forEach(unsub => { if (typeof unsub === "function") unsub(); });
       unsubscribers = [];
-      if (previous) void onDeactivate(previous, "observer-stop");
+      if (previous) void queueDeactivation(previous, "observer-stop");
     },
     getSnapshot() {
       return Object.freeze({ generation, activeRole, activeUid, expectedRole, stopped });
