@@ -96,7 +96,8 @@ export function createRoleAuthObserverCoordinator({
       expectedRole = role;
       activeRole = null;
       activeUid = null;
-      if (previous) void queueDeactivation(previous, "role-selected").catch(() => {});
+      if (previous) return queueDeactivation(previous, "role-selected");
+      return roleTransition;
     },
     start({ ownerAuth, staffAuth } = {}) {
       if (!stopped) throw new Error("AUTH_OBSERVERS_ALREADY_STARTED");
