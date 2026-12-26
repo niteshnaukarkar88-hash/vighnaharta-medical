@@ -1,0 +1,91 @@
+/**
+ * Coordinates Owner and Staff Firebase Auth observers.
+ *
+ * Initial null callbacks from an inactive Auth instance are ignored. A real
+ * user event supersedes earlier async activation work. The coordinator only
+ * manages observer generations; the host remains responsible for session
+ * tokens, listeners, UI cleanup and Firebase operations.
+ */
+export function createRoleAuthObserverCoordinator({
+  subscribe,
+  onActivate,
+  onDeactivate = () => {}
+} = {}) {
+  if (typeof subscribe !== "function") throw new TypeError("subscribe must be a function");
+  if (typeof onActivate !== "function") throw new TypeError("onActivate must be a function");
+  if (typeof onDeactivate !== "function") throw new TypeError("onDeactivate must be a function");
+
+  let generation = 0;
+  let activeRole = null;
+  let activeUid = null;
+  let stopped = true;
+  let unsubscribers = [];
+
+  const isCurrent = (token) =>
+    !stopped &&
+    token?.generation === generation &&
+    token.role === activeRole &&
+    token.uid === activeUid;
+
+  async function handle(role, user) {
+    if (stopped) return;
+    if (!user) {
+      // Ignore the initial/null event from the other, inactive Auth instance.
+      if (activeRole !== role) return;
+      const previous = { role: activeRole, uid: activeUid, generation };
+      generation += 1;
+      activeRole = null;
+      activeUid = null;
+      await onDeactivate(previous, "signed-out");
+      return;
+    }
+
+    const token = Object.freeze({ role, uid: user.uid, generation: ++generation });
+    const previous = activeRole
+      ? { role: activeRole, uid: activeUid, generation: token.generation - 1 }
+      : null;
+    activeRole = role;
+    activeUid = user.uid;
+
+    if (previous) await onDeactivate(previous, "account-switch");
+    if (!isCurrent(token)) return;
+    await onActivate({ role, user, token, isCurrent: () => isCurrent(token) });
+  }
+
+  return Object.freeze({
+    start({ ownerAuth, staffAuth } = {}) {
+      if (!stopped) throw new Error("AUTH_OBSERVERS_ALREADY_STARTED");
+      if (!ownerAuth || !staffAuth || ownerAuth === staffAuth) {
+        throw new TypeError("Distinct Owner and Staff Auth instances are required");
+      }
+      stopped = false;
+      try {
+        unsubscribers = [
+          subscribe(ownerAuth, user => { void handle("owner", user); }),
+          subscribe(staffAuth, user => { void handle("staff", user); })
+        ];
+      } catch (error) {
+        stopped = true;
+        unsubscribers.forEach(unsub => { if (typeof unsub === "function") unsub(); });
+        unsubscribers = [];
+        throw error;
+      }
+    },
+    stop() {
+      if (stopped) return;
+      stopped = true;
+      generation += 1;
+      const previous = activeRole
+        ? { role: activeRole, uid: activeUid, generation: generation - 1 }
+        : null;
+      activeRole = null;
+      activeUid = null;
+      unsubscribers.forEach(unsub => { if (typeof unsub === "function") unsub(); });
+      unsubscribers = [];
+      if (previous) void onDeactivate(previous, "observer-stop");
+    },
+    getSnapshot() {
+      return Object.freeze({ generation, activeRole, activeUid, stopped });
+    }
+  });
+}
