@@ -21,6 +21,7 @@ export function createRoleAuthObserverCoordinator({
   let expectedRole = null;
   let roleTransition = Promise.resolve();
   let transitionFailed = false;
+  let activationFailed = false;
   let stopped = true;
   let unsubscribers = [];
 
@@ -42,7 +43,7 @@ export function createRoleAuthObserverCoordinator({
   }
 
   async function handle(role, user) {
-    if (stopped || role !== expectedRole) return;
+    if (stopped || role !== expectedRole || transitionFailed || activationFailed) return;
     if (!user) {
       // Ignore the initial/null event from the other, inactive Auth instance.
       if (activeRole !== role) return;
@@ -68,7 +69,20 @@ export function createRoleAuthObserverCoordinator({
       return; // Never activate a new role after failed session cleanup.
     }
     if (!isCurrent(token)) return;
-    await onActivate({ role, user, token, isCurrent: () => isCurrent(token) });
+    try {
+      await onActivate({ role, user, token, isCurrent: () => isCurrent(token) });
+    } catch {
+      // Activation may have partially attached listeners or exposed UI. Fail
+      // closed and run host cleanup before allowing no further activation.
+      activationFailed = true;
+      if (isCurrent(token)) {
+        activeRole = null;
+        activeUid = null;
+        generation += 1;
+      }
+      try { await queueDeactivation({ role, uid: user.uid, generation: token.generation }, "activation-failed"); }
+      catch { /* transitionFailed is set by queueDeactivation */ }
+    }
   }
 
   return Object.freeze({
@@ -92,8 +106,8 @@ export function createRoleAuthObserverCoordinator({
       stopped = false;
       try {
         unsubscribers = [
-          subscribe(ownerAuth, user => { void handle("owner", user); }),
-          subscribe(staffAuth, user => { void handle("staff", user); })
+          subscribe(ownerAuth, user => { void handle("owner", user).catch(() => { transitionFailed = true; }); }),
+          subscribe(staffAuth, user => { void handle("staff", user).catch(() => { transitionFailed = true; }); })
         ];
       } catch (error) {
         stopped = true;
@@ -117,7 +131,7 @@ export function createRoleAuthObserverCoordinator({
       if (previous) void queueDeactivation(previous, "observer-stop").catch(() => {});
     },
     getSnapshot() {
-      return Object.freeze({ generation, activeRole, activeUid, expectedRole, stopped, transitionFailed });
+      return Object.freeze({ generation, activeRole, activeUid, expectedRole, stopped, transitionFailed, activationFailed });
     }
   });
 }
