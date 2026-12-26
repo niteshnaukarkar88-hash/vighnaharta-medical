@@ -86,3 +86,46 @@ test("password reset routes to the selected identifier bundle without changing a
   ]);
   assert.equal(f.runtime.getSnapshot().activeAuth, null);
 });
+
+
+test("runtime stop awaits host cleanup and blocks restart until cleanup finishes", async () => {
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const owner = { app: {}, auth: { name: "owner-auth" }, db: {} };
+  const staff = { app: {}, auth: { name: "staff-auth" }, db: {} };
+  const listeners = new Map();
+  const runtime = createRoleAuthRuntime({
+    ownerBundle: owner,
+    createStaffBundle: () => staff,
+    normalizeLogin: value => value,
+    onAuthStateChanged(auth, callback) {
+      listeners.set(auth, callback);
+      callback(null);
+      return () => listeners.delete(auth);
+    },
+    signInWithEmailAndPassword: async (auth, email) => {
+      const user = { uid: auth === owner.auth ? "owner-uid" : "staff-uid", email };
+      listeners.get(auth)?.(user);
+      return { user };
+    },
+    sendPasswordResetEmail: async () => {},
+    signOut: async auth => listeners.get(auth)?.(null),
+    onActivate: async () => {},
+    onDeactivate: async (_session, reason) => {
+      if (reason === "observer-stop") await gate;
+    }
+  });
+  runtime.start();
+  await runtime.login("owner@example.com", "pw");
+  await tick();
+  let settled = false;
+  const stopping = runtime.stop().then(() => { settled = true; });
+  await tick();
+  assert.equal(settled, false);
+  assert.throws(() => runtime.start(), /STOPPING/);
+  release();
+  await stopping;
+  assert.equal(settled, true);
+  runtime.start();
+  assert.equal(listeners.size, 2);
+});
