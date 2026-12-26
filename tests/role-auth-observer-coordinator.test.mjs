@@ -254,3 +254,20 @@ test("restarted observers wait for prior stop cleanup before activating", async 
   assert.ok(stopped >= 0 && activated > stopped);
   h.coordinator.stop();
 });
+
+
+test("deactivation failure fails closed and blocks subsequent role activation", async () => {
+  const h = harness({ deactivationGate: async (_previous, reason) => {
+    if (reason === "role-selected") throw new Error("cleanup failed");
+  }});
+  h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  h.coordinator.selectRole("owner");
+  h.listeners.get("owner")({ uid: "owner-before-failed-cleanup" });
+  await flush();
+  h.coordinator.selectRole("staff");
+  h.listeners.get("staff")({ uid: "staff-must-not-activate" });
+  await flush();
+  assert.equal(h.coordinator.getSnapshot().transitionFailed, true);
+  assert.equal(h.events.some(e => e[0] === "activate" && e[1] === "staff"), false);
+  h.coordinator.stop();
+});
