@@ -166,7 +166,7 @@ test("explicit login clears both conflicting persisted sessions before activatin
   await f.runtime.login("staff-0123456789abcdef@staff.vighnaharta.invalid", "pw");
   await tick();
   assert.deepEqual(f.events.slice(0, 3), ["signOut:owner-auth", "signOut:staff-auth", "signIn:staff-auth"]);
-  assert.equal(f.runtime.getSnapshot().ambiguousPersistedSessions, true);
+  assert.equal(f.runtime.getSnapshot().ambiguousPersistedSessions, false);
   assert.equal(f.runtime.getSnapshot().activeRole, "staff");
   assert.equal(f.activations.at(-1).bundle.db, f.staff.db);
 });
