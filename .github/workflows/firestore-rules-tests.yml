@@ -62,6 +62,8 @@ jobs:
         run: npm run test:role-session-router
       - name: Run role-aware Auth operation routing tests
         run: npm run test:role-auth-controller
+      - name: Run composed dual Auth runtime integration tests
+        run: npm run test:role-auth-runtime
       - name: Run isolated Staff Firebase bundle and App Check factory tests
         run: npm run test:staff-firebase-bundle
       - name: Run dual Auth observer generation and account-switch tests
