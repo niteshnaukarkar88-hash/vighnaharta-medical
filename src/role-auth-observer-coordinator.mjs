@@ -22,6 +22,8 @@ export function createRoleAuthObserverCoordinator({
   let roleTransition = Promise.resolve();
   let transitionFailed = false;
   let activationFailed = false;
+  let ambiguousPersistedSessions = false;
+  let initialAuthStates = new Map();
   let stopped = true;
   let unsubscribers = [];
 
@@ -109,10 +111,35 @@ export function createRoleAuthObserverCoordinator({
       }
       stopped = false;
       expectedRole = initialRole;
+      ambiguousPersistedSessions = false;
+      initialAuthStates = new Map();
+      const receive = role => user => {
+        if (stopped) return;
+        if (!initialAuthStates.has(role)) {
+          initialAuthStates.set(role, user ?? null);
+          if (expectedRole !== null) {
+            if (role === expectedRole) void handle(role, user).catch(() => { transitionFailed = true; });
+            return;
+          }
+          if (initialAuthStates.size < 2) return;
+          const ownerUser = initialAuthStates.get("owner");
+          const staffUser = initialAuthStates.get("staff");
+          if (ownerUser && staffUser) {
+            ambiguousPersistedSessions = true;
+            return;
+          }
+          if (ownerUser || staffUser) {
+            expectedRole = ownerUser ? "owner" : "staff";
+            void handle(expectedRole, ownerUser || staffUser).catch(() => { transitionFailed = true; });
+          }
+          return;
+        }
+        void handle(role, user).catch(() => { transitionFailed = true; });
+      };
       try {
         unsubscribers = [
-          subscribe(ownerAuth, user => { void handle("owner", user).catch(() => { transitionFailed = true; }); }),
-          subscribe(staffAuth, user => { void handle("staff", user).catch(() => { transitionFailed = true; }); })
+          subscribe(ownerAuth, receive("owner")),
+          subscribe(staffAuth, receive("staff"))
         ];
       } catch (error) {
         stopped = true;
@@ -131,13 +158,15 @@ export function createRoleAuthObserverCoordinator({
       activeRole = null;
       activeUid = null;
       expectedRole = null;
+      initialAuthStates = new Map();
+      ambiguousPersistedSessions = false;
       unsubscribers.forEach(unsub => { if (typeof unsub === "function") unsub(); });
       unsubscribers = [];
       if (previous) return queueDeactivation(previous, "observer-stop");
       return roleTransition;
     },
     getSnapshot() {
-      return Object.freeze({ generation, activeRole, activeUid, expectedRole, stopped, transitionFailed, activationFailed });
+      return Object.freeze({ generation, activeRole, activeUid, expectedRole, stopped, transitionFailed, activationFailed, ambiguousPersistedSessions, initialAuthStatesReceived: initialAuthStates.size });
     }
   });
 }
