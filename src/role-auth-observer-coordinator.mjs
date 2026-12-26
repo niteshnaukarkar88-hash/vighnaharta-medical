@@ -29,6 +29,12 @@ export function createRoleAuthObserverCoordinator({
     token.role === activeRole &&
     token.uid === activeUid;
 
+  function queueDeactivation(previous, reason) {
+    if (!previous) return roleTransition;
+    roleTransition = roleTransition.then(() => onDeactivate(previous, reason));
+    return roleTransition;
+  }
+
   async function handle(role, user) {
     if (stopped || role !== expectedRole) return;
     if (!user) {
@@ -38,7 +44,7 @@ export function createRoleAuthObserverCoordinator({
       generation += 1;
       activeRole = null;
       activeUid = null;
-      await onDeactivate(previous, "signed-out");
+      await queueDeactivation(previous, "signed-out");
       return;
     }
 
@@ -49,7 +55,7 @@ export function createRoleAuthObserverCoordinator({
     activeRole = role;
     activeUid = user.uid;
 
-    if (previous) await onDeactivate(previous, "account-switch");
+    if (previous) await queueDeactivation(previous, "account-switch");
     await roleTransition;
     if (!isCurrent(token)) return;
     await onActivate({ role, user, token, isCurrent: () => isCurrent(token) });
@@ -66,9 +72,7 @@ export function createRoleAuthObserverCoordinator({
       expectedRole = role;
       activeRole = null;
       activeUid = null;
-      if (previous) {
-        roleTransition = roleTransition.then(() => onDeactivate(previous, "role-selected"));
-      }
+      if (previous) queueDeactivation(previous, "role-selected");
     },
     start({ ownerAuth, staffAuth } = {}) {
       if (!stopped) throw new Error("AUTH_OBSERVERS_ALREADY_STARTED");
