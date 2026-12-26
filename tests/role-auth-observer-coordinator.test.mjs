@@ -90,6 +90,7 @@ test("stale async activation cannot become current after a newer login event", a
 test("inactive observer sign-out does not clear active account", async () => {
   const h = harness();
   h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  h.coordinator.selectRole("owner");
   h.listeners.get("owner")({ uid: "owner-1" });
   await flush();
   h.listeners.get("staff")(null);
