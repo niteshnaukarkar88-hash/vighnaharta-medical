@@ -66,6 +66,8 @@ jobs:
         run: npm run test:role-auth-runtime
       - name: Run server-verified role host adapter tests
         run: npm run test:role-auth-host-adapter
+      - name: Run serialized dashboard host lifecycle tests
+        run: npm run test:dashboard-host-lifecycle
       - name: Run isolated Staff Firebase bundle and App Check factory tests
         run: npm run test:staff-firebase-bundle
       - name: Run dual Auth observer generation and account-switch tests
