@@ -9,8 +9,7 @@
 export function createRoleAuthObserverCoordinator({
   subscribe,
   onActivate,
-  onDeactivate = () => {},
-  autoSelectOnFirstUser = true
+  onDeactivate = () => {}
 } = {}) {
   if (typeof subscribe !== "function") throw new TypeError("subscribe must be a function");
   if (typeof onActivate !== "function") throw new TypeError("onActivate must be a function");
@@ -44,14 +43,7 @@ export function createRoleAuthObserverCoordinator({
   }
 
   async function handle(role, user) {
-    if (stopped || transitionFailed || activationFailed) return;
-    // Recover a persisted session after page reload: ignore initial null
-    // callbacks, but let the first authenticated Owner or Staff observer
-    // claim the runtime when no explicit login role has been selected.
-    if (expectedRole === null && user && autoSelectOnFirstUser) {
-      expectedRole = role;
-    }
-    if (role !== expectedRole) return;
+    if (stopped || role !== expectedRole || transitionFailed || activationFailed) return;
     if (!user) {
       // Ignore the initial/null event from the other, inactive Auth instance.
       if (activeRole !== role) return;
@@ -107,12 +99,16 @@ export function createRoleAuthObserverCoordinator({
       if (previous) return queueDeactivation(previous, "role-selected");
       return roleTransition;
     },
-    start({ ownerAuth, staffAuth } = {}) {
+    start({ ownerAuth, staffAuth, initialRole = null } = {}) {
       if (!stopped) throw new Error("AUTH_OBSERVERS_ALREADY_STARTED");
       if (!ownerAuth || !staffAuth || ownerAuth === staffAuth) {
         throw new TypeError("Distinct Owner and Staff Auth instances are required");
       }
+      if (initialRole !== null && initialRole !== "owner" && initialRole !== "staff") {
+        throw new TypeError("Initial role must be owner, staff or null");
+      }
       stopped = false;
+      expectedRole = initialRole;
       try {
         unsubscribers = [
           subscribe(ownerAuth, user => { void handle("owner", user).catch(() => { transitionFailed = true; }); }),
