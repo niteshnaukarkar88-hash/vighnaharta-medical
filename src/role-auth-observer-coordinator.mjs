@@ -9,7 +9,8 @@
 export function createRoleAuthObserverCoordinator({
   subscribe,
   onActivate,
-  onDeactivate = () => {}
+  onDeactivate = () => {},
+  autoSelectOnFirstUser = true
 } = {}) {
   if (typeof subscribe !== "function") throw new TypeError("subscribe must be a function");
   if (typeof onActivate !== "function") throw new TypeError("onActivate must be a function");
@@ -43,7 +44,14 @@ export function createRoleAuthObserverCoordinator({
   }
 
   async function handle(role, user) {
-    if (stopped || role !== expectedRole || transitionFailed || activationFailed) return;
+    if (stopped || transitionFailed || activationFailed) return;
+    // Recover a persisted session after page reload: ignore initial null
+    // callbacks, but let the first authenticated Owner or Staff observer
+    // claim the runtime when no explicit login role has been selected.
+    if (expectedRole === null && user && autoSelectOnFirstUser) {
+      expectedRole = role;
+    }
+    if (role !== expectedRole) return;
     if (!user) {
       // Ignore the initial/null event from the other, inactive Auth instance.
       if (activeRole !== role) return;
