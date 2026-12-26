@@ -39,10 +39,13 @@ export function createRoleAuthRuntime({
   });
   const observers = createRoleAuthObserverCoordinator({
     subscribe: (auth, callback) => onAuthStateChanged(auth, callback),
-    onActivate: context => onActivate({
-      ...context,
-      bundle: router.getBundleForRole(context.role)
-    }),
+    onActivate: context => {
+      const bundle = router.getBundleForRole(context.role);
+      // A restored Firebase session bypasses controller.login(); adopt its
+      // Auth instance so the existing Logout action still signs it out.
+      authController.adoptActiveAuth(bundle.auth);
+      return onActivate({ ...context, bundle });
+    },
     onDeactivate
   });
 
