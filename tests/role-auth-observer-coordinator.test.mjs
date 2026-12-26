@@ -124,3 +124,52 @@ test("rejects identical Auth instances and duplicate start", () => {
   assert.throws(() => h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth }), /ALREADY_STARTED/);
   h.coordinator.stop();
 });
+
+
+test("ignores stale signed-in callbacks from the non-selected Auth instance", async () => {
+  const h = harness();
+  h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  h.coordinator.selectRole("staff");
+  h.listeners.get("owner")({ uid: "persisted-owner" });
+  await flush();
+  assert.equal(h.coordinator.getSnapshot().activeRole, null);
+  h.listeners.get("staff")({ uid: "staff-current" });
+  await flush();
+  assert.equal(h.coordinator.getSnapshot().activeRole, "staff");
+  assert.equal(h.coordinator.getSnapshot().activeUid, "staff-current");
+});
+
+test("role must be selected before callbacks can activate a dashboard session", async () => {
+  const h = harness();
+  h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  h.listeners.get("owner")({ uid: "owner-1" });
+  h.listeners.get("staff")({ uid: "staff-1" });
+  await flush();
+  assert.equal(h.coordinator.getSnapshot().activeRole, null);
+  h.coordinator.selectRole("owner");
+  h.listeners.get("owner")({ uid: "owner-1" });
+  await flush();
+  assert.equal(h.coordinator.getSnapshot().activeRole, "owner");
+});
+
+test("selecting another role deactivates the old session and invalidates its callback", async () => {
+  const h = harness();
+  h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  h.coordinator.selectRole("owner");
+  h.listeners.get("owner")({ uid: "owner-1" });
+  await flush();
+  h.coordinator.selectRole("staff");
+  h.listeners.get("owner")({ uid: "owner-1" });
+  h.listeners.get("staff")({ uid: "staff-2" });
+  await flush();
+  assert.equal(h.coordinator.getSnapshot().activeRole, "staff");
+  assert.equal(h.coordinator.getSnapshot().activeUid, "staff-2");
+  assert.equal(h.events.some(e => e[0] === "deactivate" && e[1] === "owner" && e[3] === "role-selected"), true);
+});
+
+test("rejects invalid role selection", () => {
+  const h = harness();
+  h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  assert.throws(() => h.coordinator.selectRole("admin"), /Expected role/);
+  h.coordinator.stop();
+});
