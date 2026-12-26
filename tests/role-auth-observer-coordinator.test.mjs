@@ -269,7 +269,7 @@ test("deactivation failure fails closed and blocks subsequent role activation", 
   await flush();
   assert.equal(h.coordinator.getSnapshot().transitionFailed, true);
   assert.equal(h.events.some(e => e[0] === "activate" && e[1] === "staff"), false);
-  h.coordinator.stop();
+  await assert.rejects(h.coordinator.stop(), /cleanup failed/);
 });
 
 
