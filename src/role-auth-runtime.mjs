@@ -62,10 +62,7 @@ export function createRoleAuthRuntime({
       if (stopping) throw new Error("ROLE_AUTH_RUNTIME_STOPPING");
       const ownerSignedIn = Boolean(ownerBundle.auth.currentUser);
       const staffSignedIn = Boolean(staffBundle.auth.currentUser);
-      if (ownerSignedIn && staffSignedIn) {
-        throw new Error("ROLE_AUTH_RUNTIME_AMBIGUOUS_PERSISTED_SESSIONS");
-      }
-      const initialRole = ownerSignedIn ? "owner" : staffSignedIn ? "staff" : null;
+      const initialRole = ownerSignedIn === staffSignedIn ? null : ownerSignedIn ? "owner" : "staff";
       observers.start({
         ownerAuth: ownerBundle.auth,
         staffAuth: staffBundle.auth,
@@ -77,6 +74,13 @@ export function createRoleAuthRuntime({
       if (!started) return Promise.reject(new Error("ROLE_AUTH_RUNTIME_NOT_STARTED"));
       return enqueue(async () => {
         const target = router.getBundleForLogin(identifier);
+        if (observers.getSnapshot().ambiguousPersistedSessions) {
+          // Resolve a legacy dual-persistence state before any new role can
+          // activate. Both Auth instances are signed out, then the requested
+          // role is explicitly selected and authenticated.
+          await signOut(ownerBundle.auth);
+          await signOut(staffBundle.auth);
+        }
         await observers.selectRole(target.role);
         return authController.login(identifier, password);
       });
