@@ -34,24 +34,28 @@ export function createRoleSessionRouter({ ownerBundle, createStaffBundle, normal
   }
   let staff = null;
 
+  function ensureStaffBundle() {
+    if (!staff) {
+      const candidate = assertBundle(createStaffBundle(), "Staff");
+      if (candidate.app === owner.app || candidate.auth === owner.auth || candidate.db === owner.db) {
+        throw new Error("ROLE_BUNDLE_NOT_ISOLATED: Staff app, auth and db must be distinct from Owner");
+      }
+      staff = candidate;
+    }
+    return staff;
+  }
+
   function getBundleForLogin(value) {
     const identity = resolveLoginRole(value, normalizeLogin);
     if (identity.role === "owner") {
       return Object.freeze({ ...identity, ...owner });
     }
-    if (!staff) {
-      staff = assertBundle(createStaffBundle(), "Staff");
-      if (staff.app === owner.app || staff.auth === owner.auth || staff.db === owner.db) {
-        staff = null;
-        throw new Error("ROLE_BUNDLE_NOT_ISOLATED: Staff app, auth and db must be distinct from Owner");
-      }
-    }
-    return Object.freeze({ ...identity, ...staff });
+    return Object.freeze({ ...identity, ...ensureStaffBundle() });
   }
 
   function getBundleForRole(role) {
     if (role === "owner") return Object.freeze({ ...owner });
-    if (role === "staff") return getBundleForLogin("staff-0123456789abcdef");
+    if (role === "staff") return Object.freeze({ ...ensureStaffBundle() });
     throw new TypeError("Expected role must be owner or staff");
   }
 
