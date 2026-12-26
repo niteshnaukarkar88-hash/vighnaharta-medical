@@ -46,3 +46,19 @@ Stop and do not activate the new runtime if Staff App Check cannot initialize, t
 ## Test evidence limitations
 
 The current CI tests use mocked Firebase SDKs and/or isolated emulator/browser harnesses. They verify module behavior and separate-cache harnesses; they do not prove that the live Firebase project's App Check enforcement, deployed Firestore rules, or real-device Owner/Staff cache isolation are correct.
+
+
+## Concrete `index.htm` host audit (26 Dec 2026)
+
+Audited the current test-branch file at blob `718e89adb9eb19ed75785e83ec42b34d54d59208`. The following are confirmed blockers to wiring the new runtime directly into the page:
+
+- Firebase initialization is still a single default `app`, `auth=getAuth(app)`, and `db=initializeFirestore(app,...persistentLocalCache...)`. App Check is initialized only for that default app.
+- Login calls `signInWithEmailAndPassword(auth,...)`; password reset calls `sendPasswordResetEmail(auth,...)`; the logout button calls `signOut(auth)`; and there is exactly one `onAuthStateChanged(auth,...)` observer.
+- The observer's non-Owner authorization read still uses `getDocFromServer(doc(db,'authorizedStaff',uid))`, and the Staff status listener uses `doc(db,'authorizedStaff',uid)`. These must instead use the Staff bundle DB after role routing.
+- The observer currently activates the session with the module-level `{app,auth,db}`. This would incorrectly bind Staff to the Owner bundle unless replaced with the verified bundle supplied by the host adapter.
+- The existing role-specific data listeners and most transactions already use captured `token.db` (including ledger, attendance, requests, BillScan, and stockist operations). Preserve those guards; do not globally replace every `db` reference.
+- The required UI reset is substantial: it clears listeners, report/finance/attendance state, navigation visibility, local dashboard arrays, and login/dashboard panels. This reset must become the serialized `onSessionEnd` callback before any new role is activated.
+
+### Safe next edit boundary
+
+Do not replace the existing observer in one large patch. First extract its synchronous UI-reset block into a named, idempotent host cleanup function and add focused tests for cleanup ordering and sensitive UI clearing. Then extract role activation into a callback that accepts the already server-verified `{role,user,token,bundle}`; only after those two pieces are independently tested should login/reset/logout and dual observers be switched to the runtime. Keep the current single-Auth path intact until the staged integration tests pass.
