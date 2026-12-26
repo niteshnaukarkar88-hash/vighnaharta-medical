@@ -49,8 +49,51 @@ export function createRoleSessionRouter({ ownerBundle, createStaffBundle, normal
     return Object.freeze({ ...identity, ...staff });
   }
 
+  function getBundleForRole(role) {
+    if (role === "owner") return Object.freeze({ ...owner });
+    if (role === "staff") return getBundleForLogin("staff-0123456789abcdef");
+    throw new TypeError("Expected role must be owner or staff");
+  }
+
   return Object.freeze({
     getBundleForLogin,
+    getBundleForRole,
     hasStaffBundle() { return !!staff; }
+  });
+}
+
+
+/**
+ * Resolve the bundle for an Auth observer callback after the observer has
+ * selected the expected role. Owner identity is UID-based, never inferred
+ * from the login form or display state. Staff authorization still requires
+ * a server-verified authorizedStaff/{uid} lookup by the caller.
+ */
+export function resolveAuthenticatedBundle({
+  router,
+  role,
+  user,
+  ownerUid
+} = {}) {
+  if (!router || typeof router.getBundleForRole !== "function") {
+    throw new TypeError("A role session router is required");
+  }
+  if (!user || typeof user.uid !== "string" || !user.uid) {
+    throw new TypeError("An authenticated Firebase user is required");
+  }
+  if (typeof ownerUid !== "string" || !ownerUid) {
+    throw new TypeError("The configured Owner UID is required");
+  }
+  if (role !== "owner" && role !== "staff") {
+    throw new TypeError("Expected role must be owner or staff");
+  }
+  const isOwnerUid = user.uid === ownerUid;
+  if ((role === "owner") !== isOwnerUid) {
+    throw new Error("AUTH_ROLE_UID_MISMATCH: Auth callback does not match selected role");
+  }
+  return Object.freeze({
+    role,
+    uid: user.uid,
+    bundle: router.getBundleForRole(role)
   });
 }
