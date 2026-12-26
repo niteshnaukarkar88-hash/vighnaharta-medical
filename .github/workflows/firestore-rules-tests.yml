@@ -62,6 +62,8 @@ jobs:
         run: npm run test:role-session-router
       - name: Run role-aware Auth operation routing tests
         run: npm run test:role-auth-controller
+      - name: Run isolated Staff Firebase bundle and App Check factory tests
+        run: npm run test:staff-firebase-bundle
       - name: Run attendance migration session guard regression test
         run: npm run test:attendance-migration-guard
       - name: Run attendance request and staff provisioning session guard tests
