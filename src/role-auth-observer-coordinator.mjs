@@ -18,6 +18,7 @@ export function createRoleAuthObserverCoordinator({
   let generation = 0;
   let activeRole = null;
   let activeUid = null;
+  let expectedRole = null;
   let stopped = true;
   let unsubscribers = [];
 
@@ -28,7 +29,7 @@ export function createRoleAuthObserverCoordinator({
     token.uid === activeUid;
 
   async function handle(role, user) {
-    if (stopped) return;
+    if (stopped || role !== expectedRole) return;
     if (!user) {
       // Ignore the initial/null event from the other, inactive Auth instance.
       if (activeRole !== role) return;
@@ -80,12 +81,13 @@ export function createRoleAuthObserverCoordinator({
         : null;
       activeRole = null;
       activeUid = null;
+      expectedRole = null;
       unsubscribers.forEach(unsub => { if (typeof unsub === "function") unsub(); });
       unsubscribers = [];
       if (previous) void onDeactivate(previous, "observer-stop");
     },
     getSnapshot() {
-      return Object.freeze({ generation, activeRole, activeUid, stopped });
+      return Object.freeze({ generation, activeRole, activeUid, expectedRole, stopped });
     }
   });
 }
