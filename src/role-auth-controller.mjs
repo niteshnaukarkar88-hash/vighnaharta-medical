@@ -65,10 +65,20 @@ export function createRoleAuthController({
     });
   }
 
+  function adoptActiveAuth(auth) {
+    if (!auth) throw new TypeError("An authenticated Firebase Auth instance is required");
+    if (activeAuth && activeAuth !== auth) {
+      throw new Error("ACTIVE_AUTH_CONFLICT: cannot adopt a different Auth instance");
+    }
+    activeAuth = auth;
+    return true;
+  }
+
   return Object.freeze({
     login,
     requestPasswordReset,
     logout,
+    adoptActiveAuth,
     getActiveAuth() { return activeAuth; }
   });
 }
