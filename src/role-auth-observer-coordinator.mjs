@@ -96,6 +96,7 @@ export function createRoleAuthObserverCoordinator({
         : null;
       generation += 1;
       expectedRole = role;
+      ambiguousPersistedSessions = false;
       activeRole = null;
       activeUid = null;
       if (previous) return queueDeactivation(previous, "role-selected");
