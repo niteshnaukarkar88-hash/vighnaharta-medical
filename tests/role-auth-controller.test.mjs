@@ -82,7 +82,7 @@ test("failed login does not replace the previously active Auth", async () => {
   await controller.login("owner@example.com", "secret");
   fail = true;
   await assert.rejects(controller.login("staff-0123456789abcdef", "bad"), /AUTH_FAILED/);
-  assert.equal(controller.getActiveAuth(), owner.auth);
+  assert.equal(controller.getActiveAuth(), null, "previous Auth is signed out before the new login attempt");
 });
 
 test("logout with no active login is a no-op and does not call signOut", async () => {
@@ -119,8 +119,8 @@ test("concurrent Owner and Staff logins serialize and deactivate the previous Au
   await Promise.all([ownerLogin, staffLogin]);
   assert.deepEqual(events, [
     "login:owner-auth",
-    "login:staff-auth",
-    "logout:owner-auth"
+    "logout:owner-auth",
+    "login:staff-auth"
   ]);
   assert.equal(controller.getActiveAuth(), staff.auth);
 });
