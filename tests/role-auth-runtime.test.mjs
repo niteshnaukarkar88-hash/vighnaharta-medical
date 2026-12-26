@@ -1,0 +1,88 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createRoleAuthRuntime } from "../src/role-auth-runtime.mjs";
+
+function fixture() {
+  const owner = { app: {}, auth: { name: "owner-auth" }, db: {} };
+  const staff = { app: {}, auth: { name: "staff-auth" }, db: {} };
+  const listeners = new Map();
+  const events = [];
+  const activations = [];
+  const deactivations = [];
+  const runtime = createRoleAuthRuntime({
+    ownerBundle: owner,
+    createStaffBundle: () => staff,
+    normalizeLogin: value => value,
+    onAuthStateChanged(auth, callback) {
+      listeners.set(auth, callback);
+      callback(null); // Initial signed-out callback must be ignored.
+      return () => listeners.delete(auth);
+    },
+    signInWithEmailAndPassword: async (auth, email, password) => {
+      events.push("signIn:" + auth.name);
+      const user = { uid: auth.name === "owner-auth" ? "owner-uid" : "staff-uid", email };
+      listeners.get(auth)?.(user);
+      return { user };
+    },
+    sendPasswordResetEmail: async (auth, email) => events.push("reset:" + auth.name + ":" + email),
+    signOut: async auth => {
+      events.push("signOut:" + auth.name);
+      listeners.get(auth)?.(null);
+    },
+    onActivate: async context => {
+      activations.push({ role: context.role, bundle: context.bundle, uid: context.user.uid });
+    },
+    onDeactivate: async (session, reason) => deactivations.push({ ...session, reason })
+  });
+  return { runtime, owner, staff, listeners, events, activations, deactivations };
+}
+
+const tick = () => new Promise(resolve => setTimeout(resolve, 0));
+
+test("runtime requires start and creates one isolated Staff bundle for dual observers", async () => {
+  const f = fixture();
+  await assert.rejects(f.runtime.login("owner@example.com", "pw"), /NOT_STARTED/);
+  f.runtime.start();
+  assert.equal(f.listeners.size, 2);
+  assert.equal(f.runtime.getSnapshot().expectedRole, null);
+  assert.equal(f.runtime.getSnapshot().activeAuth, null);
+});
+
+test("runtime selects Staff role before login and activates with Staff bundle", async () => {
+  const f = fixture();
+  f.runtime.start();
+  await f.runtime.login("staff-0123456789abcdef@staff.vighnaharta.invalid", "pw");
+  await tick();
+  assert.deepEqual(f.events, ["signIn:staff-auth"]);
+  assert.equal(f.activations.length, 1);
+  assert.equal(f.activations[0].role, "staff");
+  assert.equal(f.activations[0].bundle.db, f.staff.db);
+  assert.equal(f.runtime.getSnapshot().activeAuth, f.staff.auth);
+});
+
+test("switching Owner to Staff deactivates prior session and signs out old Auth", async () => {
+  const f = fixture();
+  f.runtime.start();
+  await f.runtime.login("owner@example.com", "pw");
+  await tick();
+  await f.runtime.login("staff-0123456789abcdef@staff.vighnaharta.invalid", "pw");
+  await tick();
+  assert.deepEqual(f.events, [
+    "signIn:owner-auth",
+    "signIn:staff-auth",
+    "signOut:owner-auth"
+  ]);
+  assert.equal(f.runtime.getSnapshot().activeAuth, f.staff.auth);
+  assert.ok(f.deactivations.some(item => item.role === "owner" && item.reason === "role-selected"));
+  assert.equal(f.activations.at(-1).bundle.db, f.staff.db);
+});
+
+test("password reset routes to the selected identifier bundle without changing active Auth", async () => {
+  const f = fixture();
+  f.runtime.start();
+  await f.runtime.requestPasswordReset("staff-0123456789abcdef@staff.vighnaharta.invalid");
+  assert.deepEqual(f.events, [
+    "reset:staff-auth:staff-0123456789abcdef@staff.vighnaharta.invalid"
+  ]);
+  assert.equal(f.runtime.getSnapshot().activeAuth, null);
+});
