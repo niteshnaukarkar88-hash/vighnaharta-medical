@@ -42,3 +42,14 @@ The current runtime still shares Owner and Staff Auth/Firestore/cache identity. 
 ## Current decision
 
 This commit documents the verified integration boundary only. It intentionally makes no runtime changes, does not alter Firestore rules or data, and does not touch the main branch or production.
+
+
+## Additional App Check and Rules gate (verified)
+
+- The current `index.htm` initializes App Check only on the default Owner app using `ReCaptchaEnterpriseProvider` and auto token refresh.
+- The Staff bundle factory deliberately accepts an injected provider factory. The future integration must construct a separate `ReCaptchaEnterpriseProvider` for the named Staff app using the same approved site-key/configuration for this registered web app; it must not reuse the Owner app's App Check instance.
+- Factory unit tests prove call ordering and fail-closed behavior with injected adapters. They do not prove that Firebase App Check enforcement accepts requests from the named Staff app. That requires a controlled test against the actual Firebase project/configuration and must be completed before release.
+- `firebase.json` currently points the local emulator to `firestore.rules.draft`; that file is explicitly marked draft/not deployed. It allows a staff member to read their own `authorizedStaff/{uid}` document and restricts listing to Owner. Do not assume these draft rules are deployed production rules.
+- The standalone account-switch emulator rules are test-only and cannot establish production authorization.
+
+Release gate: do not enable Staff runtime on the live project until the Staff App Check token is accepted under the project's actual enforcement settings and the intended deployed Firestore rules have passed emulator tests. Keep all production rule deployment and data migration out of this test-branch work.
