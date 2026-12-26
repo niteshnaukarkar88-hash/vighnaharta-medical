@@ -78,6 +78,8 @@ jobs:
         run: npm run test:attendance-migration-guard
       - name: Run attendance request and staff provisioning session guard tests
         run: npm run test:attendance-request-provisioning-guard
+      - name: Run Owner session staff provisioning regression test
+        run: npm run test:staff-provision-owner-session
       - name: Run isolated Firestore Rules tests
         run: npm run test:rules
       - name: Install Chromium for browser test
