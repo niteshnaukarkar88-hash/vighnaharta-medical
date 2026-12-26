@@ -15,7 +15,7 @@ function fixture() {
     normalizeLogin: value => value,
     onAuthStateChanged(auth, callback) {
       listeners.set(auth, callback);
-      callback(null); // Initial signed-out callback must be ignored.
+      callback(auth.currentUser ?? null); // Firebase's first callback is the restored persisted state.
       return () => listeners.delete(auth);
     },
     signInWithEmailAndPassword: async (auth, email, password) => {
@@ -146,11 +146,27 @@ test("runtime restores a persisted Staff session after startup without a login f
 });
 
 
-test("runtime refuses ambiguous persisted Owner and Staff sessions before observing either", async () => {
+test("runtime fails closed when both Auth instances restore signed-in sessions", async () => {
   const f = fixture();
   f.owner.auth.currentUser = { uid: "persisted-owner" };
   f.staff.auth.currentUser = { uid: "persisted-staff" };
-  assert.throws(() => f.runtime.start(), /AMBIGUOUS_PERSISTED_SESSIONS/);
-  assert.equal(f.listeners.size, 0);
+  f.runtime.start();
+  await tick();
+  assert.equal(f.runtime.getSnapshot().ambiguousPersistedSessions, true);
+  assert.equal(f.runtime.getSnapshot().activeRole, null);
   assert.equal(f.activations.length, 0);
+});
+
+test("explicit login clears both conflicting persisted sessions before activating requested role", async () => {
+  const f = fixture();
+  f.owner.auth.currentUser = { uid: "persisted-owner" };
+  f.staff.auth.currentUser = { uid: "persisted-staff" };
+  f.runtime.start();
+  await tick();
+  await f.runtime.login("staff-0123456789abcdef@staff.vighnaharta.invalid", "pw");
+  await tick();
+  assert.deepEqual(f.events.slice(0, 3), ["signOut:owner-auth", "signOut:staff-auth", "signIn:staff-auth"]);
+  assert.equal(f.runtime.getSnapshot().ambiguousPersistedSessions, true);
+  assert.equal(f.runtime.getSnapshot().activeRole, "staff");
+  assert.equal(f.activations.at(-1).bundle.db, f.staff.db);
 });
