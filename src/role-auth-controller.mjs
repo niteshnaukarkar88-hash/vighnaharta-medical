@@ -36,16 +36,14 @@ export function createRoleAuthController({
     return enqueue(async () => {
       const bundle = router.getBundleForLogin(identifier);
       const previousAuth = activeAuth;
-      const credential = await signInWithEmailAndPassword(bundle.auth, bundle.email, password);
       if (previousAuth && previousAuth !== bundle.auth) {
-        try {
-          await signOut(previousAuth);
-        } catch (error) {
-          // Do not report the new role active if old-session cleanup failed.
-          try { await signOut(bundle.auth); } catch { /* fail closed */ }
-          throw error;
-        }
+        // Sign out the previous role before triggering the new Auth observer.
+        // This prevents even a brief overlap of authenticated Owner and Staff
+        // sessions while the new role is being server-verified.
+        await signOut(previousAuth);
+        if (activeAuth === previousAuth) activeAuth = null;
       }
+      const credential = await signInWithEmailAndPassword(bundle.auth, bundle.email, password);
       activeAuth = bundle.auth;
       return Object.freeze({ role: bundle.role, email: bundle.email, credential });
     });
