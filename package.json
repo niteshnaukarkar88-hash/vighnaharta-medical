@@ -26,7 +26,8 @@
     "test:staff-firebase-bundle": "node --test tests/staff-firebase-bundle-factory.test.mjs",
     "test:role-auth-observers": "node --test tests/role-auth-observer-coordinator.test.mjs",
     "test:role-auth-runtime": "node --test tests/role-auth-runtime.test.mjs",
-    "test:role-auth-host-adapter": "node --test tests/role-auth-host-adapter.test.mjs"
+    "test:role-auth-host-adapter": "node --test tests/role-auth-host-adapter.test.mjs",
+    "test:dashboard-host-lifecycle": "node --test tests/dashboard-host-lifecycle.test.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",
