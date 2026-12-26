@@ -60,9 +60,16 @@ export function createRoleAuthRuntime({
     start() {
       if (started) throw new Error("ROLE_AUTH_RUNTIME_ALREADY_STARTED");
       if (stopping) throw new Error("ROLE_AUTH_RUNTIME_STOPPING");
+      const ownerSignedIn = Boolean(ownerBundle.auth.currentUser);
+      const staffSignedIn = Boolean(staffBundle.auth.currentUser);
+      if (ownerSignedIn && staffSignedIn) {
+        throw new Error("ROLE_AUTH_RUNTIME_AMBIGUOUS_PERSISTED_SESSIONS");
+      }
+      const initialRole = ownerSignedIn ? "owner" : staffSignedIn ? "staff" : null;
       observers.start({
         ownerAuth: ownerBundle.auth,
-        staffAuth: staffBundle.auth
+        staffAuth: staffBundle.auth,
+        initialRole
       });
       started = true;
     },
