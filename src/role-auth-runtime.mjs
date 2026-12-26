@@ -60,9 +60,10 @@ export function createRoleAuthRuntime({
     start() {
       if (started) throw new Error("ROLE_AUTH_RUNTIME_ALREADY_STARTED");
       if (stopping) throw new Error("ROLE_AUTH_RUNTIME_STOPPING");
-      const ownerSignedIn = Boolean(ownerBundle.auth.currentUser);
-      const staffSignedIn = Boolean(staffBundle.auth.currentUser);
-      const initialRole = ownerSignedIn === staffSignedIn ? null : ownerSignedIn ? "owner" : "staff";
+      // Do not inspect currentUser here: Firebase may still be restoring
+      // persisted Auth state. The two initial observer callbacks form the
+      // authoritative startup barrier.
+      const initialRole = null;
       observers.start({
         ownerAuth: ownerBundle.auth,
         staffAuth: staffBundle.auth,
