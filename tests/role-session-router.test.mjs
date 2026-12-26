@@ -60,3 +60,41 @@ test("role resolver recognizes only the exact normalized Staff identity pattern"
   assert.equal(resolveLoginRole("staff-123@staff.vighnaharta.invalid").role, "owner");
   assert.equal(resolveLoginRole("owner@example.com").role, "owner");
 });
+
+
+test("authenticated Owner callback resolves only to the default Owner bundle", async () => {
+  const owner = bundle("default-owner");
+  const router = createRoleSessionRouter({ ownerBundle: owner, createStaffBundle: () => bundle("named-staff"), normalizeLogin: attendanceLoginEmail });
+  const result = (await import("../src/role-session-router.mjs")).resolveAuthenticatedBundle({
+    router, role: "owner", user: { uid: "owner-uid" }, ownerUid: "owner-uid"
+  });
+  assert.equal(result.role, "owner");
+  assert.equal(result.uid, "owner-uid");
+  assert.equal(result.bundle.app, owner.app);
+  assert.equal(router.hasStaffBundle(), false);
+});
+
+test("authenticated Staff callback resolves only to isolated Staff bundle", async () => {
+  const owner = bundle("default-owner"), staff = bundle("named-staff");
+  const router = createRoleSessionRouter({ ownerBundle: owner, createStaffBundle: () => staff, normalizeLogin: attendanceLoginEmail });
+  const { resolveAuthenticatedBundle } = await import("../src/role-session-router.mjs");
+  const result = resolveAuthenticatedBundle({ router, role: "staff", user: { uid: "staff-uid" }, ownerUid: "owner-uid" });
+  assert.equal(result.bundle.app, staff.app);
+  assert.equal(result.bundle.auth, staff.auth);
+  assert.equal(result.bundle.db, staff.db);
+});
+
+test("selected Auth role cannot claim the other role's UID", async () => {
+  const router = createRoleSessionRouter({ ownerBundle: bundle("owner"), createStaffBundle: () => bundle("staff"), normalizeLogin: attendanceLoginEmail });
+  const { resolveAuthenticatedBundle } = await import("../src/role-session-router.mjs");
+  assert.throws(() => resolveAuthenticatedBundle({ router, role: "staff", user: { uid: "owner-uid" }, ownerUid: "owner-uid" }), /AUTH_ROLE_UID_MISMATCH/);
+  assert.throws(() => resolveAuthenticatedBundle({ router, role: "owner", user: { uid: "staff-uid" }, ownerUid: "owner-uid" }), /AUTH_ROLE_UID_MISMATCH/);
+});
+
+test("authenticated bundle resolver rejects missing user, UID or invalid selected role", async () => {
+  const router = createRoleSessionRouter({ ownerBundle: bundle("owner"), createStaffBundle: () => bundle("staff") });
+  const { resolveAuthenticatedBundle } = await import("../src/role-session-router.mjs");
+  assert.throws(() => resolveAuthenticatedBundle({ router, role: "owner", user: null, ownerUid: "owner-uid" }), /authenticated Firebase user/);
+  assert.throws(() => resolveAuthenticatedBundle({ router, role: "owner", user: { uid: "owner-uid" }, ownerUid: "" }), /Owner UID/);
+  assert.throws(() => resolveAuthenticatedBundle({ router, role: "admin", user: { uid: "owner-uid" }, ownerUid: "owner-uid" }), /Expected role/);
+});
