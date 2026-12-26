@@ -138,3 +138,21 @@ test("failed previous-Auth cleanup prevents the new role from becoming active", 
   await assert.rejects(controller.login("staff-0123456789abcdef", "secret"), /CLEANUP_FAILED/);
   assert.equal(controller.getActiveAuth(), owner.auth);
 });
+
+test("adopted restored Auth can be logged out without a login call", async () => {
+  const { owner, calls, controller } = fixture();
+  assert.equal(controller.adoptActiveAuth(owner.auth), true);
+  assert.equal(controller.getActiveAuth(), owner.auth);
+  assert.equal(await controller.logout(), true);
+  assert.equal(calls.at(-1)[0], "logout");
+  assert.equal(calls.at(-1)[1], owner.auth);
+  assert.equal(controller.getActiveAuth(), null);
+});
+
+test("adopting a different Auth while one is active fails closed", async () => {
+  const { owner, staff, controller } = fixture();
+  await controller.login("owner@example.com", "secret");
+  assert.throws(() => controller.adoptActiveAuth(staff.auth), /ACTIVE_AUTH_CONFLICT/);
+  assert.equal(controller.getActiveAuth(), owner.auth);
+});
+
