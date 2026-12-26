@@ -152,6 +152,20 @@ test("runtime restores a persisted Staff session after startup without a login f
 });
 
 
+test("runtime restores Owner session and routes Logout to Owner Auth", async () => {
+  const f = fixture();
+  f.owner.auth.currentUser = { uid: "owner-uid", email: "owner@example.com" };
+  f.runtime.start();
+  f.listeners.get(f.owner.auth)(f.owner.auth.currentUser);
+  await tick();
+  assert.equal(f.runtime.getSnapshot().activeRole, "owner");
+  assert.equal(f.activations.length, 1);
+  assert.equal(f.activations[0].bundle.db, f.owner.db);
+  assert.equal(await f.runtime.logout(), true);
+  assert.deepEqual(f.events, ["signOut:owner-auth"]);
+  assert.equal(f.runtime.getSnapshot().activeAuth, null);
+});
+
 test("runtime fails closed when both Auth instances restore signed-in sessions", async () => {
   const f = fixture();
   f.owner.auth.currentUser = { uid: "persisted-owner" };
