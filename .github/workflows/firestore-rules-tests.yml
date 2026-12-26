@@ -58,6 +58,8 @@ jobs:
         run: npm run test:session-manager
       - name: Run session-scoped database access guard tests
         run: npm run test:session-db-access
+      - name: Run isolated role session router tests
+        run: npm run test:role-session-router
       - name: Run attendance migration session guard regression test
         run: npm run test:attendance-migration-guard
       - name: Run attendance request and staff provisioning session guard tests
