@@ -60,8 +60,6 @@ jobs:
         run: npm run test:session-db-access
       - name: Run isolated role session router tests
         run: npm run test:role-session-router
-      - name: Run authenticated Owner and Staff UID-to-bundle routing tests
-        run: npm run test:role-session-router
       - name: Run role-aware Auth operation routing tests
         run: npm run test:role-auth-controller
       - name: Run isolated Staff Firebase bundle and App Check factory tests
