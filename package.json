@@ -23,7 +23,8 @@
     "test:attendance-request-provisioning-guard": "node --test tests/attendance-request-provisioning-session-guard.test.mjs",
     "test:role-session-router": "node --test tests/role-session-router.test.mjs",
     "test:role-auth-controller": "node --test tests/role-auth-controller.test.mjs",
-    "test:staff-firebase-bundle": "node --test tests/staff-firebase-bundle-factory.test.mjs"
+    "test:staff-firebase-bundle": "node --test tests/staff-firebase-bundle-factory.test.mjs",
+    "test:role-auth-observers": "node --test tests/role-auth-observer-coordinator.test.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",
