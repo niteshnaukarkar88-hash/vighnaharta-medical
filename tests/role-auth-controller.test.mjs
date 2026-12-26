@@ -99,3 +99,42 @@ test("invalid controller dependencies fail closed", () => {
     sendPasswordResetEmail: () => {}
   }), /signOut must be a function/);
 });
+
+
+test("concurrent Owner and Staff logins serialize and deactivate the previous Auth", async () => {
+  const owner = makeBundle("owner", "owner@example.com");
+  const staff = makeBundle("staff", "staff-0123456789abcdef@staff.vighnaharta.invalid");
+  const events = [];
+  const controller = createRoleAuthController({
+    router: { getBundleForLogin: value => String(value).startsWith("staff-") ? staff : owner },
+    signInWithEmailAndPassword: async auth => {
+      events.push("login:" + auth.name);
+      return { user: { uid: auth.name } };
+    },
+    sendPasswordResetEmail: async () => {},
+    signOut: async auth => { events.push("logout:" + auth.name); }
+  });
+  const ownerLogin = controller.login("owner@example.com", "secret");
+  const staffLogin = controller.login("staff-0123456789abcdef", "secret");
+  await Promise.all([ownerLogin, staffLogin]);
+  assert.deepEqual(events, [
+    "login:owner-auth",
+    "logout:owner-auth",
+    "login:staff-auth"
+  ]);
+  assert.equal(controller.getActiveAuth(), staff.auth);
+});
+
+test("failed previous-Auth cleanup prevents the new role from becoming active", async () => {
+  const owner = makeBundle("owner", "owner@example.com");
+  const staff = makeBundle("staff", "staff-0123456789abcdef@staff.vighnaharta.invalid");
+  const controller = createRoleAuthController({
+    router: { getBundleForLogin: value => String(value).startsWith("staff-") ? staff : owner },
+    signInWithEmailAndPassword: async auth => ({ user: { uid: auth.name } }),
+    sendPasswordResetEmail: async () => {},
+    signOut: async auth => { if (auth === owner.auth) throw new Error("CLEANUP_FAILED"); }
+  });
+  await controller.login("owner@example.com", "secret");
+  await assert.rejects(controller.login("staff-0123456789abcdef", "secret"), /CLEANUP_FAILED/);
+  assert.equal(controller.getActiveAuth(), owner.auth);
+});
