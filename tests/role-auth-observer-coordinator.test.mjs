@@ -290,3 +290,24 @@ test("activation failure cleans up and blocks later role activation", async () =
   assert.equal(h.events.some(e => e[0] === "activate" && e[1] === "staff"), false);
   h.coordinator.stop();
 });
+
+
+test("selectRole returns a promise that resolves only after old-session cleanup", async () => {
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const h = harness({ deactivationGate: async (_previous, reason) => {
+    if (reason === "role-selected") await gate;
+  }});
+  h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  h.coordinator.selectRole("owner");
+  h.listeners.get("owner")({ uid: "owner-await-cleanup" });
+  await flush();
+  let settled = false;
+  const transition = h.coordinator.selectRole("staff").then(() => { settled = true; });
+  await flush();
+  assert.equal(settled, false);
+  release();
+  await transition;
+  assert.equal(settled, true);
+  h.coordinator.stop();
+});
