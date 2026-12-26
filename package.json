@@ -21,7 +21,8 @@
     "test:session-manager:browser": "node --test tests/session-manager-browser.test.mjs",
     "test:attendance-migration-guard": "node --test tests/attendance-migration-session-guard.test.mjs",
     "test:attendance-request-provisioning-guard": "node --test tests/attendance-request-provisioning-session-guard.test.mjs",
-    "test:role-session-router": "node --test tests/role-session-router.test.mjs"
+    "test:role-session-router": "node --test tests/role-session-router.test.mjs",
+    "test:role-auth-controller": "node --test tests/role-auth-controller.test.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",
