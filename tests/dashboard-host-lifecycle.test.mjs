@@ -49,3 +49,21 @@ test("dashboard lifecycle preserves callback order across repeated role switches
   await lifecycle.onSessionEnd({ reason: "staff-logout" });
   assert.deepEqual(events, ["start:owner", "end:owner-to-staff", "start:staff", "end:staff-logout"]);
 });
+
+
+test("dashboard activation reports stale when session end is requested during startup", async () => {
+  const gate = deferred();
+  const events = [];
+  const lifecycle = createDashboardHostLifecycle({
+    clearSessionUi: async ({ reason }) => { events.push("end:" + reason); },
+    startSessionUi: async () => { events.push("start-begin"); await gate.promise; events.push("start-end"); }
+  });
+  const starting = lifecycle.onSessionStart({ role: "staff" });
+  await Promise.resolve();
+  await Promise.resolve();
+  const ending = lifecycle.onSessionEnd({ reason: "observer-replaced" });
+  gate.resolve();
+  assert.equal(await starting, false);
+  await ending;
+  assert.deepEqual(events, ["start-begin", "start-end", "end:observer-replaced"]);
+});
