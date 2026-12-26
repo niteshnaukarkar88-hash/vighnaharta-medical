@@ -54,6 +54,18 @@ export function createRoleAuthObserverCoordinator({
   }
 
   return Object.freeze({
+    selectRole(role) {
+      if (stopped) throw new Error("AUTH_OBSERVERS_NOT_STARTED");
+      if (role !== "owner" && role !== "staff") throw new TypeError("Expected role must be owner or staff");
+      const previous = activeRole
+        ? { role: activeRole, uid: activeUid, generation }
+        : null;
+      generation += 1;
+      expectedRole = role;
+      activeRole = null;
+      activeUid = null;
+      if (previous) void onDeactivate(previous, "role-selected");
+    },
     start({ ownerAuth, staffAuth } = {}) {
       if (!stopped) throw new Error("AUTH_OBSERVERS_ALREADY_STARTED");
       if (!ownerAuth || !staffAuth || ownerAuth === staffAuth) {
