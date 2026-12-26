@@ -98,3 +98,19 @@ test("authenticated bundle resolver rejects missing user, UID or invalid selecte
   assert.throws(() => resolveAuthenticatedBundle({ router, role: "owner", user: { uid: "owner-uid" }, ownerUid: "" }), /Owner UID/);
   assert.throws(() => resolveAuthenticatedBundle({ router, role: "admin", user: { uid: "owner-uid" }, ownerUid: "owner-uid" }), /Expected role/);
 });
+
+
+test("observer role lookup creates Staff bundle without fabricating a login identity", () => {
+  const owner = bundle("owner"), staff = bundle("staff");
+  let normalized = 0, created = 0;
+  const router = createRoleSessionRouter({
+    ownerBundle: owner,
+    createStaffBundle: () => { created++; return staff; },
+    normalizeLogin: value => { normalized++; return attendanceLoginEmail(value); }
+  });
+  const result = router.getBundleForRole("staff");
+  assert.equal(result.app, staff.app);
+  assert.equal(created, 1);
+  assert.equal(normalized, 0);
+  assert.throws(() => router.getBundleForRole("unknown"), /Expected role/);
+});
