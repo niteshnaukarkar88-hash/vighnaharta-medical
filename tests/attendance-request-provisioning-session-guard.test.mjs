@@ -32,7 +32,7 @@ test("staff provisioning is restricted to the captured Owner session", () => {
   assert.ok(start >= 0 && end > start, "staff provisioning handler must exist");
   const block = source.slice(start, end);
   assert.match(block, /const token=sessionToken,ownerId=user\.uid/);
-  assert.match(block, /token\.role!=='none'/);
+  assert.match(block, /token\.role!=='owner'/);
   assert.match(block, /setDoc\(doc\(token\.db,'authorizedStaff',account\.uid\)/);
   assert.match(block, /if\(!sessionManager\.isCurrent\(token\)\|\|!owner\|\|user\?\.uid!==ownerId\)/);
   assert.match(block, /deleteApp\(secondaryApp\)/);
