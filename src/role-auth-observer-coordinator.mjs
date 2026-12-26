@@ -20,6 +20,7 @@ export function createRoleAuthObserverCoordinator({
   let activeUid = null;
   let expectedRole = null;
   let roleTransition = Promise.resolve();
+  let transitionFailed = false;
   let stopped = true;
   let unsubscribers = [];
 
@@ -31,7 +32,12 @@ export function createRoleAuthObserverCoordinator({
 
   function queueDeactivation(previous, reason) {
     if (!previous) return roleTransition;
-    roleTransition = roleTransition.then(() => onDeactivate(previous, reason));
+    roleTransition = roleTransition.then(() => onDeactivate(previous, reason)).catch(error => {
+      // Cleanup failure is fail-closed: keep the rejected chain so no later
+      // role can activate until the coordinator is rebuilt deliberately.
+      transitionFailed = true;
+      throw error;
+    });
     return roleTransition;
   }
 
@@ -44,7 +50,7 @@ export function createRoleAuthObserverCoordinator({
       generation += 1;
       activeRole = null;
       activeUid = null;
-      await queueDeactivation(previous, "signed-out");
+      try { await queueDeactivation(previous, "signed-out"); } catch { /* fail closed */ }
       return;
     }
 
@@ -55,8 +61,12 @@ export function createRoleAuthObserverCoordinator({
     activeRole = role;
     activeUid = user.uid;
 
-    if (previous) await queueDeactivation(previous, "account-switch");
-    await roleTransition;
+    try {
+      if (previous) await queueDeactivation(previous, "account-switch");
+      await roleTransition;
+    } catch {
+      return; // Never activate a new role after failed session cleanup.
+    }
     if (!isCurrent(token)) return;
     await onActivate({ role, user, token, isCurrent: () => isCurrent(token) });
   }
@@ -72,7 +82,7 @@ export function createRoleAuthObserverCoordinator({
       expectedRole = role;
       activeRole = null;
       activeUid = null;
-      if (previous) queueDeactivation(previous, "role-selected");
+      if (previous) void queueDeactivation(previous, "role-selected").catch(() => {});
     },
     start({ ownerAuth, staffAuth } = {}) {
       if (!stopped) throw new Error("AUTH_OBSERVERS_ALREADY_STARTED");
@@ -104,10 +114,10 @@ export function createRoleAuthObserverCoordinator({
       expectedRole = null;
       unsubscribers.forEach(unsub => { if (typeof unsub === "function") unsub(); });
       unsubscribers = [];
-      if (previous) void queueDeactivation(previous, "observer-stop");
+      if (previous) void queueDeactivation(previous, "observer-stop").catch(() => {});
     },
     getSnapshot() {
-      return Object.freeze({ generation, activeRole, activeUid, expectedRole, stopped });
+      return Object.freeze({ generation, activeRole, activeUid, expectedRole, stopped, transitionFailed });
     }
   });
 }
