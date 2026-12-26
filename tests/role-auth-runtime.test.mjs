@@ -129,3 +129,17 @@ test("runtime stop awaits host cleanup and blocks restart until cleanup finishes
   runtime.start();
   assert.equal(listeners.size, 2);
 });
+
+
+test("runtime restores a persisted Staff session after startup without a login form action", async () => {
+  const f = fixture();
+  f.runtime.start();
+  f.listeners.get(f.staff.auth)({ uid: "persisted-staff-uid", email: "staff-0123456789abcdef@staff.vighnaharta.invalid" });
+  await tick();
+  assert.equal(f.runtime.getSnapshot().expectedRole, "staff");
+  assert.equal(f.runtime.getSnapshot().activeRole, "staff");
+  assert.equal(f.activations.length, 1);
+  assert.equal(f.activations[0].bundle.db, f.staff.db);
+  assert.equal(f.activations[0].uid, "persisted-staff-uid");
+  assert.deepEqual(f.events, []);
+});
