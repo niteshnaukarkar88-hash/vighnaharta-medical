@@ -1,0 +1,126 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createRoleAuthObserverCoordinator } from "../src/role-auth-observer-coordinator.mjs";
+
+function harness(overrides = {}) {
+  const listeners = new Map();
+  const events = [];
+  const ownerAuth = { name: "owner" }, staffAuth = { name: "staff" };
+  const subscribe = (auth, callback) => {
+    listeners.set(auth.name, callback);
+    events.push(["subscribe", auth.name]);
+    return () => events.push(["unsubscribe", auth.name]);
+  };
+  const coordinator = createRoleAuthObserverCoordinator({
+    subscribe,
+    onActivate: async context => {
+      events.push(["activate", context.role, context.user.uid]);
+      await overrides.activationGate?.(context);
+      events.push(["activated", context.role, context.user.uid, context.isCurrent()]);
+    },
+    onDeactivate: async (previous, reason) => {
+      events.push(["deactivate", previous.role, previous.uid, reason]);
+      await overrides.deactivationGate?.(previous, reason);
+    }
+  });
+  return { coordinator, listeners, events, ownerAuth, staffAuth };
+}
+const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
+
+test("subscribes to two distinct Auth instances", () => {
+  const h = harness();
+  h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  assert.deepEqual(h.events.slice(0, 2), [["subscribe", "owner"], ["subscribe", "staff"]]);
+  h.coordinator.stop();
+});
+
+test("ignores initial null event from inactive observer", async () => {
+  const h = harness();
+  h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  h.listeners.get("staff")(null);
+  await flush();
+  assert.equal(h.events.some(e => e[0] === "deactivate"), false);
+  assert.equal(h.coordinator.getSnapshot().activeRole, null);
+});
+
+test("activates only the observer that reports a signed-in user", async () => {
+  const h = harness();
+  h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  h.listeners.get("staff")({ uid: "staff-1" });
+  await flush();
+  assert.equal(h.coordinator.getSnapshot().activeRole, "staff");
+  assert.equal(h.coordinator.getSnapshot().activeUid, "staff-1");
+  assert.equal(h.events.some(e => e[0] === "activated" && e[1] === "staff" && e[3] === true), true);
+});
+
+test("switching roles deactivates previous session before activating next", async () => {
+  const h = harness();
+  h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  h.listeners.get("owner")({ uid: "owner-1" });
+  await flush();
+  h.listeners.get("staff")({ uid: "staff-1" });
+  await flush();
+  const deactivateIndex = h.events.findIndex(e => e[0] === "deactivate" && e[1] === "owner");
+  const activateIndex = h.events.findIndex(e => e[0] === "activate" && e[1] === "staff");
+  assert.ok(deactivateIndex >= 0 && activateIndex > deactivateIndex);
+  assert.equal(h.coordinator.getSnapshot().activeRole, "staff");
+});
+
+test("stale async activation cannot become current after a newer login event", async () => {
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const h = harness({ activationGate: async context => { if (context.user.uid === "owner-slow") await gate; } });
+  h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  h.listeners.get("owner")({ uid: "owner-slow" });
+  await flush();
+  h.listeners.get("staff")({ uid: "staff-fast" });
+  await flush();
+  release();
+  await flush();
+  const oldActivation = h.events.find(e => e[0] === "activated" && e[1] === "owner");
+  assert.equal(oldActivation[3], false);
+  assert.equal(h.coordinator.getSnapshot().activeRole, "staff");
+});
+
+test("inactive observer sign-out does not clear active account", async () => {
+  const h = harness();
+  h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  h.listeners.get("owner")({ uid: "owner-1" });
+  await flush();
+  h.listeners.get("staff")(null);
+  await flush();
+  assert.equal(h.coordinator.getSnapshot().activeRole, "owner");
+  assert.equal(h.coordinator.getSnapshot().activeUid, "owner-1");
+});
+
+test("active observer sign-out invalidates the active session", async () => {
+  const h = harness();
+  h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  h.listeners.get("staff")({ uid: "staff-1" });
+  await flush();
+  h.listeners.get("staff")(null);
+  await flush();
+  assert.equal(h.coordinator.getSnapshot().activeRole, null);
+  assert.equal(h.events.some(e => e[0] === "deactivate" && e[3] === "signed-out"), true);
+});
+
+test("stop unsubscribes both observers and invalidates pending callbacks", async () => {
+  const h = harness();
+  h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  h.listeners.get("owner")({ uid: "owner-1" });
+  await flush();
+  h.coordinator.stop();
+  h.listeners.get("staff")({ uid: "staff-late" });
+  await flush();
+  assert.equal(h.coordinator.getSnapshot().stopped, true);
+  assert.equal(h.coordinator.getSnapshot().activeRole, null);
+  assert.equal(h.events.filter(e => e[0] === "unsubscribe").length, 2);
+});
+
+test("rejects identical Auth instances and duplicate start", () => {
+  const h = harness();
+  assert.throws(() => h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.ownerAuth }), /Distinct/);
+  h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  assert.throws(() => h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth }), /ALREADY_STARTED/);
+  h.coordinator.stop();
+});
