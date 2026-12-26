@@ -62,3 +62,24 @@ Audited the current test-branch file at blob `718e89adb9eb19ed75785e83ec42b34d54
 ### Safe next edit boundary
 
 Do not replace the existing observer in one large patch. First extract its synchronous UI-reset block into a named, idempotent host cleanup function and add focused tests for cleanup ordering and sensitive UI clearing. Then extract role activation into a callback that accepts the already server-verified `{role,user,token,bundle}`; only after those two pieces are independently tested should login/reset/logout and dual observers be switched to the runtime. Keep the current single-Auth path intact until the staged integration tests pass.
+
+## Dashboard cleanup extraction inventory (26 Dec 2026)
+
+The existing observer cleanup was re-read in the current index.htm (blob 718e89adb9eb19ed75785e83ec42b34d54d59208). Its synchronous pre-auth reset is one contiguous block before if(!u)return. It currently performs these operations in order:
+
+1. Incremented observer generation is checked by the caller; deactivate the previous sessionToken and set it to null.
+2. Stop all Firestore subscriptions with clearSubs(); clear staff provisioning UI and signed-in body state.
+3. Clear history, attendance cloud state, finance state, current user and role flags; restore attendance-link mode.
+4. Stop/clear attendance shift and camera state, self-attendance form and request list; hide attendance UI.
+5. Clear report sources/current report/panel contents; hide cloud panel and show login panel.
+6. Clear local cloud transaction/stock arrays, stockist names, attendance reset keys, ledger reset review and rename form state.
+7. Clear localized snapshots/messages, set sync status, refresh dashboard, clear transaction/stock lists, and reset workspace trend display.
+
+Important extraction caveats:
+- Several operations invoke functions with side effects (financeReset, resetAttendanceCloud, stopAttendanceCamera, clearResetReview, updateDashboard, drawWorkspaceTrend). Keep their existing order.
+- The block currently also sets the sync status and dashboard loading view before checking whether the Auth callback user is null. Preserve that behavior in the first extraction.
+- The sessionToken deactivation and UI reset must be serialized as one onSessionEnd operation. The helper must be idempotent and safe when no token exists.
+- Do not move asynchronous role verification or dashboard startup into this cleanup function. Do not alter the Staff status listener in this step.
+- The current onAuthStateChanged callback also has nested error handling and generation checks. Those remain untouched until cleanup extraction has dedicated tests and lifecycle integration is reviewed.
+
+This is an implementation checklist only; the page's Auth observer has not yet been changed and the lifecycle module is not yet connected to the live page.
