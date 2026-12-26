@@ -228,3 +228,29 @@ test("new role activation waits for active sign-out cleanup to finish", async ()
   const activated = h.events.findIndex(e => e[0] === "activate" && e[1] === "staff");
   assert.ok(deactivated >= 0 && activated > deactivated);
 });
+
+
+test("restarted observers wait for prior stop cleanup before activating", async () => {
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const h = harness({ deactivationGate: async (_previous, reason) => {
+    if (reason === "observer-stop") await gate;
+  }});
+  h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  h.coordinator.selectRole("owner");
+  h.listeners.get("owner")({ uid: "owner-before-stop" });
+  await flush();
+  h.coordinator.stop();
+  h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  h.coordinator.selectRole("staff");
+  h.listeners.get("staff")({ uid: "staff-after-restart" });
+  await flush();
+  assert.equal(h.events.some(e => e[0] === "activate" && e[1] === "staff"), false);
+  release();
+  await flush();
+  assert.equal(h.events.some(e => e[0] === "activate" && e[1] === "staff"), true);
+  const stopped = h.events.findIndex(e => e[0] === "deactivate" && e[1] === "owner" && e[3] === "observer-stop");
+  const activated = h.events.findIndex(e => e[0] === "activate" && e[1] === "staff");
+  assert.ok(stopped >= 0 && activated > stopped);
+  h.coordinator.stop();
+});
