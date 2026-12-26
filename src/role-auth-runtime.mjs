@@ -1,0 +1,93 @@
+import { createRoleSessionRouter } from "./role-session-router.mjs";
+import { createRoleAuthController } from "./role-auth-controller.mjs";
+import { createRoleAuthObserverCoordinator } from "./role-auth-observer-coordinator.mjs";
+
+/**
+ * Composes the isolated Owner/Staff Firebase bundles, Auth operations and
+ * dual observers. The host owns UI/session activation and must use the
+ * bundle supplied to onActivate for every Firestore operation.
+ */
+export function createRoleAuthRuntime({
+  ownerBundle,
+  createStaffBundle,
+  normalizeLogin,
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+  signOut,
+  onAuthStateChanged,
+  onActivate,
+  onDeactivate
+} = {}) {
+  if (typeof onAuthStateChanged !== "function") {
+    throw new TypeError("onAuthStateChanged must be a function");
+  }
+  if (typeof onActivate !== "function") {
+    throw new TypeError("onActivate must be a function");
+  }
+  if (typeof onDeactivate !== "function") {
+    throw new TypeError("onDeactivate must be a function");
+  }
+
+  const router = createRoleSessionRouter({
+    ownerBundle, createStaffBundle, normalizeLogin
+  });
+  // Both Auth instances must be observed from startup. This intentionally
+  // initializes the named Staff app before any Staff login is attempted.
+  const staffBundle = router.getBundleForRole("staff");
+  const authController = createRoleAuthController({
+    router, signInWithEmailAndPassword, sendPasswordResetEmail, signOut
+  });
+  const observers = createRoleAuthObserverCoordinator({
+    subscribe: (auth, callback) => onAuthStateChanged(auth, callback),
+    onActivate: context => onActivate({
+      ...context,
+      bundle: router.getBundleForRole(context.role)
+    }),
+    onDeactivate
+  });
+
+  let started = false;
+  let operationTail = Promise.resolve();
+  function enqueue(operation) {
+    const result = operationTail.then(operation, operation);
+    operationTail = result.catch(() => {});
+    return result;
+  }
+
+  return Object.freeze({
+    start() {
+      if (started) throw new Error("ROLE_AUTH_RUNTIME_ALREADY_STARTED");
+      observers.start({
+        ownerAuth: ownerBundle.auth,
+        staffAuth: staffBundle.auth
+      });
+      started = true;
+    },
+    login(identifier, password) {
+      if (!started) return Promise.reject(new Error("ROLE_AUTH_RUNTIME_NOT_STARTED"));
+      return enqueue(async () => {
+        const target = router.getBundleForLogin(identifier);
+        await observers.selectRole(target.role);
+        return authController.login(identifier, password);
+      });
+    },
+    requestPasswordReset(identifier) {
+      return authController.requestPasswordReset(identifier);
+    },
+    logout() {
+      if (!started) return Promise.resolve(false);
+      return enqueue(() => authController.logout());
+    },
+    stop() {
+      if (!started) return;
+      observers.stop();
+      started = false;
+    },
+    getSnapshot() {
+      return Object.freeze({
+        ...observers.getSnapshot(),
+        activeAuth: authController.getActiveAuth()
+      });
+    }
+  });
+}
