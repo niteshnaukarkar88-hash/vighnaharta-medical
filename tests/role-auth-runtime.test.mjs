@@ -69,8 +69,8 @@ test("switching Owner to Staff deactivates prior session and signs out old Auth"
   await tick();
   assert.deepEqual(f.events, [
     "signIn:owner-auth",
-    "signIn:staff-auth",
-    "signOut:owner-auth"
+    "signOut:owner-auth",
+    "signIn:staff-auth"
   ]);
   assert.equal(f.runtime.getSnapshot().activeAuth, f.staff.auth);
   assert.ok(f.deactivations.some(item => item.role === "owner" && item.reason === "role-selected"));
