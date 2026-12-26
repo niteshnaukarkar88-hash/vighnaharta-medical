@@ -333,29 +333,18 @@ test("stop returns a promise that resolves only after active-session cleanup", a
 });
 
 
-test("startup automatically restores the first persisted authenticated role", async () => {
+test("startup role is selected before observers receive persisted Auth callbacks", async () => {
   const h = harness();
-  h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
-  h.listeners.get("owner")(null);
-  h.listeners.get("staff")(null);
-  await flush();
-  assert.equal(h.coordinator.getSnapshot().expectedRole, null);
-  assert.equal(h.coordinator.getSnapshot().activeRole, null);
-
+  h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth, initialRole: "staff" });
+  h.listeners.get("owner")({ uid: "persisted-owner" });
   h.listeners.get("staff")({ uid: "persisted-staff" });
   await flush();
   assert.equal(h.coordinator.getSnapshot().expectedRole, "staff");
   assert.equal(h.coordinator.getSnapshot().activeRole, "staff");
   assert.equal(h.coordinator.getSnapshot().activeUid, "persisted-staff");
-
-  // A second authenticated observer cannot take over the restored session.
-  h.listeners.get("owner")({ uid: "persisted-owner" });
-  await flush();
-  assert.equal(h.coordinator.getSnapshot().activeRole, "staff");
-  assert.equal(h.coordinator.getSnapshot().activeUid, "persisted-staff");
 });
 
-test("explicit login role selection overrides startup auto-recovery", async () => {
+test("explicit login role selection overrides any previously selected role", async () => {
   const h = harness();
   h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
   h.coordinator.selectRole("staff");
