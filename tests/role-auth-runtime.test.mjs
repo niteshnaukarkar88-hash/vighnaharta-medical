@@ -143,6 +143,12 @@ test("runtime restores a persisted Staff session after startup without a login f
   assert.equal(f.activations[0].bundle.db, f.staff.db);
   assert.equal(f.activations[0].uid, "persisted-staff-uid");
   assert.deepEqual(f.events, []);
+
+  // A restored session did not pass through runtime.login(); Logout must
+  // nevertheless target the Auth instance that restored the session.
+  assert.equal(await f.runtime.logout(), true);
+  assert.deepEqual(f.events, ["signOut:staff-auth"]);
+  assert.equal(f.runtime.getSnapshot().activeAuth, null);
 });
 
 
