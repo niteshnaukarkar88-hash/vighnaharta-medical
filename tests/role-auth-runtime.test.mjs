@@ -133,8 +133,9 @@ test("runtime stop awaits host cleanup and blocks restart until cleanup finishes
 
 test("runtime restores a persisted Staff session after startup without a login form action", async () => {
   const f = fixture();
+  f.staff.auth.currentUser = { uid: "persisted-staff-uid", email: "staff-0123456789abcdef@staff.vighnaharta.invalid" };
   f.runtime.start();
-  f.listeners.get(f.staff.auth)({ uid: "persisted-staff-uid", email: "staff-0123456789abcdef@staff.vighnaharta.invalid" });
+  f.listeners.get(f.staff.auth)(f.staff.auth.currentUser);
   await tick();
   assert.equal(f.runtime.getSnapshot().expectedRole, "staff");
   assert.equal(f.runtime.getSnapshot().activeRole, "staff");
@@ -142,4 +143,14 @@ test("runtime restores a persisted Staff session after startup without a login f
   assert.equal(f.activations[0].bundle.db, f.staff.db);
   assert.equal(f.activations[0].uid, "persisted-staff-uid");
   assert.deepEqual(f.events, []);
+});
+
+
+test("runtime refuses ambiguous persisted Owner and Staff sessions before observing either", async () => {
+  const f = fixture();
+  f.owner.auth.currentUser = { uid: "persisted-owner" };
+  f.staff.auth.currentUser = { uid: "persisted-staff" };
+  assert.throws(() => f.runtime.start(), /AMBIGUOUS_PERSISTED_SESSIONS/);
+  assert.equal(f.listeners.size, 0);
+  assert.equal(f.activations.length, 0);
 });
