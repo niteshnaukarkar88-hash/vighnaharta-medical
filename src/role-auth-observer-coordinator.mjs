@@ -118,7 +118,7 @@ export function createRoleAuthObserverCoordinator({
       }
     },
     stop() {
-      if (stopped) return;
+      if (stopped) return roleTransition;
       stopped = true;
       generation += 1;
       const previous = activeRole
@@ -129,7 +129,8 @@ export function createRoleAuthObserverCoordinator({
       expectedRole = null;
       unsubscribers.forEach(unsub => { if (typeof unsub === "function") unsub(); });
       unsubscribers = [];
-      if (previous) void queueDeactivation(previous, "observer-stop").catch(() => {});
+      if (previous) return queueDeactivation(previous, "observer-stop");
+      return roleTransition;
     },
     getSnapshot() {
       return Object.freeze({ generation, activeRole, activeUid, expectedRole, stopped, transitionFailed, activationFailed });
