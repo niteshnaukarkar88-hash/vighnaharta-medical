@@ -61,3 +61,25 @@ This audit is documentation only. No application code, Firestore rules, user rec
 6. Initialize App Check on the Staff app and verify App Check tokens are accepted by the deployed project before release.
 7. Keep Owner-only provisioning writes on the captured Owner token. The temporary provisioning app must still be deleted after its Auth operation and must not share the normal Staff app's Auth state.
 8. Add integrated browser tests for login routing, password reset routing, Staff authorization lookup, logout/account switch, App Check, and preservation/sync of Owner pending writes. Only then wire the dashboard to the new role bundles.
+
+## Browser authentication wiring inventory (2026-12-26)
+
+A fresh source scan of `index.htm` confirms the role-bundle router is not yet wired into the live page. The current authentication surface is compact but global:
+
+- Firebase Auth imports are at the bootstrap import block (including `getAuth`, `onAuthStateChanged`, `sendPasswordResetEmail`, `signInWithEmailAndPassword`, and `signOut`).
+- The existing default Firebase app is created with `initializeApp(config)`; its Auth is `getAuth(app)`; its Firestore is initialized with persistent local cache. This default bundle must remain the Owner bundle to preserve the existing Owner cache identity.
+- Login button signs in through the single global `auth`; password reset also uses that same `auth`; logout signs out that same `auth`.
+- Exactly one live `onAuthStateChanged(auth, ...)` observer currently drives dashboard teardown, role verification, session activation, and initial data loading.
+- Staff provisioning creates a temporary named app and in-memory Auth instance, then writes the authorization profile through the captured Owner session DB and deletes the temporary app. This is a separate account-provisioning flow, not the permanent Staff runtime bundle.
+- No permanent named Staff app/Auth/Firestore initialization or dual-auth observer is currently present in `index.htm`.
+
+### Integration implications
+
+1. Login and password-reset routing must select the same role bundle before calling Firebase Auth; routing only the sign-in button would leave Staff password reset pointed at Owner Auth.
+2. Logout must target the currently active role Auth instance, not a hard-coded global Owner Auth.
+3. The auth observer must be redesigned to observe both Auth instances while ensuring only the newly active identity can initialize the dashboard. Generation guards must cover both observers to prevent delayed callbacks from the inactive Auth from taking over.
+4. Existing Owner app/Auth/Firestore initialization must remain stable. Staff Firestore must be separately initialized with a distinct cache; App Check must also be initialized for that app before any protected reads.
+5. Staff authorization lookup and all Staff data reads/writes must use the Staff bundle. Owner-only provisioning must continue using the captured Owner bundle.
+6. Before live wiring, add tests for: Staff and Owner login routing, matching password-reset routing, active-auth logout, dual-observer race ordering, Staff authorization read, App Check initialization, and preserving pending offline writes when switching identities.
+
+This is a source inventory only. No production/live app wiring, auth state, cache, Firestore records, or backup data was changed by this audit.
