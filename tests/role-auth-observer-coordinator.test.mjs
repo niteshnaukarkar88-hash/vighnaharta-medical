@@ -311,3 +311,23 @@ test("selectRole returns a promise that resolves only after old-session cleanup"
   assert.equal(settled, true);
   h.coordinator.stop();
 });
+
+
+test("stop returns a promise that resolves only after active-session cleanup", async () => {
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const h = harness({ deactivationGate: async (_previous, reason) => {
+    if (reason === "observer-stop") await gate;
+  }});
+  h.coordinator.start({ ownerAuth: h.ownerAuth, staffAuth: h.staffAuth });
+  h.coordinator.selectRole("owner");
+  h.listeners.get("owner")({ uid: "owner-stop-await" });
+  await flush();
+  let settled = false;
+  const stopping = h.coordinator.stop().then(() => { settled = true; });
+  await flush();
+  assert.equal(settled, false);
+  release();
+  await stopping;
+  assert.equal(settled, true);
+});
