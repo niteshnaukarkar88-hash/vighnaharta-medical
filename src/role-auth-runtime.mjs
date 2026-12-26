@@ -47,6 +47,8 @@ export function createRoleAuthRuntime({
   });
 
   let started = false;
+  let stopping = false;
+  let stopPromise = Promise.resolve();
   let operationTail = Promise.resolve();
   function enqueue(operation) {
     const result = operationTail.then(operation, operation);
@@ -57,6 +59,7 @@ export function createRoleAuthRuntime({
   return Object.freeze({
     start() {
       if (started) throw new Error("ROLE_AUTH_RUNTIME_ALREADY_STARTED");
+      if (stopping) throw new Error("ROLE_AUTH_RUNTIME_STOPPING");
       observers.start({
         ownerAuth: ownerBundle.auth,
         staffAuth: staffBundle.auth
@@ -79,9 +82,13 @@ export function createRoleAuthRuntime({
       return enqueue(() => authController.logout());
     },
     stop() {
-      if (!started) return;
-      observers.stop();
+      if (!started) return stopPromise;
       started = false;
+      stopping = true;
+      stopPromise = Promise.resolve(observers.stop()).finally(() => {
+        stopping = false;
+      });
+      return stopPromise;
     },
     getSnapshot() {
       return Object.freeze({
