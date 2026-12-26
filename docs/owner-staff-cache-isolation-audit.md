@@ -41,3 +41,23 @@ The existing browser cache visibility probe is a measurement-only test: it accep
 ## Change boundary
 
 This audit is documentation only. No application code, Firestore rules, user records, backups, or `main` branch were changed. BillScan remains in scope and must be preserved.
+
+
+## Additional migration blockers verified in the source
+
+- Staff usernames are transformed by `attendanceLoginEmail()`: the `staff-<16 hex chars>` form becomes a `@staff.vighnaharta.invalid` email. This gives the login screen a deterministic way to route Staff credentials to a Staff Auth instance before signing in; normal email addresses can continue through Owner Auth. The routing must use the same normalization function for both sign-in and password reset.
+- The current default Firebase app is created with `initializeApp(config)` (the `[DEFAULT]` app). To preserve the existing Owner Firestore persistence namespace, the migration should retain this default app for Owner rather than casually renaming/recreating it.
+- App Check is initialized only for the current default app. A named Staff app must receive its own App Check initialization before Staff Firestore requests are relied upon; test this against the deployed App Check enforcement configuration.
+- Staff provisioning already creates a secondary named app and uses in-memory Auth persistence. That flow is for creating Staff credentials, not for the Staff user's normal app session. Do not reuse its temporary Auth instance as the permanent Staff session.
+- The logout button currently signs out only the single global Auth instance. After separation, logout and auth-state observers must cover the active role session without accidentally signing out the other role or allowing two dashboard sessions to overlap.
+
+## Recommended role-session routing contract
+
+1. Keep the existing default app/Auth/Firestore bundle as the Owner bundle, preserving the default app identity and existing Owner cache.
+2. Create one stable, separately named Staff app with its own Auth and Firestore instances and a distinct cache namespace. Do not call `clearIndexedDbPersistence` as part of normal role switching.
+3. Route the normalized login identifier to the matching Auth instance before calling `signInWithEmailAndPassword`. Route password-reset requests the same way.
+4. Observe auth state for both bundles, but permit only one active dashboard session at a time. Deactivate the previous session token and unsubscribe its listeners before activating the new role token.
+5. For Staff authorization bootstrap, read `authorizedStaff/{uid}` using Staff Firestore. The rules must allow that Staff user's own authorization record read while continuing to deny Owner-only collections.
+6. Initialize App Check on the Staff app and verify App Check tokens are accepted by the deployed project before release.
+7. Keep Owner-only provisioning writes on the captured Owner token. The temporary provisioning app must still be deleted after its Auth operation and must not share the normal Staff app's Auth state.
+8. Add integrated browser tests for login routing, password reset routing, Staff authorization lookup, logout/account switch, App Check, and preservation/sync of Owner pending writes. Only then wire the dashboard to the new role bundles.
