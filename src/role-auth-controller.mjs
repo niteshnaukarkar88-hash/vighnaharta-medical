@@ -1,9 +1,9 @@
 /**
  * SDK-agnostic role-aware Firebase Auth operation controller.
  *
- * This is a testable integration seam only. It does not observe Auth state,
- * initialize Firebase, clear persistence, terminate Firestore, or alter
- * pending writes. The caller must still wire both Auth observers safely.
+ * Login/logout operations are serialized so concurrent role logins cannot
+ * leave both Auth instances active. No persistence/cache or pending-write
+ * operations are performed here; observer coordination remains host-owned.
  */
 export function createRoleAuthController({
   router,
@@ -21,15 +21,34 @@ export function createRoleAuthController({
   }
 
   let activeAuth = null;
+  let operationTail = Promise.resolve();
 
-  async function login(identifier, password) {
+  function enqueue(operation) {
+    const result = operationTail.then(operation, operation);
+    operationTail = result.catch(() => {});
+    return result;
+  }
+
+  function login(identifier, password) {
     if (typeof password !== "string" || !password) {
-      throw new TypeError("A non-empty password is required");
+      return Promise.reject(new TypeError("A non-empty password is required"));
     }
-    const bundle = router.getBundleForLogin(identifier);
-    const credential = await signInWithEmailAndPassword(bundle.auth, bundle.email, password);
-    activeAuth = bundle.auth;
-    return Object.freeze({ role: bundle.role, email: bundle.email, credential });
+    return enqueue(async () => {
+      const bundle = router.getBundleForLogin(identifier);
+      const previousAuth = activeAuth;
+      const credential = await signInWithEmailAndPassword(bundle.auth, bundle.email, password);
+      if (previousAuth && previousAuth !== bundle.auth) {
+        try {
+          await signOut(previousAuth);
+        } catch (error) {
+          // Do not report the new role active if old-session cleanup failed.
+          try { await signOut(bundle.auth); } catch { /* fail closed */ }
+          throw error;
+        }
+      }
+      activeAuth = bundle.auth;
+      return Object.freeze({ role: bundle.role, email: bundle.email, credential });
+    });
   }
 
   async function requestPasswordReset(identifier) {
@@ -38,12 +57,14 @@ export function createRoleAuthController({
     return Object.freeze({ role: bundle.role, email: bundle.email });
   }
 
-  async function logout() {
-    if (!activeAuth) return false;
-    const auth = activeAuth;
-    await signOut(auth);
-    if (activeAuth === auth) activeAuth = null;
-    return true;
+  function logout() {
+    return enqueue(async () => {
+      if (!activeAuth) return false;
+      const auth = activeAuth;
+      await signOut(auth);
+      if (activeAuth === auth) activeAuth = null;
+      return true;
+    });
   }
 
   return Object.freeze({
