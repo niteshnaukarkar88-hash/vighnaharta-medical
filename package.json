@@ -20,7 +20,8 @@
     "test:session-db-access": "node --test tests/session-db-access.test.mjs",
     "test:session-manager:browser": "node --test tests/session-manager-browser.test.mjs",
     "test:attendance-migration-guard": "node --test tests/attendance-migration-session-guard.test.mjs",
-    "test:attendance-request-provisioning-guard": "node --test tests/attendance-request-provisioning-session-guard.test.mjs"
+    "test:attendance-request-provisioning-guard": "node --test tests/attendance-request-provisioning-session-guard.test.mjs",
+    "test:role-session-router": "node --test tests/role-session-router.test.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",
