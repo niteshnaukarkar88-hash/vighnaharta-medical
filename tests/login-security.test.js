@@ -26,8 +26,9 @@ test("Owner login path is kept separate from staff status checks", () => {
 test("Account changes invalidate the old session and clear in-memory ledger state", () => {
   assert.match(source, /onAuthStateChanged\(auth,async u=>\{const sessionGeneration=\+\+authSessionGeneration;try\{/);
   assert.match(source, /onAuthStateChanged\(auth,async u=>\{const sessionGeneration=\+\+authSessionGeneration;try\{resetDashboardForAuthChange\(\);/);
-  assert.match(source, /function resetDashboardForAuthChange\\(\\{deactivateSession=true\\}=\\{\\}\\)\\{[\\s\\S]*?clearDashboardSessionUi\\(\\);/);
-  assert.match(source, /function clearDashboardSessionUi\\(\\)\\{clearSubs\\(\\);/);
+  assert.ok(source.includes("function resetDashboardForAuthChange({deactivateSession=true}={}){"));
+  assert.ok(source.includes("clearDashboardSessionUi();"));
+  assert.ok(source.includes("function clearDashboardSessionUi(){clearSubs();"));
   assert.match(source, /cloudMain=\[\],cloudStock=\[\]/);
   assert.match(source, /user=null;owner=false;staffRole='none';ledgerStaff=false;/);
   assert.match(source, /if\(sessionToken\)\{if\(deactivateSession\)sessionManager\.deactivate\(sessionToken\);sessionToken=null;\}/);
