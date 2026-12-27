@@ -13,7 +13,8 @@ export function createRoleAuthHostAdapter({
   getDocFromServer,
   onSessionStart,
   onSessionEnd,
-  onAccessDenied = () => {}
+  onAccessDenied = () => {},
+  authorizationTimeoutMs = 12000
 } = {}) {
   if (!sessionManager || typeof sessionManager.activate !== "function" ||
       typeof sessionManager.deactivate !== "function" ||
@@ -23,6 +24,10 @@ export function createRoleAuthHostAdapter({
   if (typeof ownerUid !== "string" || !ownerUid) throw new TypeError("ownerUid is required");
   for (const [name, fn] of Object.entries({ doc, getDocFromServer, onSessionStart, onSessionEnd })) {
     if (typeof fn !== "function") throw new TypeError(name + " must be a function");
+  }
+
+  if (!Number.isFinite(authorizationTimeoutMs) || authorizationTimeoutMs <= 0) {
+    throw new TypeError("authorizationTimeoutMs must be a positive number");
   }
 
   const sessions = new Map();
@@ -40,7 +45,18 @@ export function createRoleAuthHostAdapter({
     let staffRole = "owner";
     if (role === "staff") {
       const staffRef = doc(bundle.db, "authorizedStaff", user.uid);
-      const snapshot = await getDocFromServer(staffRef);
+      let timeoutId;
+      let snapshot;
+      try {
+        snapshot = await Promise.race([
+          getDocFromServer(staffRef),
+          new Promise((_, reject) => {
+            timeoutId = setTimeout(() => reject(new Error("STAFF_AUTHORIZATION_TIMEOUT")), authorizationTimeoutMs);
+          })
+        ]);
+      } finally {
+        clearTimeout(timeoutId);
+      }
       if (!isCurrent()) return false;
       if (!snapshot?.exists?.()) {
         onAccessDenied({ role, uid: user.uid, reason: "not-authorized" });
