@@ -28,17 +28,42 @@ export function createRoleAuthRuntime({
     throw new TypeError("onDeactivate must be a function");
   }
 
-  const router = createRoleSessionRouter({
-    ownerBundle, createStaffBundle, normalizeLogin
+  // A Staff App Check/configuration failure must never prevent Owner login.
+  // Keep a non-Firebase sentinel Auth for the observer barrier when Staff
+  // initialization fails; the subscribe adapter below reports it as signed out.
+  const unavailableStaffAuth = Object.freeze({ roleAuthUnavailable: "staff" });
+  const unavailableStaffBundle = Object.freeze({
+    app: Object.freeze({ roleAuthUnavailable: "staff" }),
+    auth: unavailableStaffAuth,
+    db: Object.freeze({ roleAuthUnavailable: "staff" })
   });
-  // Both Auth instances must be observed from startup. This intentionally
-  // initializes the named Staff app before any Staff login is attempted.
+  let staffInitializationError = null;
+  const router = createRoleSessionRouter({
+    ownerBundle,
+    createStaffBundle: () => {
+      try {
+        return createStaffBundle();
+      } catch (error) {
+        staffInitializationError = error;
+        return unavailableStaffBundle;
+      }
+    },
+    normalizeLogin
+  });
+  // Initialize/observe Staff independently. A failed Staff bootstrap is
+  // represented as an inactive observer, not as a failure of Owner startup.
   const staffBundle = router.getBundleForRole("staff");
   const authController = createRoleAuthController({
     router, signInWithEmailAndPassword, sendPasswordResetEmail, signOut
   });
   const observers = createRoleAuthObserverCoordinator({
-    subscribe: (auth, callback) => onAuthStateChanged(auth, callback),
+    subscribe: (auth, callback) => {
+      if (auth === unavailableStaffAuth) {
+        callback(null);
+        return () => {};
+      }
+      return onAuthStateChanged(auth, callback);
+    },
     onActivate: context => {
       const bundle = router.getBundleForRole(context.role);
       // A restored Firebase session bypasses controller.login(); adopt its
@@ -78,6 +103,9 @@ export function createRoleAuthRuntime({
       if (!started) return Promise.reject(new Error("ROLE_AUTH_RUNTIME_NOT_STARTED"));
       return enqueue(async () => {
         const target = router.getBundleForLogin(identifier);
+        if (target.role === "staff" && staffInitializationError) {
+          throw new Error("STAFF_AUTH_UNAVAILABLE: Staff sign-in is temporarily unavailable");
+        }
         if (observers.getSnapshot().ambiguousPersistedSessions) {
           // Resolve a legacy dual-persistence state before any new role can
           // activate. Both Auth instances are signed out, then the requested
@@ -90,6 +118,10 @@ export function createRoleAuthRuntime({
       });
     },
     requestPasswordReset(identifier) {
+      const target = router.getBundleForLogin(identifier);
+      if (target.role === "staff" && staffInitializationError) {
+        return Promise.reject(new Error("STAFF_AUTH_UNAVAILABLE: Staff password reset is temporarily unavailable"));
+      }
       return authController.requestPasswordReset(identifier);
     },
     logout() {
