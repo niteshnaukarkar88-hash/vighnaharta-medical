@@ -74,3 +74,27 @@ These are emulator/browser experiments, not proof that the production app is rea
 Stage 95 is not complete until Gates A and B are proven. The successful separate-app experiment used persistent Owner cache and memory-only Staff cache; it did not establish persistent offline Staff storage. Therefore no production integration is authorized yet.
 
 Next work: build emulator-only tests for separate persistent caches and offline pending-write behavior. Keep `index.htm`, production Firebase Rules, and real data unchanged until those tests pass.
+
+## Latest verified CI evidence — 2026-12-27
+
+Runs #275 and #276 both completed with overall **success** on branch `role-based-staff-access`:
+- Run #275: `d0653e60f3b388849fc6c9958fa9468daff5b6cd`
+- Run #276: `c0e7f15c8f699a5f5100c03dbaf81bab31469496`
+
+Both runs passed the browser probes for role-aware Owner-only account switching, separate Firebase app cache isolation, and separate persistent Owner/Staff caches with two-way offline pending-write isolation. The persistent-cache probe explicitly reported:
+- Owner persistent cache enabled and Owner offline write queued.
+- Staff cache independent; Staff could not see Owner's pending write or read Owner-only server data.
+- Owner could not see or flush Staff's pending write.
+- Each role's pending write synced after that same role re-authenticated and network returned.
+
+This updates the emulator/browser evidence for Gates A and B. It does **not** prove that the live `index.htm` has been migrated or that a real-device Firebase App Check configuration has been verified.
+
+## Remaining integration blockers
+
+1. The live `index.htm` still uses one default Firebase App/Auth/Firestore bundle for both roles; the dual-auth modules are not yet wired into the page.
+2. The Staff bundle factory requires a real App Check provider supplied by the caller and intentionally fails closed if it is missing.
+3. The repository currently shows the existing default app's App Check initialization, but no separately documented/verified Staff App Check registration/provider configuration. Do not invent a key, silently bypass App Check, or assume a second named app automatically has a separately registered App Check provider.
+4. Before editing the page bootstrap, verify the intended Firebase Web App registration/App ID and App Check provider configuration in Firebase Console. Then prepare a coordinated integration behind a test-only feature flag, with actual-page browser tests for Owner → Staff → Owner, reload restoration, BillScan, ledger, stockist, attendance and pending writes.
+
+**Current decision:** isolated cache/security gates A and B are now CI-passed; actual-page integration and Firebase Console App Check verification remain open. No production rollout or `main` change is authorized by this evidence.
+
