@@ -119,3 +119,15 @@ A read-only inspection of the current test-branch `index.htm` confirms that the 
 This resolves the earlier ambiguity: the second Web App shown in Console is not required for the planned named Staff runtime based on the current factory design. Keep it unregistered and unused for now. Before live-page wiring, test the exact Firebase JS SDK 11.10.0 behavior with two named app instances sharing the same Firebase options and App Check provider construction, including Owner/Staff Auth restoration, cache isolation, and token acquisition in the browser. Never copy or expose the provider key in documentation or chat.
 
 No code, Firebase Console settings, deployed rules, production data, or backups were changed by this decision.
+
+## Browser harness audit — 2026-12-27
+
+Reviewed `tests/persistent-cache-isolation-harness.html` and its Playwright test:
+- It creates two separately named Firebase apps with the same Firebase options and separate Auth / Firestore instances.
+- Both Owner and Staff Firestore instances use `persistentLocalCache({tabManager:persistentMultipleTabManager()})`.
+- It exercises two-way offline pending writes, cache visibility, role re-authentication and sync after network restoration against local Auth/Firestore emulators.
+- This is valid evidence for named-app persistent-cache isolation under the emulator harness, and is stronger than the older `role-separated-app-cache-harness.html`, which uses memory-only Staff cache.
+- **It does not initialize App Check**: the harness connects to local emulators and uses a fake API key/app ID. It therefore cannot establish real Firebase App Check token acquisition or Console registration behavior.
+- The current factory unit tests mock `createAppCheckProvider` and `initializeAppCheck`; they verify fail-closed ordering and separate handles, not a live Enterprise attestation.
+
+**Next technical gate:** create a dedicated browser smoke test using the actual existing Web App configuration and the same Enterprise provider construction for a second named app, but do not run it against production or alter enforcement. Prefer a Firebase staging/test project with App Check registered; otherwise require a controlled, owner-approved smoke test and do not call it CI/emulator proof. Keep the current app bootstrap unchanged until that evidence and a coordinated page migration are ready.
