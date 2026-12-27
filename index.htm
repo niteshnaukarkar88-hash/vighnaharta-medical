@@ -6433,9 +6433,12 @@ async function scanPhoto(){
    const result=await scanWithOcr(canvas,run.signal);
    if(user!==account)return;
    lowestConfidence=Math.min(lowestConfidence,result.confidence||0);
-   pageTexts.push('--- पान '+(index+1)+' ---\\n'+result.text);
+   pageTexts.push('--- पान '+(index+1)+' ---
+'+result.text);
   }
-  scanEl('scan-raw').value=pageTexts.join('\\n\\n');
+  scanEl('scan-raw').value=pageTexts.join('
+
+');
   scanExtract();
   const elapsed=((performance.now()-started)/1000).toFixed(1);
   scanDiagnostic(scanObjectUrls.length+' page(s) OCR completed in '+elapsed+' s');
@@ -6757,9 +6760,12 @@ $('vh-multi-ocr').onclick=async()=>{
     $('vh-multi-status').textContent='पान '+(i+1)+'/'+pages.length+' स्कॅन होत आहे...';
     const canvas=await rotatedImage(pages[i]);
     const result=await worker.recognize(canvas);
-    all.push('===== पान '+(i+1)+' =====\\n'+result.data.text);
+    all.push('===== पान '+(i+1)+' =====
+'+result.data.text);
    }
-   $('vh-multi-result').value=all.join('\\n\\n');
+   $('vh-multi-result').value=all.join('
+
+');
    $('vh-multi-status').textContent='OCR पूर्ण. कृपया सर्व मजकूर आणि बिल टोटल तपासा.';
   }finally{await worker.terminate()}
  }catch(e){$('vh-multi-status').textContent='OCR त्रुटी: '+e.message+' — इंटरनेट आणि Chrome तपासा.'}
