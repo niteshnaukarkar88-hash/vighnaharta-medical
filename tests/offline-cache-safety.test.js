@@ -16,7 +16,7 @@ test("Account switching does not blindly clear IndexedDB persistence", () => {
 test("Account transition unsubscribes old listeners before resetting session state", () => {
   const callback = source.indexOf("onAuthStateChanged(auth,async u=>");
   assert.notEqual(callback, -1, "auth state callback must exist");
-  const cleanup = source.indexOf("function resetDashboardForAuthChange(){");
+  const cleanup = source.indexOf("function resetDashboardForAuthChange({deactivateSession=true}={}){");
   assert.notEqual(cleanup, -1, "auth cleanup helper must exist");
   const section = source.slice(cleanup, cleanup + 12000);
   assert.match(section, /clearSubs\(\)/);
