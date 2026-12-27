@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 test("dashboard reset can clean UI without independently deactivating the session", async () => {
   const page = await readFile(new URL("../index.htm", import.meta.url), "utf8");
   const start = page.indexOf("function resetDashboardForAuthChange(");
-  const end = page.indexOf("function clearSubs()", start);
+  const end = page.indexOf("onAuthStateChanged(auth", start);
   assert.notEqual(start, -1, "dashboard reset function must exist");
   assert.ok(end > start, "dashboard reset function boundary must exist");
   const source = page.slice(start, end);
