@@ -25,6 +25,8 @@ on:
       - 'firestore.browser-test.rules'
       - 'firebase.json'
       - 'firebase.browser-test.json'
+      - 'firebase.account-switch-test.json'
+      - 'firestore.account-switch-test.rules'
       - 'package.json'
       - 'package-lock.json'
       - 'tests/**'
@@ -34,7 +36,8 @@ permissions:
   contents: read
 
 jobs:
-  firestore-rules:
+  unit-regression:
+    name: Unit and integration regression tests
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -43,13 +46,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
+          cache: npm
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Run BillScan OCR column parser regression tests
         run: npm run test:scan-parser
       - name: Run Staff ID login and app parity tests
@@ -82,32 +81,61 @@ jobs:
         run: npm run test:attendance-request-provisioning-guard
       - name: Run Owner session staff provisioning regression test
         run: npm run test:staff-provision-owner-session
+
+  firestore-rules:
+    name: Firestore Rules and Auth emulator tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
       - name: Run isolated Firestore Rules tests
         run: npm run test:rules
+
+  browser-cache:
+    name: Browser session and cache isolation tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
       - name: Install Chromium for browser test
-        if: always()
         run: npx playwright install --with-deps chromium
       - name: Run session manager browser integration test
-        if: always()
         run: npm run test:session-manager:browser
       - name: Run browser cache visibility probe (isolated)
-        if: always()
         run: npm run test:browser-cache:visibility
       - name: Run pending write account-switch probe (isolated)
-        if: always()
         run: npm run test:browser-cache:pending-write
       - name: Run separate Owner persistent / Staff memory cache isolation probe (isolated)
-        if: always()
         run: npm run test:browser-cache:isolation
       - name: Run same Firestore memory-cache account-switch probe (isolated)
-        if: always()
         run: npm run test:browser-cache:same-instance-memory
       - name: Run role-aware Owner-only cache account-switch probe (isolated)
-        if: always()
         run: npm run test:browser-cache:role-switch
       - name: Run role-aware separate Firebase app cache isolation probe (isolated)
-        if: always()
         run: npm run test:browser-cache:role-separated-apps
       - name: Run separate persistent cache and offline write isolation probe (isolated)
-        if: always()
         run: npm run test:browser-cache:persistent-offline-isolation
