@@ -109,3 +109,13 @@ Owner-provided Firebase Console screenshots were reviewed during this stage:
 - Before Staff bundle creation is wired into the live page, confirm whether the second Firebase Web App is intended for Staff, and obtain/verify the corresponding App Check provider setup. No secrets or API keys should be shared in screenshots.
 
 This is a documentation-only verification. It does not change app code, Firebase Console settings, deployed rules, production data, or backups.
+
+## Follow-up decision — reuse the registered Web App configuration for a named Staff runtime
+
+A read-only inspection of the current test-branch `index.htm` confirms that the Owner bootstrap uses the first registered Web App's Firebase config and initializes App Check with `ReCaptchaEnterpriseProvider`. The Staff bundle factory accepts a Firebase config and a distinct Firebase app name; it does not require a second Firebase Console Web App registration by itself.
+
+**Safe implementation direction:** create the separately named Staff Firebase app using the *same existing Firebase config / appId and the same verified App Check provider construction* as the current Owner app. This keeps both runtime instances associated with the already registered Web App identity while separating their named Firebase app, Auth instance, Firestore instance and persistence namespace. Do not substitute the second Console Web App's different appId unless a deliberate separate registration is chosen and configured.
+
+This resolves the earlier ambiguity: the second Web App shown in Console is not required for the planned named Staff runtime based on the current factory design. Keep it unregistered and unused for now. Before live-page wiring, test the exact Firebase JS SDK 11.10.0 behavior with two named app instances sharing the same Firebase options and App Check provider construction, including Owner/Staff Auth restoration, cache isolation, and token acquisition in the browser. Never copy or expose the provider key in documentation or chat.
+
+No code, Firebase Console settings, deployed rules, production data, or backups were changed by this decision.
