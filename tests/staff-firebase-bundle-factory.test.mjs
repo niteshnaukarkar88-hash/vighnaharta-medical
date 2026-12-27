@@ -9,10 +9,12 @@ function fixture(overrides = {}) {
   const staffAuth = { name: "staff-auth" };
   const staffDb = { name: "staff-db" };
   const appCheck = { name: "staff-app-check" };
+  const deletedApps = [];
   const adapters = {
     config: { projectId: "vighnaharta-medical" },
     ownerBundle: owner,
     initializeApp: (config, name) => { calls.push(["initializeApp", config, name]); return staffApp; },
+    deleteApp: app => { calls.push(["deleteApp", app]); deletedApps.push(app); return Promise.resolve(); },
     createAppCheckProvider: () => { calls.push(["provider"]); return { provider: true }; },
     initializeAppCheck: (app, options) => { calls.push(["appCheck", app, options]); return appCheck; },
     getAuth: app => { calls.push(["getAuth", app]); return staffAuth; },
@@ -21,7 +23,7 @@ function fixture(overrides = {}) {
     initializeFirestore: (app, options) => { calls.push(["firestore", app, options]); return staffDb; },
     ...overrides
   };
-  return { owner, calls, staffApp, staffAuth, staffDb, appCheck, adapters };
+  return { owner, calls, staffApp, staffAuth, staffDb, appCheck, deletedApps, adapters };
 }
 
 test("creates a distinct named Staff app, App Check, Auth and persistent Firestore cache", () => {
@@ -83,4 +85,37 @@ test("rejects invalid configuration and default app name", () => {
   const f = fixture();
   assert.throws(() => createStaffFirebaseBundleFactory({ ...f.adapters, appName: "[DEFAULT]" }), /distinct named Staff/);
   assert.throws(() => createStaffFirebaseBundleFactory({ ...f.adapters, config: null }), /config is required/);
+});
+
+test("deletes only the partial Staff app when App Check setup fails", () => {
+  const f = fixture({ initializeAppCheck: () => null });
+  const create = createStaffFirebaseBundleFactory(f.adapters);
+  assert.throws(() => create(), /STAFF_APP_CHECK_INITIALIZATION_FAILED/);
+  assert.deepEqual(f.deletedApps, [f.staffApp]);
+  assert.equal(f.deletedApps.includes(f.owner.app), false);
+});
+
+test("cleans up after a later Firestore initialization failure without deleting Owner", () => {
+  const f = fixture({ initializeFirestore: () => { throw new Error("firestore failed"); } });
+  const create = createStaffFirebaseBundleFactory(f.adapters);
+  assert.throws(() => create(), /firestore failed/);
+  assert.deepEqual(f.deletedApps, [f.staffApp]);
+  assert.deepEqual(f.owner, { app: { name: "[DEFAULT]" }, auth: { name: "owner-auth" }, db: { name: "owner-db" } });
+});
+
+test("allows retry after failed initialization cleanup", () => {
+  const f = fixture();
+  let attempts = 0;
+  f.adapters.initializeAppCheck = () => {
+    attempts += 1;
+    if (attempts === 1) return null;
+    return f.appCheck;
+  };
+  const create = createStaffFirebaseBundleFactory(f.adapters);
+  assert.throws(() => create(), /STAFF_APP_CHECK_INITIALIZATION_FAILED/);
+  assert.deepEqual(f.deletedApps, [f.staffApp]);
+  const bundle = create();
+  assert.equal(bundle.app, f.staffApp);
+  assert.equal(bundle.appCheck, f.appCheck);
+  assert.equal(attempts, 2);
 });
