@@ -98,3 +98,14 @@ This updates the emulator/browser evidence for Gates A and B. It does **not** pr
 
 **Current decision:** isolated cache/security gates A and B are now CI-passed; actual-page integration and Firebase Console App Check verification remain open. No production rollout or `main` change is authorized by this evidence.
 
+## Firebase Console cross-check — 2026-12-27
+
+Owner-provided Firebase Console screenshots were reviewed during this stage:
+- Project settings identify the project as `vighnaharta-medical`.
+- The first `Vighnaharta-Medical-Web` app has App Check registered with **Fraud Defense (formerly reCAPTCHA Enterprise)**.
+- The second Web App has a different App ID and was shown as **Register** / not registered in App Check.
+- The live `index.htm` on this branch initializes the first app's App ID and uses `ReCaptchaEnterpriseProvider`; the second app ID was not found in that file.
+- Therefore, the screenshots do not establish that the second app is the intended Staff app. Do not register it or change enforcement based only on its existence.
+- Before Staff bundle creation is wired into the live page, confirm whether the second Firebase Web App is intended for Staff, and obtain/verify the corresponding App Check provider setup. No secrets or API keys should be shared in screenshots.
+
+This is a documentation-only verification. It does not change app code, Firebase Console settings, deployed rules, production data, or backups.
