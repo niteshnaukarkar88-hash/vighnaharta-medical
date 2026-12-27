@@ -190,3 +190,43 @@ test("explicit login clears both conflicting persisted sessions before activatin
   assert.equal(f.runtime.getSnapshot().activeRole, "staff");
   assert.equal(f.activations.at(-1).bundle.db, f.staff.db);
 });
+
+
+test("Owner login remains available when Staff Firebase/App Check initialization fails", async () => {
+  const owner = { app: {}, auth: { name: "owner-auth" }, db: {} };
+  const listeners = new Map();
+  const events = [];
+  const runtime = createRoleAuthRuntime({
+    ownerBundle: owner,
+    createStaffBundle: () => { throw new Error("Staff App Check unavailable"); },
+    normalizeLogin: value => value,
+    onAuthStateChanged(auth, callback) {
+      listeners.set(auth, callback);
+      callback(null);
+      return () => listeners.delete(auth);
+    },
+    signInWithEmailAndPassword: async (auth, email) => {
+      events.push("signIn:" + auth.name);
+      const user = { uid: "owner-uid", email };
+      listeners.get(auth)?.(user);
+      return { user };
+    },
+    sendPasswordResetEmail: async () => {},
+    signOut: async auth => listeners.get(auth)?.(null),
+    onActivate: async context => events.push("activate:" + context.role),
+    onDeactivate: async () => {}
+  });
+  runtime.start();
+  await runtime.login("owner@example.com", "pw");
+  await tick();
+  assert.deepEqual(events, ["signIn:owner-auth", "activate:owner"]);
+  await assert.rejects(
+    runtime.login("staff-0123456789abcdef@staff.vighnaharta.invalid", "pw"),
+    /STAFF_AUTH_UNAVAILABLE/
+  );
+  await assert.rejects(
+    runtime.requestPasswordReset("staff-0123456789abcdef@staff.vighnaharta.invalid"),
+    /STAFF_AUTH_UNAVAILABLE/
+  );
+  assert.equal(runtime.getSnapshot().activeRole, "owner");
+});
