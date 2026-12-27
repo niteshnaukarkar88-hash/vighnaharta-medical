@@ -5,7 +5,7 @@
  * without a live project. The caller must pass the existing default Owner
  * bundle and must not call this factory until Staff App Check configuration
  * is ready. No sign-in/out, cache clearing, app deletion or pending-write
- * management is performed here.
+ * management is performed here. A partially initialized Staff app is deleted on failure.
  */
 export function createStaffFirebaseBundleFactory({
   config,
@@ -17,6 +17,7 @@ export function createStaffFirebaseBundleFactory({
   initializeFirestore,
   persistentLocalCache,
   persistentMultipleTabManager,
+  deleteApp,
   appName = "vighnaharta-staff-runtime"
 } = {}) {
   if (!config || typeof config !== "object") throw new TypeError("Firebase config is required");
@@ -25,7 +26,7 @@ export function createStaffFirebaseBundleFactory({
   }
   const required = {
     initializeApp, initializeAppCheck, createAppCheckProvider, getAuth,
-    initializeFirestore, persistentLocalCache, persistentMultipleTabManager
+    initializeFirestore, persistentLocalCache, persistentMultipleTabManager, deleteApp
   };
   for (const [name, fn] of Object.entries(required)) {
     if (typeof fn !== "function") throw new TypeError(name + " must be a function");
@@ -37,27 +38,35 @@ export function createStaffFirebaseBundleFactory({
   let bundle = null;
   return function createStaffBundle() {
     if (bundle) return bundle;
-    const app = initializeApp(config, appName);
-    if (!app || app === ownerBundle.app) {
-      throw new Error("STAFF_APP_NOT_ISOLATED: named Staff app must differ from Owner app");
+    let app = null;
+    try {
+      app = initializeApp(config, appName);
+      if (!app || app === ownerBundle.app) {
+        throw new Error("STAFF_APP_NOT_ISOLATED: named Staff app must differ from Owner app");
+      }
+      const provider = createAppCheckProvider();
+      if (!provider) throw new Error("STAFF_APP_CHECK_PROVIDER_MISSING");
+      const appCheck = initializeAppCheck(app, {
+        provider,
+        isTokenAutoRefreshEnabled: true
+      });
+      if (!appCheck) throw new Error("STAFF_APP_CHECK_INITIALIZATION_FAILED");
+      const auth = getAuth(app);
+      const db = initializeFirestore(app, {
+        localCache: persistentLocalCache({
+          tabManager: persistentMultipleTabManager()
+        })
+      });
+      if (!auth || !db || auth === ownerBundle.auth || db === ownerBundle.db) {
+        throw new Error("STAFF_FIREBASE_HANDLES_NOT_ISOLATED");
+      }
+      bundle = Object.freeze({ app, auth, db, appCheck });
+      return bundle;
+    } catch (error) {
+      if (app && app !== ownerBundle.app) {
+        try { deleteApp(app); } catch { /* Preserve the initialization error. */ }
+      }
+      throw error;
     }
-    const provider = createAppCheckProvider();
-    if (!provider) throw new Error("STAFF_APP_CHECK_PROVIDER_MISSING");
-    const appCheck = initializeAppCheck(app, {
-      provider,
-      isTokenAutoRefreshEnabled: true
-    });
-    if (!appCheck) throw new Error("STAFF_APP_CHECK_INITIALIZATION_FAILED");
-    const auth = getAuth(app);
-    const db = initializeFirestore(app, {
-      localCache: persistentLocalCache({
-        tabManager: persistentMultipleTabManager()
-      })
-    });
-    if (!auth || !db || auth === ownerBundle.auth || db === ownerBundle.db) {
-      throw new Error("STAFF_FIREBASE_HANDLES_NOT_ISOLATED");
-    }
-    bundle = Object.freeze({ app, auth, db, appCheck });
-    return bundle;
   };
 }
