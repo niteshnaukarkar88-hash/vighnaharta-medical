@@ -79,3 +79,22 @@ test("deactivation clears only the matching session and invokes host cleanup", a
   assert.equal(ended.length, 1);
   assert.equal(ended[0].reason, "role-selected");
 });
+
+test("fails closed when Staff server authorization read times out", async () => {
+  const sessionManager = createSessionManager();
+  const staff = { app: {}, auth: {}, db: {} };
+  const adapter = createRoleAuthHostAdapter({
+    sessionManager,
+    ownerUid: "owner-uid",
+    authorizationTimeoutMs: 10,
+    doc: (db, collection, uid) => ({ db, collection, uid }),
+    getDocFromServer: () => new Promise(() => {}),
+    onSessionStart: async () => {},
+    onSessionEnd: async () => {}
+  });
+  await assert.rejects(
+    adapter.onActivate(context("staff", { uid: "staff-uid" }, staff)),
+    /STAFF_AUTHORIZATION_TIMEOUT/
+  );
+  assert.equal(sessionManager.current(), null);
+});
