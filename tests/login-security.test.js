@@ -24,7 +24,7 @@ test("Existing staff session listens for authorization document changes in its o
   assert.match(source, /const staffRef=doc\(token\.db,'authorizedStaff',authenticatedUser\.uid\)/);
   assert.match(source, /subscribeForSession\(sessionManager,token/);
   assert.match(source, /sessionManager\.isCurrent\(token\)/);
-  assert.match(source, /onSnapshot\(staffRef,snap=>/);
+  assert.match(source, /\(onValue,onError\)=>onSnapshot\(staffRef,onValue,onError\)/);
   assert.match(source, /statusUnsub\);/);
   assert.match(source, /roleAuthIntegration\.logout\(\)/);
 });
