@@ -30,7 +30,8 @@
     "test:dashboard-host-lifecycle": "node --test tests/dashboard-host-lifecycle.test.mjs",
     "test:role-auth-dashboard-integration": "node --test tests/role-auth-dashboard-integration.test.mjs",
     "test:staff-provision-owner-session": "node --test tests/staff-provision-owner-session.test.mjs",
-    "test:dashboard-reset-session-ownership": "node --test tests/dashboard-reset-session-ownership.test.mjs"
+    "test:dashboard-reset-session-ownership": "node --test tests/dashboard-reset-session-ownership.test.mjs",
+    "test:billscan-transaction": "firebase emulators:exec --project vighnaharta-medical-rules-test --only firestore,auth \"node --test tests/billscan-transaction.test.js\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",
