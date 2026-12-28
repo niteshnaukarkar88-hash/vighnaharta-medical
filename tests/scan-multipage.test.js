@@ -32,7 +32,7 @@ test("BillScan clear revokes all page object URLs and clears selected pages", ()
 
 test("BillScan camera input requests the rear camera and gallery supports multiple pages", () => {
   assert.ok(html.includes('id="scan-camera" type="file" accept="image/*" capture="environment"'));
-  assert.match(html, /id="scan-photo" type="file" accept="image\\/\\*" multiple/);
+  assert.ok(html.includes('id="scan-photo" type="file" accept="image/*" multiple'));
   assert.ok(html.includes("for(const id of ['scan-photo','scan-camera'])"));
 });
 
