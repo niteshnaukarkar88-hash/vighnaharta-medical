@@ -100,6 +100,8 @@ jobs:
         run: npm install --no-audit --no-fund --no-package-lock
       - name: Run isolated Firestore Rules tests
         run: npm run test:rules
+      - name: Run BillScan transaction atomicity and role authorization tests
+        run: npm run test:billscan-transaction
 
   browser-cache:
     name: Browser session and cache isolation tests
