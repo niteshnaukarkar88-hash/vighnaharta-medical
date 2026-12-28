@@ -100,8 +100,11 @@ export function createRoleAuthRuntime({
       started = true;
     },
     login(identifier, password) {
-      if (!started) return Promise.reject(new Error("ROLE_AUTH_RUNTIME_NOT_STARTED"));
+      if (!started || stopping) return Promise.reject(new Error("ROLE_AUTH_RUNTIME_NOT_STARTED"));
       return enqueue(async () => {
+        // A login can be queued immediately before stop(). Re-check inside the
+        // serialized operation so it cannot authenticate after observers stop.
+        if (!started || stopping) throw new Error("ROLE_AUTH_RUNTIME_STOPPING");
         const target = router.getBundleForLogin(identifier);
         if (target.role === "staff" && staffInitializationError) {
           throw new Error("STAFF_AUTH_UNAVAILABLE: Staff sign-in is temporarily unavailable");
@@ -132,9 +135,14 @@ export function createRoleAuthRuntime({
       if (!started) return stopPromise;
       started = false;
       stopping = true;
-      stopPromise = Promise.resolve(observers.stop()).finally(() => {
-        stopping = false;
-      });
+      // Stop observers first, then wait behind any login already in flight.
+      // If that login completed while teardown began, sign its Auth instance
+      // out before allowing a later runtime start.
+      stopPromise = Promise.resolve(observers.stop())
+        .then(() => enqueue(() => authController.logout()))
+        .finally(() => {
+          stopping = false;
+        });
       return stopPromise;
     },
     getSnapshot() {
