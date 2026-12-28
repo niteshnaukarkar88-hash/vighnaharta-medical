@@ -29,3 +29,15 @@ test("BillScan OCR column parser preserves pipe-separated corrected values", () 
   assert.equal(cells[2], "2027-12");
   assert.equal(cells[3], "10");
 });
+
+test("BillScan production parser preserves blank pipe columns instead of shifting values", () => {
+  const source = fs.readFileSync(path.join(__dirname, "..", "index.htm"), "utf8");
+  assert.ok(source.includes("const pipeRow=line.includes('|');"));
+  assert.ok(source.includes("line.split('|').map(text=>"));
+  assert.ok(source.includes("pipeOffset+=text.length+1"));
+  assert.ok(source.includes(":[...line.matchAll(/\\S(?:.*?\\S)?(?=[ \\t]{2,}|$)/g)]"));
+  const row = "PARACETAMOL 500 MG | AB123 | 2027-12 | 10 | | | 25.00 | 30.00 | | 3004";
+  assert.deepEqual(row.split("|").map(cell => cell.trim()), [
+    "PARACETAMOL 500 MG", "AB123", "2027-12", "10", "", "", "25.00", "30.00", "", "3004"
+  ]);
+});
