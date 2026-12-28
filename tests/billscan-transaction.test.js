@@ -97,7 +97,7 @@ test("BillScan transaction rejects duplicate bill and does not create a second l
   await assertSucceeds(saveBillWithOptionalLedger(db, { id: "duplicate-1", kind: "purchase" }));
   await assert.rejects(
     saveBillWithOptionalLedger(db, { id: "duplicate-1", kind: "purchase" }),
-    /duplicate bill/
+    /आधीच सेव्ह/
   );
   assert.equal((await getDoc(doc(db, "scanBills/duplicate-1"))).exists(), true);
   assert.equal((await getDoc(doc(db, "stockistTransactions/duplicate-1"))).exists(), true);
