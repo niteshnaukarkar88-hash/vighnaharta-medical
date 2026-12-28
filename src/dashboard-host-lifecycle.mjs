@@ -13,10 +13,10 @@ export function createDashboardHostLifecycle({ clearSessionUi, startSessionUi } 
   let generation = 0;
   let pending = 0;
 
-  function enqueue(operation) {
+  function enqueue(operation, { cleanup = false } = {}) {
     pending += 1;
     const task = tail.then(async () => {
-      if (failure) throw new Error("DASHBOARD_HOST_LIFECYCLE_FAILED", { cause: failure });
+      if (failure && !cleanup) throw new Error("DASHBOARD_HOST_LIFECYCLE_FAILED", { cause: failure });
       return operation();
     });
     tail = task.then(
@@ -29,7 +29,9 @@ export function createDashboardHostLifecycle({ clearSessionUi, startSessionUi } 
   return Object.freeze({
     onSessionEnd(context) {
       generation += 1;
-      return enqueue(() => clearSessionUi({ ...context, generation }));
+      // Cleanup must remain available after a failed startup so partially exposed
+      // UI can be cleared. The failure still blocks every later activation.
+      return enqueue(() => clearSessionUi({ ...context, generation }), { cleanup: true });
     },
 
     onSessionStart(context) {
