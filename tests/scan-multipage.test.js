@@ -55,3 +55,16 @@ test("BillScan Cloud Save validates the current session before and during its tr
   assert.ok(handler.includes("if(!sessionManager.isCurrent(token)||user?.uid!==uid)"), "transaction must stop if account changes");
   assert.ok(handler.includes("runTransaction(token.db"), "BillScan save must use a Firestore transaction");
 });
+
+
+test("BillScan OCR is aborted immediately when the dashboard session is cleared", () => {
+  const start = html.indexOf("function clearDashboardSessionUi()");
+  const end = html.indexOf("roleAuthIntegration=createRoleAuthDashboardIntegration", start);
+  assert.ok(start >= 0 && end > start, "dashboard session cleanup must exist");
+  const cleanup = html.slice(start, end);
+  assert.ok(
+    cleanup.includes("scanRun?.abort(new Error('खाते बदलले किंवा लॉगआउट झाले.'))"),
+    "account switch/logout must abort an in-flight OCR run before clearing user state"
+  );
+  assert.ok(cleanup.indexOf("scanRun?.abort") < cleanup.indexOf("user=null"), "OCR cancellation must happen before clearing the current user");
+});
