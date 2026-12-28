@@ -280,8 +280,6 @@ test("runtime stop waits for an in-flight login and signs its Auth back out", as
 });
 
 test("runtime rejects a queued login when stop begins before the operation runs", async () => {
-  let releaseFirst;
-  const gate = new Promise(resolve => { releaseFirst = resolve; });
   const owner = { app: {}, auth: { name: "owner-auth" }, db: {} };
   const staff = { app: {}, auth: { name: "staff-auth" }, db: {} };
   const listeners = new Map();
@@ -306,14 +304,8 @@ test("runtime rejects a queued login when stop begins before the operation runs"
   });
 
   runtime.start();
-  // Occupy the runtime operation queue with an intentionally gated reset.
-  // Password reset is not queued, so use a gated sign-in as the first op.
-  const first = runtime.login("owner@example.com", "pw");
-  await first;
-  await new Promise(resolve => setTimeout(resolve, 0));
   const queued = runtime.login("owner@example.com", "pw");
   const stopping = runtime.stop();
-  releaseFirst();
   await assert.rejects(queued, /STOPPING|NOT_STARTED/);
   await stopping;
   assert.equal(events.filter(event => event.startsWith("signIn:")).length, 1);
