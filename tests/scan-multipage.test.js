@@ -28,3 +28,31 @@ test("BillScan clear revokes all page object URLs and clears selected pages", ()
   assert.ok(html.includes("scanObjectUrls=[];"));
   assert.ok(html.includes("scanFiles=[];"));
 });
+
+
+test("BillScan camera input requests the rear camera and gallery supports multiple pages", () => {
+  assert.match(html, /id="scan-camera" type="file" accept="image\\/\\*" capture="environment"/);
+  assert.match(html, /id="scan-photo" type="file" accept="image\\/\\*" multiple/);
+  assert.ok(html.includes("for(const id of ['scan-photo','scan-camera'])"));
+});
+
+test("BillScan OCR stops applying results when the signed-in account changes", () => {
+  const start = html.indexOf("async function scanPhoto()");
+  const end = html.indexOf("scanEl('scan-ocr').onclick=scanPhoto", start);
+  assert.ok(start >= 0 && end > start, "production scanPhoto handler must exist");
+  const handler = html.slice(start, end);
+  assert.ok(handler.includes("const account=user;"), "OCR must capture the initiating account");
+  assert.ok(handler.includes("if(user!==account)return;"), "OCR must stop after account changes");
+  assert.ok(handler.includes("const run=new AbortController()"), "OCR must support cancellation");
+  assert.ok(handler.includes("finally{"), "OCR must restore controls after completion or cancellation");
+});
+
+test("BillScan Cloud Save validates the current session before and during its transaction", () => {
+  const start = html.indexOf("scanEl('scan-save').onclick=async()=>");
+  const end = html.indexOf("scanEl('scan-clear').onclick", start);
+  assert.ok(start >= 0 && end > start, "production BillScan save handler must exist");
+  const handler = html.slice(start, end);
+  assert.ok(handler.includes("sessionManager.isCurrent(token)"), "save must validate the active session");
+  assert.ok(handler.includes("if(!sessionManager.isCurrent(token)||user?.uid!==uid)"), "transaction must stop if account changes");
+  assert.ok(handler.includes("runTransaction(token.db"), "BillScan save must use a Firestore transaction");
+});
