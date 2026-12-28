@@ -308,5 +308,5 @@ test("runtime rejects a queued login when stop begins before the operation runs"
   const stopping = runtime.stop();
   await assert.rejects(queued, /STOPPING|NOT_STARTED/);
   await stopping;
-  assert.equal(events.filter(event => event.startsWith("signIn:")).length, 1);
+  assert.equal(events.filter(event => event.startsWith("signIn:")).length, 0);
 });
