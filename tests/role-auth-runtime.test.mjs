@@ -230,3 +230,91 @@ test("Owner login remains available when Staff Firebase/App Check initialization
   );
   assert.equal(runtime.getSnapshot().activeRole, "owner");
 });
+
+
+test("runtime stop waits for an in-flight login and signs its Auth back out", async () => {
+  let releaseSignIn;
+  const signInGate = new Promise(resolve => { releaseSignIn = resolve; });
+  const owner = { app: {}, auth: { name: "owner-auth" }, db: {} };
+  const staff = { app: {}, auth: { name: "staff-auth" }, db: {} };
+  const listeners = new Map();
+  const events = [];
+  const runtime = createRoleAuthRuntime({
+    ownerBundle: owner,
+    createStaffBundle: () => staff,
+    normalizeLogin: value => value,
+    onAuthStateChanged(auth, callback) {
+      listeners.set(auth, callback);
+      callback(null);
+      return () => listeners.delete(auth);
+    },
+    signInWithEmailAndPassword: async auth => {
+      events.push("signIn-start:" + auth.name);
+      await signInGate;
+      events.push("signIn-finish:" + auth.name);
+      return { user: { uid: "owner-uid" } };
+    },
+    sendPasswordResetEmail: async () => {},
+    signOut: async auth => {
+      events.push("signOut:" + auth.name);
+    },
+    onActivate: async () => events.push("activate"),
+    onDeactivate: async () => events.push("deactivate")
+  });
+
+  runtime.start();
+  const login = runtime.login("owner@example.com", "pw");
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const stopping = runtime.stop();
+  releaseSignIn();
+  await login;
+  await stopping;
+
+  assert.deepEqual(events, [
+    "signIn-start:owner-auth",
+    "signIn-finish:owner-auth",
+    "signOut:owner-auth"
+  ]);
+  assert.equal(runtime.getSnapshot().activeAuth, null);
+  assert.equal(runtime.getSnapshot().activeRole, null);
+});
+
+test("runtime rejects a queued login when stop begins before the operation runs", async () => {
+  let releaseFirst;
+  const gate = new Promise(resolve => { releaseFirst = resolve; });
+  const owner = { app: {}, auth: { name: "owner-auth" }, db: {} };
+  const staff = { app: {}, auth: { name: "staff-auth" }, db: {} };
+  const listeners = new Map();
+  const events = [];
+  const runtime = createRoleAuthRuntime({
+    ownerBundle: owner,
+    createStaffBundle: () => staff,
+    normalizeLogin: value => value,
+    onAuthStateChanged(auth, callback) {
+      listeners.set(auth, callback);
+      callback(null);
+      return () => listeners.delete(auth);
+    },
+    signInWithEmailAndPassword: async auth => {
+      events.push("signIn:" + auth.name);
+      return { user: { uid: "owner-uid" } };
+    },
+    sendPasswordResetEmail: async () => {},
+    signOut: async auth => events.push("signOut:" + auth.name),
+    onActivate: async () => {},
+    onDeactivate: async () => {}
+  });
+
+  runtime.start();
+  // Occupy the runtime operation queue with an intentionally gated reset.
+  // Password reset is not queued, so use a gated sign-in as the first op.
+  const first = runtime.login("owner@example.com", "pw");
+  await first;
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const queued = runtime.login("owner@example.com", "pw");
+  const stopping = runtime.stop();
+  releaseFirst();
+  await assert.rejects(queued, /STOPPING|NOT_STARTED/);
+  await stopping;
+  assert.equal(events.filter(event => event.startsWith("signIn:")).length, 1);
+});
