@@ -6634,19 +6634,26 @@ roleAuthIntegration=createRoleAuthDashboardIntegration({
    sessionToken=token;user=authenticatedUser;owner=role==='owner';staffRole=resolvedStaffRole;
    ledgerStaff=staffRole==='ledgerStaff';
    if(!owner){
-    const staffRef=doc(bundle.db,'authorizedStaff',authenticatedUser.uid);
-    const statusUnsub=onSnapshot(staffRef,snap=>{
-     const status=snap.exists()?snap.data()?.status:null;
-     if(!snap.exists()||(status!=null&&status!=='active')){
-      localMessage('login-error','कर्मचारी खाते निलंबित किंवा बंद आहे. Owner शी संपर्क करा.');
-      roleAuthIntegration.logout().catch(()=>{});
-     }
-    },err=>{
-     if(err?.code==='permission-denied'){
-      localMessage('login-error','कर्मचारी प्रवेशाची परवानगी रद्द झाली आहे. पुन्हा लॉगिन करा.');
-      roleAuthIntegration.logout().catch(()=>{});
-     }
-    });
+    const staffRef=doc(token.db,'authorizedStaff',authenticatedUser.uid);
+    // Bind the access-status listener to this immutable session. Late snapshots
+    // and errors from a replaced Staff session must never affect the new account.
+    const statusUnsub=subscribeForSession(sessionManager,token,
+     (onValue,onError)=>onSnapshot(staffRef,onValue,onError),
+     snap=>{
+      if(!sessionManager.isCurrent(token)||user?.uid!==token.uid||owner)return;
+      const status=snap.exists()?snap.data()?.status:null;
+      if(!snap.exists()||(status!=null&&status!=='active')){
+       localMessage('login-error','कर्मचारी खाते निलंबित किंवा बंद आहे. Owner शी संपर्क करा.');
+       roleAuthIntegration.logout().catch(()=>{});
+      }
+     },
+     err=>{
+      if(!sessionManager.isCurrent(token)||user?.uid!==token.uid||owner)return;
+      if(err?.code==='permission-denied'){
+       localMessage('login-error','कर्मचारी प्रवेशाची परवानगी रद्द झाली आहे. पुन्हा लॉगिन करा.');
+       roleAuthIntegration.logout().catch(()=>{});
+      }
+     });
     unsubs.push(statusUnsub);
    }
    el('stock-server-backup').hidden=!owner;document.body.dataset.attendanceOnly=String(!owner);
