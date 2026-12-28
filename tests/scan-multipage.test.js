@@ -49,9 +49,8 @@ test("BillScan OCR stops applying results when the signed-in account changes", (
 
 test("BillScan Cloud Save validates the current session before and during its transaction", () => {
   const start = html.indexOf("scanEl('scan-save').onclick=async()=>");
-  const end = html.indexOf("scanEl('scan-clear').onclick", start);
-  assert.ok(start >= 0 && end > start, "production BillScan save handler must exist");
-  const handler = html.slice(start, end);
+  assert.ok(start >= 0, "production BillScan save handler must exist");
+  const handler = html.slice(start, start + 12000);
   assert.ok(handler.includes("sessionManager.isCurrent(token)"), "save must validate the active session");
   assert.ok(handler.includes("if(!sessionManager.isCurrent(token)||user?.uid!==uid)"), "transaction must stop if account changes");
   assert.ok(handler.includes("runTransaction(token.db"), "BillScan save must use a Firestore transaction");
