@@ -87,7 +87,10 @@ test("BillScan transaction is denied atomically when staff role cannot create le
 test("BillScan transaction rejects duplicate bill and does not create a second ledger entry", async () => {
   const db = ledgerDb();
   await assertSucceeds(saveBillWithOptionalLedger(db, { id: "duplicate-1", kind: "purchase" }));
-  await assertFails(saveBillWithOptionalLedger(db, { id: "duplicate-1", kind: "purchase" }));
+  await assert.rejects(
+    saveBillWithOptionalLedger(db, { id: "duplicate-1", kind: "purchase" }),
+    /duplicate bill/
+  );
   assert.equal((await getDoc(doc(db, "scanBills/duplicate-1"))).exists(), true);
   assert.equal((await getDoc(doc(db, "stockistTransactions/duplicate-1"))).exists(), true);
 });
