@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const html = fs.readFileSync(path.join(__dirname, "..", "index.htm"), "utf8");
+const billScanModule = fs.readFileSync(path.join(__dirname, "..", "src", "billscan-transaction.mjs"), "utf8");
 
 test("BillScan gallery accepts multiple images", () => {
   assert.match(html, /<input id="scan-photo" type="file" accept="image\/\*" multiple>/);
@@ -47,13 +48,15 @@ test("BillScan OCR stops applying results when the signed-in account changes", (
   assert.ok(handler.includes("finally{"), "OCR must restore controls after completion or cancellation");
 });
 
-test("BillScan Cloud Save validates the current session before and during its transaction", () => {
+test("BillScan Cloud Save delegates to the production transaction helper with session validation", () => {
   const start = html.indexOf("scanEl('scan-save').onclick=async()=>");
   assert.ok(start >= 0, "production BillScan save handler must exist");
   const handler = html.slice(start, start + 12000);
-  assert.ok(handler.includes("sessionManager.isCurrent(token)"), "save must validate the active session");
-  assert.ok(handler.includes("if(!sessionManager.isCurrent(token)||user?.uid!==uid)"), "transaction must stop if account changes");
-  assert.ok(handler.includes("runTransaction(token.db"), "BillScan save must use a Firestore transaction");
+  assert.ok(handler.includes("await saveBillScanTransaction("), "BillScan save must use the shared production transaction helper");
+  assert.ok(handler.includes("sessionManager") && handler.includes("ledgerCollection") && handler.includes("ledgerData"), "save handler must pass session and ledger context");
+  assert.ok(billScanModule.includes("await runTransaction(db"), "production helper must use a Firestore transaction");
+  assert.ok(billScanModule.includes("sessionManager?.isCurrent(token)"), "production helper must validate the session");
+  assert.ok(billScanModule.includes("token.uid !== getCurrentUserUid()"), "production helper must stop if the signed-in account changes");
 });
 
 
