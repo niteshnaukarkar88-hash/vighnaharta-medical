@@ -3,44 +3,52 @@ const path = require("node:path");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const source = fs.readFileSync(path.join(__dirname, "..", "index.htm"), "utf8");
+const root = path.join(__dirname, "..");
+const source = fs.readFileSync(path.join(root, "index.htm"), "utf8");
+const adapter = fs.readFileSync(path.join(root, "src/role-auth-host-adapter.mjs"), "utf8");
+const runtime = fs.readFileSync(path.join(root, "src/role-auth-runtime.mjs"), "utf8");
 
-test("Staff authorization is fetched from Firestore server, not cache", () => {
-  assert.match(source, /getDocFromServer\(doc\(db,'authorizedStaff',u\.uid\)\)/);
+test("Staff authorization is fetched from the active Staff Firestore bundle on the server", () => {
+  assert.match(adapter, /doc\(bundle\.db,\s*"authorizedStaff",\s*user\.uid\)/);
+  assert.match(adapter, /getDocFromServer\(staffRef\)/);
+  assert.doesNotMatch(adapter, /getDoc\(staffRef\)/);
 });
 
-test("Explicit non-active staff status is rejected during login", () => {
-  assert.match(source, /staffData\?\.status!=null&&staffData\.status!=='active'/);
+test("Explicit non-active staff status is rejected before dashboard activation", () => {
+  assert.match(adapter, /data\.status != null && data\.status !== "active"/);
+  assert.match(adapter, /onAccessDenied\(\{ role, uid: user\.uid, reason: "inactive" \}\)/);
+  assert.match(adapter, /throw new Error\("STAFF_ACCOUNT_INACTIVE"\)/);
 });
 
-test("Existing staff session listens for authorization document changes", () => {
+test("Existing staff session listens for authorization document changes in its own bundle", () => {
+  assert.match(source, /const staffRef=doc\(bundle\.db,'authorizedStaff',authenticatedUser\.uid\)/);
   assert.match(source, /onSnapshot\(staffRef,snap=>/);
   assert.match(source, /statusUnsub\);/);
-  assert.match(source, /कर्मचारी खाते निलंबित किंवा बंद आहे/);
+  assert.match(source, /roleAuthIntegration\.logout\(\)/);
 });
 
-test("Owner login path is kept separate from staff status checks", () => {
-  assert.match(source, /if\(owner\)\{staffRole='owner';ledgerStaff=false;\}/);
+test("Owner login path remains separate from staff authorization checks", () => {
+  assert.match(adapter, /let staffRole = "owner";[\s\S]*?if \(role === "staff"\)/);
+  assert.match(adapter, /if \(role === "staff"\) \{[\s\S]*?getDocFromServer\(staffRef\)/);
+  assert.match(source, /ownerBundle:\{app,auth,db\}/);
 });
 
-test("Account changes invalidate the old session and clear in-memory ledger state", () => {
-  assert.match(source, /onAuthStateChanged\(auth,async u=>\{const sessionGeneration=\+\+authSessionGeneration;try\{/);
-  assert.match(source, /onAuthStateChanged\(auth,async u=>\{const sessionGeneration=\+\+authSessionGeneration;try\{resetDashboardForAuthChange\(\);/);
-  assert.ok(source.includes("function resetDashboardForAuthChange({deactivateSession=true}={}){"));
-  assert.ok(source.includes("clearDashboardSessionUi();"));
-  assert.ok(source.includes("function clearDashboardSessionUi(){clearSubs();"));
+test("Dual Auth runtime routes restored and interactive sessions through role-specific bundles", () => {
+  assert.match(runtime, /ownerAuth: ownerBundle\.auth/);
+  assert.match(runtime, /staffAuth: staffBundle\.auth/);
+  assert.match(runtime, /const bundle = router\.getBundleForRole\(context\.role\)/);
+  assert.match(runtime, /onActivate\(\{ \.\.\.context, bundle \}\)/);
+  assert.match(source, /roleAuthIntegration\.start\(\)/);
+});
+
+test("Account transitions clear dashboard data through the serialized lifecycle", () => {
+  assert.match(source, /clearSessionUi:\(\)=>\{sessionToken=null;clearDashboardSessionUi\(\);\}/);
+  assert.match(source, /function clearDashboardSessionUi\(\)\{clearSubs\(\)/);
   assert.match(source, /cloudMain=\[\],cloudStock=\[\]/);
   assert.match(source, /user=null;owner=false;staffRole='none';ledgerStaff=false;/);
-  assert.match(source, /if\(sessionToken\)\{if\(deactivateSession\)sessionManager\.deactivate\(sessionToken\);sessionToken=null;\}/);
 });
 
 test("Attendance local-storage keys are namespaced by the signed-in UID", () => {
   assert.match(source, /\['vighnaharta-attendance-v1',\s*user\.uid,\s*kind/);
   assert.ok(source.includes("const prefix=['vighnaharta-attendance-v1',uid,''].join(':')"));
-});
-
-test("A delayed authorization response cannot overwrite a newer account session", () => {
-  assert.match(source, /let authSessionGeneration=0/);
-  assert.match(source, /onAuthStateChanged\(auth,async u=>\{const sessionGeneration=\+\+authSessionGeneration;/);
-  assert.match(source, /if\(sessionGeneration!==authSessionGeneration\|\|auth\.currentUser\?\.uid!==u\.uid\)return/);
 });
