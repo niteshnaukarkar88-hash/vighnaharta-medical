@@ -4446,7 +4446,7 @@ function openSelfAttendance(){
   return;
  }
  if(!shift)return;
- stopShiftRequest=onSnapshot(requestRef(uid,date,shift,token.db),{includeMetadataChanges:true},snapshot=>{
+ stopShiftRequest=subscribeForSession(sessionManager,token,(next,error)=>onSnapshot(requestRef(uid,date,shift,token.db),{includeMetadataChanges:true},next,error),snapshot=>{
   if(!sessionManager.isCurrent(token)||user?.uid!==uid||el('self-attendance-shift').value!==shift)return;
   const entry=snapshot.data();
   el('self-attendance-form').hidden=Boolean(entry);
@@ -5651,7 +5651,7 @@ function profitStockCollection(uid,sessionDb=db){return collection(sessionDb,'at
 function watchProfitStocks(){
  const token=sessionToken,uid=user?.uid;
  if(!token||!sessionManager.isCurrent(token)||token.uid!==uid||token.role!=='owner')return;
- unsubs.push(onSnapshot(profitStockCollection(uid,token.db),{includeMetadataChanges:true},snap=>{
+ unsubs.push(subscribeForSession(sessionManager,token,(next,error)=>onSnapshot(profitStockCollection(uid,token.db),{includeMetadataChanges:true},next,error),snap=>{
   if(!sessionManager.isCurrent(token)||user?.uid!==uid||!owner)return;
   profitStocks=new Map(snap.docs.map(row=>[row.id,row.data()]));
   profitMetadata=snap.metadata;profitStockError='';
