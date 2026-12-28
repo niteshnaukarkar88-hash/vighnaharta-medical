@@ -26,7 +26,9 @@ test("Staff status listener uses Staff bundle and role-aware logout", async () =
   const start = page.indexOf("startSessionUi:async");
   const end = page.indexOf("\n }\n});", start);
   const source = page.slice(start, end);
-  assert.match(source, /doc\(bundle\.db,'authorizedStaff',authenticatedUser\.uid\)/);
+  assert.match(source, /doc\(token\.db,'authorizedStaff',authenticatedUser\.uid\)/);
+  assert.match(source, /subscribeForSession\(sessionManager,token/);
+  assert.match(source, /sessionManager\.isCurrent\(token\)/);
   assert.match(source, /roleAuthIntegration\.logout\(\)/);
   assert.doesNotMatch(source, /signOut\(auth\)/);
 });
