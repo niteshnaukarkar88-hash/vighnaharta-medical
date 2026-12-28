@@ -98,3 +98,25 @@ test("fails closed when Staff server authorization read times out", async () => 
   );
   assert.equal(sessionManager.current(), null);
 });
+
+test("deactivates the newly created session when dashboard startup fails", async () => {
+  const ended = [];
+  const f = fixture({
+    onSessionStart: async () => { throw new Error("DASHBOARD_START_FAILED"); },
+    onSessionEnd: async event => ended.push(event)
+  });
+  const user = { uid: "owner-uid" };
+  const observerToken = { role: "owner", uid: user.uid, generation: 9 };
+
+  await assert.rejects(
+    f.adapter.onActivate({ ...context("owner", user, f.owner, 9), token: observerToken }),
+    /DASHBOARD_START_FAILED/
+  );
+  assert.equal(f.sessionManager.current(), null);
+
+  await f.adapter.onDeactivate(observerToken, "activation-failed");
+  assert.equal(f.sessionManager.current(), null);
+  assert.equal(ended.length, 1);
+  assert.equal(ended[0].reason, "activation-failed");
+  assert.equal(ended[0].token, null);
+});
