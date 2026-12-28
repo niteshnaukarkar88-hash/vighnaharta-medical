@@ -11,6 +11,7 @@ const {
 } = require("firebase/firestore");
 const fs = require("node:fs");
 const path = require("node:path");
+const { saveBillScanTransaction } = require("../src/billscan-transaction.mjs");
 
 const PROJECT_ID = "vighnaharta-medical-rules-test";
 let env;
@@ -37,21 +38,27 @@ const ledgerDb = () => env.authenticatedContext("ledger-1").firestore();
 const attendanceDb = () => env.authenticatedContext("attendance-1").firestore();
 
 async function saveBillWithOptionalLedger(db, { id, kind, linked = true, createdBy = "ledger-1" }) {
-  const billRef = doc(db, "scanBills", id);
-  return runTransaction(db, async (tx) => {
-    if ((await tx.get(billRef)).exists()) throw new Error("duplicate bill");
-    let ledgerRef = null;
-    let ledgerData = null;
-    if (linked) {
-      const collectionName = kind === "purchase" ? "stockistTransactions" : "transactions";
-      ledgerRef = doc(db, collectionName, id);
-      if ((await tx.get(ledgerRef)).exists()) throw new Error("duplicate linked ledger record");
-      ledgerData = kind === "purchase"
-        ? { date: "2026-12-25", name: "ABC Pharma", type: "purchase", note: "Scanned purchase", amount: 1250, createdBy, updatedBy: createdBy, updatedAt: serverTimestamp() }
-        : { date: "2026-12-25", type: kind === "sale" ? "income" : "income", note: kind === "sale" ? "Scanned sale" : "Scanned collection", mode: "Cash", amount: 1250, createdBy, updatedBy: createdBy, updatedAt: serverTimestamp() };
-    }
-    tx.set(billRef, { kind, date: "2026-12-25", invoice: id, party: "ABC Pharma", total: 1250, payment: "Cash", items: [], rawText: "", linkedLedger: linked, createdBy, updatedAt: serverTimestamp() });
-    if (ledgerRef) tx.set(ledgerRef, ledgerData);
+  const ledgerCollection = linked
+    ? (kind === "purchase" ? "stockistTransactions" : "transactions")
+    : null;
+  const ledgerData = linked
+    ? (kind === "purchase"
+      ? { date: "2026-12-25", name: "ABC Pharma", type: "purchase", note: "Scanned purchase", amount: 1250, createdBy, updatedBy: createdBy, updatedAt: serverTimestamp() }
+      : { date: "2026-12-25", type: "income", note: kind === "sale" ? "Scanned sale" : "Scanned collection", mode: "Cash", amount: 1250, createdBy, updatedBy: createdBy, updatedAt: serverTimestamp() })
+    : null;
+
+  return saveBillScanTransaction({
+    db,
+    runTransaction,
+    doc,
+    serverTimestamp,
+    sessionManager: { isCurrent: () => true },
+    token: { uid: createdBy },
+    getCurrentUserUid: () => createdBy,
+    billId: id,
+    billData: { kind, date: "2026-12-25", invoice: id, party: "ABC Pharma", total: 1250, payment: "Cash", items: [], rawText: "", linkedLedger: linked },
+    ledgerCollection,
+    ledgerData,
   });
 }
 
