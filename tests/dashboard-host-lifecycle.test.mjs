@@ -67,3 +67,16 @@ test("dashboard activation reports stale when session end is requested during st
   await ending;
   assert.deepEqual(events, ["start-begin", "start-end", "end:observer-replaced"]);
 });
+
+test("failed dashboard startup still permits best-effort UI cleanup", async () => {
+  const events = [];
+  const lifecycle = createDashboardHostLifecycle({
+    clearSessionUi: async ({ reason }) => { events.push("cleanup:" + reason); },
+    startSessionUi: async () => { events.push("start"); throw new Error("partial startup"); }
+  });
+  await assert.rejects(lifecycle.onSessionStart({ role: "staff" }), /partial startup/);
+  await lifecycle.onSessionEnd({ reason: "activation-failed" });
+  await assert.rejects(lifecycle.onSessionStart({ role: "owner" }), /DASHBOARD_HOST_LIFECYCLE_FAILED/);
+  assert.deepEqual(events, ["start", "cleanup:activation-failed"]);
+  assert.equal(lifecycle.getSnapshot().failed, true);
+});
