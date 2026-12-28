@@ -25,7 +25,7 @@ test("Role transition serializes teardown before starting the next dashboard ses
 });
 
 test("Dashboard teardown unsubscribes listeners and clears in-memory account data", () => {
-  assert.match(source, /function clearDashboardSessionUi\(\)\{clearSubs\(\)/);
+  assert.match(source, /function clearDashboardSessionUi\(\)\{scanRun\?\.abort\(new Error\('खाते बदलले किंवा लॉगआउट झाले\.'\)\);clearSubs\(\)/);
   assert.match(source, /resetAttendanceCloud\(\)/);
   assert.match(source, /cloudMain=\[\],cloudStock=\[\]/);
   assert.match(source, /user=null;owner=false;staffRole='none';ledgerStaff=false;/);
