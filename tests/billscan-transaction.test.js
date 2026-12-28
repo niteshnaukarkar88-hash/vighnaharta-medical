@@ -11,12 +11,13 @@ const {
 } = require("firebase/firestore");
 const fs = require("node:fs");
 const path = require("node:path");
-const { saveBillScanTransaction } = require("../src/billscan-transaction.mjs");
 
 const PROJECT_ID = "vighnaharta-medical-rules-test";
 let env;
+let saveBillScanTransaction;
 
 before(async () => {
+  ({ saveBillScanTransaction } = await import("../src/billscan-transaction.mjs"));
   env = await initializeTestEnvironment({
     projectId: PROJECT_ID,
     firestore: {
