@@ -75,8 +75,13 @@ test("BillScan sale and collection transactions create their linked ledger entri
 test("BillScan transaction is denied atomically when staff role cannot create ledger entry", async () => {
   const db = attendanceDb();
   await assertFails(saveBillWithOptionalLedger(db, { id: "denied-sale-1", kind: "sale", createdBy: "attendance-1" }));
-  assert.equal((await getDoc(doc(db, "scanBills/denied-sale-1"))).exists(), false);
-  assert.equal((await getDoc(doc(db, "transactions/denied-sale-1"))).exists(), false);
+  // Attendance-only staff cannot read ledger collections. Verify atomic rollback
+  // with the emulator's rules-disabled inspection context, not the denied client.
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const admin = ctx.firestore();
+    assert.equal((await getDoc(doc(admin, "scanBills/denied-sale-1"))).exists(), false);
+    assert.equal((await getDoc(doc(admin, "transactions/denied-sale-1"))).exists(), false);
+  });
 });
 
 test("BillScan transaction rejects duplicate bill and does not create a second ledger entry", async () => {
