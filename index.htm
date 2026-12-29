@@ -6621,7 +6621,7 @@ roleAuthIntegration=createRoleAuthDashboardIntegration({
  }),
  normalizeLogin:attendanceLoginEmail,
  signInWithEmailAndPassword,sendPasswordResetEmail,signOut,onAuthStateChanged,
- sessionManager,ownerUid,doc,getDocFromServer,
+ sessionManager,ownerUid:ownerUID,doc,getDocFromServer,
  clearSessionUi:()=>{sessionToken=null;clearDashboardSessionUi();},
  onAccessDenied:({reason})=>{
   localMessage('login-error',reason==='inactive'?'कर्मचारी खाते निलंबित किंवा बंद आहे. Owner शी संपर्क करा.':'या खात्याला प्रवेश परवानगी नाही.');
