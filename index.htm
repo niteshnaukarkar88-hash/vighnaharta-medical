@@ -3402,13 +3402,14 @@ window.setTimeout(()=>{const msg=document.getElementById('login-error');if(!wind
 </script><script type="module">
 import {initializeApp,deleteApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {createStaffFirebaseBundleFactory} from './src/staff-firebase-bundle-factory.mjs';
+import {connectBundleToFirebaseEmulators,resolveLocalFirebaseEmulatorMode} from './src/firebase-emulator-adapter.mjs';
 import {createRoleAuthDashboardIntegration} from './src/role-auth-dashboard-integration.mjs';
 import {createSessionManager} from './src/firebase-session-manager.mjs';
 import {saveBillScanTransaction} from './src/billscan-transaction.mjs';
 import {scanColumnRows} from './src/scan-column-parser.mjs';
 import {subscribeForSession} from './src/session-db-access.mjs';
-import {getAuth,initializeAuth,inMemoryPersistence,createUserWithEmailAndPassword,deleteUser,onAuthStateChanged,sendPasswordResetEmail,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,getDoc,getDocFromServer,getDocsFromServer,getDocsFromCache,serverTimestamp,runTransaction,query,where} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import {getAuth,initializeAuth,inMemoryPersistence,createUserWithEmailAndPassword,deleteUser,onAuthStateChanged,sendPasswordResetEmail,signInWithEmailAndPassword,signOut,connectAuthEmulator} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,getDoc,getDocFromServer,getDocsFromServer,getDocsFromCache,serverTimestamp,runTransaction,query,where,connectFirestoreEmulator} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const {t,locale} = window.ledgerLanguage;
 const localizedMessages = new Map();
 const localizedSnapshots = new Map();
@@ -3422,16 +3423,19 @@ function renderCloudIdentity() {
 const config={apiKey:'AIzaSyCjCVQcMGzmN-Cmld_di_Vz0q2tRu7VkwA',authDomain:'vighnaharta-medical.firebaseapp.com',projectId:'vighnaharta-medical',storageBucket:'vighnaharta-medical.firebasestorage.app',messagingSenderId:'879096407229',appId:'1:879096407229:web:6861bca7fb7b7dd43603d4',measurementId:'G-3ND0BFH2VK'};
 const ownerUID='daFV9pOYYqMs3C9APuPtGiOZvhD2';
 import {initializeAppCheck,ReCaptchaEnterpriseProvider} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app-check.js';
-
+const emulatorConfig=resolveLocalFirebaseEmulatorMode({search:location.search,hostname:location.hostname});
 const app=initializeApp(config);
-
-initializeAppCheck(app,{
+if(!emulatorConfig){
+ initializeAppCheck(app,{
   provider:new ReCaptchaEnterpriseProvider('6Lc1AzAuAAAAAHQveNObugHYSQZVQ6Lk5fPmxkVx'),
   isTokenAutoRefreshEnabled:true
-});
-
+ });
+}
 const auth=getAuth(app);const sessionManager=createSessionManager();let sessionToken=null;let db;
-try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){localMessage('login-error','ऑफलाइन स्टोरेज उपलब्ध नाही: ',e.message);throw e}
+try{
+ db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+ if(emulatorConfig)connectBundleToFirebaseEmulators({auth,db,connectAuthEmulator,connectFirestoreEmulator,...emulatorConfig});
+}catch(e){localMessage('login-error','Firebase कनेक्शन सुरू झाले नाही: ',e.message);throw e}
 const el=id=>document.getElementById(id);let owner=false,user=null,staffRole='none',ledgerStaff=false,unsubs=[],editMain=null,editStock=null;let cloudMain=[],cloudStock=[];let roleAuthIntegration=null;
 const safeError=e=>{const msg=e?.code||e?.message||String(e);alert(t('कारवाई पूर्ण झाली नाही: ')+msg)};
 el('cm-date').value=el('cs-date').value=new Date().toLocaleDateString('en-CA');
