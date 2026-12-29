@@ -24,6 +24,7 @@
     "test:role-session-router": "node --test tests/role-session-router.test.mjs",
     "test:role-auth-controller": "node --test tests/role-auth-controller.test.mjs",
     "test:staff-firebase-bundle": "node --test tests/staff-firebase-bundle-factory.test.mjs",
+    "test:firebase-emulator-adapter": "node --test tests/firebase-emulator-adapter.test.mjs",
     "test:role-auth-observers": "node --test tests/role-auth-observer-coordinator.test.mjs",
     "test:role-auth-runtime": "node --test tests/role-auth-runtime.test.mjs",
     "test:role-auth-host-adapter": "node --test tests/role-auth-host-adapter.test.mjs",
