@@ -18,6 +18,9 @@ export function createStaffFirebaseBundleFactory({
   persistentLocalCache,
   persistentMultipleTabManager,
   deleteApp,
+  emulatorConfig = null,
+  connectAuthEmulator,
+  connectFirestoreEmulator,
   appName = "vighnaharta-staff-runtime"
 } = {}) {
   if (!config || typeof config !== "object") throw new TypeError("Firebase config is required");
@@ -25,9 +28,19 @@ export function createStaffFirebaseBundleFactory({
     throw new TypeError("Existing Owner app, auth and db bundle is required");
   }
   const required = {
-    initializeApp, initializeAppCheck, createAppCheckProvider, getAuth,
-    initializeFirestore, persistentLocalCache, persistentMultipleTabManager, deleteApp
+    initializeApp, getAuth, initializeFirestore,
+    persistentLocalCache, persistentMultipleTabManager, deleteApp
   };
+  if (emulatorConfig) {
+    required.connectAuthEmulator = connectAuthEmulator;
+    required.connectFirestoreEmulator = connectFirestoreEmulator;
+    if (emulatorConfig.host !== "127.0.0.1" && emulatorConfig.host !== "localhost") {
+      throw new Error("FIREBASE_EMULATOR_HOST_MUST_BE_LOCAL");
+    }
+  } else {
+    required.initializeAppCheck = initializeAppCheck;
+    required.createAppCheckProvider = createAppCheckProvider;
+  }
   for (const [name, fn] of Object.entries(required)) {
     if (typeof fn !== "function") throw new TypeError(name + " must be a function");
   }
@@ -44,19 +57,26 @@ export function createStaffFirebaseBundleFactory({
       if (!app || app === ownerBundle.app) {
         throw new Error("STAFF_APP_NOT_ISOLATED: named Staff app must differ from Owner app");
       }
-      const provider = createAppCheckProvider();
-      if (!provider) throw new Error("STAFF_APP_CHECK_PROVIDER_MISSING");
-      const appCheck = initializeAppCheck(app, {
-        provider,
-        isTokenAutoRefreshEnabled: true
-      });
-      if (!appCheck) throw new Error("STAFF_APP_CHECK_INITIALIZATION_FAILED");
+      let appCheck = null;
+      if (!emulatorConfig) {
+        const provider = createAppCheckProvider();
+        if (!provider) throw new Error("STAFF_APP_CHECK_PROVIDER_MISSING");
+        appCheck = initializeAppCheck(app, {
+          provider,
+          isTokenAutoRefreshEnabled: true
+        });
+        if (!appCheck) throw new Error("STAFF_APP_CHECK_INITIALIZATION_FAILED");
+      }
       const auth = getAuth(app);
       const db = initializeFirestore(app, {
         localCache: persistentLocalCache({
           tabManager: persistentMultipleTabManager()
         })
       });
+      if (emulatorConfig) {
+        connectAuthEmulator(auth, `http://${emulatorConfig.host}:${emulatorConfig.authPort}`, { disableWarnings: true });
+        connectFirestoreEmulator(db, emulatorConfig.host, emulatorConfig.firestorePort);
+      }
       if (!auth || !db || auth === ownerBundle.auth || db === ownerBundle.db) {
         throw new Error("STAFF_FIREBASE_HANDLES_NOT_ISOLATED");
       }
