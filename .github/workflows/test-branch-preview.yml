@@ -1,0 +1,42 @@
+name: Test Branch Preview Bundle
+
+on:
+  push:
+    branches:
+      - role-based-staff-access
+    paths:
+      - 'index.htm'
+      - 'posthog-monitoring.js'
+      - '.github/workflows/test-branch-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview-bundle:
+    name: Package isolated test-branch preview
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout test branch
+        uses: actions/checkout@v4
+      - name: Assemble preview files
+        run: |
+          mkdir -p preview
+          cp index.htm preview/
+          cp posthog-monitoring.js preview/
+          cat > preview/README.txt <<'EOF'
+          Vighnaharta Medical - Test Branch Preview Bundle
+
+          Source branch: role-based-staff-access
+          This is a static source bundle, not a public deployment.
+          Open index.htm only in a suitable local test environment.
+          Do not use production credentials or production customer data.
+          EOF
+      - name: Upload preview bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: vighnaharta-test-branch-preview
+          path: preview/
+          if-no-files-found: error
+          retention-days: 14
