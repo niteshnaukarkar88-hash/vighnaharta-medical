@@ -51,7 +51,7 @@ export function scanColumnRows(raw,purchase,scanDateParts){
   }
   const qty=scanReadAmount(values.qty);
   const hsn=/^\d{4,8}$/.test(values.hsn||'')?values.hsn:'';
-  const expiry=scanReadExpiry(values.expiry);
+  const expiry=scanReadExpiry(values.expiry,scanDateParts);
   const batch=/^[\w-]+(?: [\w-]+)?$/.test(values.batch||'')?values.batch:'';
   if((qty&&+qty<=0)||(!qty&&!(batch&&expiry))||!/^[A-Z0-9][^|]*[A-Z]/i.test(values.name||'')||!(hsn||expiry))continue;
   const amountOrPercent=value=>{
