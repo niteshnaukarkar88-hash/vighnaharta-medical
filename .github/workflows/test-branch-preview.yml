@@ -50,8 +50,11 @@ jobs:
           )
           if appcheck_n != 1:
               raise SystemExit("Expected App Check provider was not found exactly once; refusing to package.")
-          if "vighnaharta-medical.firebaseapp.com" in s or "projectId:'vighnaharta-medical'" in s:
-              raise SystemExit("Production Firebase configuration remains in preview bundle.")
+          if ("vighnaharta-medical.firebaseapp.com" in s
+              or "projectId:'vighnaharta-medical'" in s
+              or "6Lc1AzAuAAAAAHQveNObugHYSQZVQ6Lk5fPmxkVx" in s
+              or "AIzaSy" in s):
+              raise SystemExit("Production Firebase or App Check key remains in preview bundle.")
           p.write_text(s)
           PY
           cat > preview/README.txt <<'EOF'
@@ -67,7 +70,7 @@ jobs:
           EOF
       - name: Verify production Firebase configuration is absent
         run: |
-          ! grep -R -E "vighnaharta-medical\\.firebaseapp\\.com|projectId:'vighnaharta-medical'|AIzaSy" preview/
+          ! grep -R -E "vighnaharta-medical\\.firebaseapp\\.com|projectId:'vighnaharta-medical'|AIzaSy|6Lc1AzAuAAAAAHQveNObugHYSQZVQ6Lk5fPmxkVx" preview/
       - name: Upload sanitized preview bundle
         uses: actions/upload-artifact@v4
         with:
