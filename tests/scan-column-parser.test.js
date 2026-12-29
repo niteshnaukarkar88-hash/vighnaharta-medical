@@ -10,14 +10,15 @@ test("production BillScan parser preserves blank pipe columns without shifting M
 
   const rows = scanColumnRows(raw, true, () => "");
   assert.equal(rows.length, 1);
-  assert.equal(rows[0][0], "PARACETAMOL 500 MG");
-  assert.equal(rows[0][1], "AB123");
-  assert.equal(rows[0][2], "2027-12");
-  assert.equal(rows[0][3], "10");
-  assert.equal(rows[0][5], "");
-  assert.equal(rows[0][6], "");
-  assert.equal(rows[0][7], "30.00");
-  assert.equal(rows[0][9], "3004");
+  const fields = rows[0].split(" | ");
+  assert.equal(fields[0], "PARACETAMOL 500 MG");
+  assert.equal(fields[1], "AB123");
+  assert.equal(fields[2], "2027-12");
+  assert.equal(fields[3], "10");
+  assert.equal(fields[5], "");
+  assert.equal(fields[6], "");
+  assert.equal(fields[7], "30.00");
+  assert.equal(fields[9], "3004");
 });
 
 test("production BillScan parser retains medicine names containing spaces in aligned OCR", async () => {
@@ -29,11 +30,12 @@ test("production BillScan parser retains medicine names containing spaces in ali
 
   const rows = scanColumnRows(raw, true, () => "");
   assert.equal(rows.length, 1);
-  assert.equal(rows[0][0], "PARACETAMOL 500 MG");
-  assert.equal(rows[0][1], "AB123");
-  assert.equal(rows[0][2], "2027-12");
-  assert.equal(rows[0][3], "10");
-  assert.equal(rows[0][6], "25.00");
-  assert.equal(rows[0][7], "30.00");
-  assert.equal(rows[0][9], "3004");
+  const fields = rows[0].split(" | ");
+  assert.equal(fields[0], "PARACETAMOL 500 MG");
+  assert.equal(fields[1], "AB123");
+  assert.equal(fields[2], "2027-12");
+  assert.equal(fields[3], "10");
+  assert.equal(fields[6], "25.00");
+  assert.equal(fields[7], "30.00");
+  assert.equal(fields[9], "3004");
 });
