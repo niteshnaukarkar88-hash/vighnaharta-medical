@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.webkit.ValueCallback;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -11,9 +12,16 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.CookieManager;
 
+import androidx.core.content.FileProvider;
+
+import java.io.File;
+import java.io.IOException;
+
 public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> pendingFileChooser;
+    private Uri pendingCameraUri;
+    private File pendingCameraFile;
     private static final int FILE_CHOOSER_REQUEST = 4107;
     private static final String URL = "https://niteshnaukarkar88-hash.github.io/vighnaharta-medical/index.htm";
 
@@ -24,18 +32,26 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
-                if (pendingFileChooser != null) pendingFileChooser.onReceiveValue(null);
+                finishPendingChooser(null);
                 pendingFileChooser = callback;
-                Intent picker = new Intent(Intent.ACTION_GET_CONTENT);
-                picker.addCategory(Intent.CATEGORY_OPENABLE);
-                picker.setType("image/*");
-                picker.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+
+                Intent gallery = new Intent(Intent.ACTION_GET_CONTENT);
+                gallery.addCategory(Intent.CATEGORY_OPENABLE);
+                gallery.setType("image/*");
+                gallery.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+
                 try {
-                    startActivityForResult(Intent.createChooser(picker, "बिलाचा फोटो निवडा"), FILE_CHOOSER_REQUEST);
+                    Intent chooser = Intent.createChooser(gallery, "बिलाचा फोटो निवडा");
+                    if (params != null && params.isCaptureEnabled()) {
+                        Intent camera = createCameraIntent();
+                        if (camera != null) {
+                            chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{camera});
+                        }
+                    }
+                    startActivityForResult(chooser, FILE_CHOOSER_REQUEST);
                     return true;
                 } catch (Exception error) {
-                    pendingFileChooser = null;
-                    callback.onReceiveValue(null);
+                    finishPendingChooser(null);
                     return false;
                 }
             }
@@ -48,19 +64,52 @@ public class MainActivity extends Activity {
         web.loadUrl(URL);
     }
 
+    private Intent createCameraIntent() throws IOException {
+        Intent camera = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+        if (camera.resolveActivity(getPackageManager()) == null) return null;
+
+        File directory = new File(getCacheDir(), "camera");
+        if (!directory.exists() && !directory.mkdirs()) return null;
+        pendingCameraFile = File.createTempFile("bill_scan_", ".jpg", directory);
+        pendingCameraUri = FileProvider.getUriForFile(
+            this, getPackageName() + ".fileprovider", pendingCameraFile
+        );
+        camera.putExtra(MediaStore.EXTRA_OUTPUT, pendingCameraUri);
+        camera.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        return camera;
+    }
+
+    private void finishPendingChooser(Uri[] results) {
+        if (pendingFileChooser != null) {
+            pendingFileChooser.onReceiveValue(results);
+            pendingFileChooser = null;
+        }
+        if (results == null && pendingCameraFile != null && !pendingCameraFile.exists()) {
+            pendingCameraFile = null;
+            pendingCameraUri = null;
+        }
+    }
+
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode != FILE_CHOOSER_REQUEST || pendingFileChooser == null) return;
+
         Uri[] results = null;
-        if (resultCode == RESULT_OK && data != null) {
-            if (data.getClipData() != null) {
+        if (resultCode == RESULT_OK) {
+            if (data != null && data.getClipData() != null) {
                 int count = data.getClipData().getItemCount();
                 results = new Uri[count];
                 for (int i = 0; i < count; i++) results[i] = data.getClipData().getItemAt(i).getUri();
-            } else if (data.getData() != null) results = new Uri[]{data.getData()};
+            } else if (data != null && data.getData() != null) {
+                results = new Uri[]{data.getData()};
+            } else if (pendingCameraFile != null && pendingCameraFile.isFile() && pendingCameraFile.length() > 0) {
+                results = new Uri[]{pendingCameraUri};
+            }
         }
-        pendingFileChooser.onReceiveValue(results);
-        pendingFileChooser = null;
+
+        finishPendingChooser(results);
+        pendingCameraFile = null;
+        pendingCameraUri = null;
     }
 
     @Override public void onBackPressed() {
@@ -68,10 +117,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
-        if (pendingFileChooser != null) {
-            pendingFileChooser.onReceiveValue(null);
-            pendingFileChooser = null;
-        }
+        finishPendingChooser(null);
         if (web != null) {
             web.destroy();
             web = null;
