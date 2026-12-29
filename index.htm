@@ -6557,7 +6557,7 @@ roleAuthIntegration=createRoleAuthDashboardIntegration({
  createStaffBundle:createStaffFirebaseBundleFactory({
   config,ownerBundle:{app,auth,db},initializeApp,initializeAppCheck,
   createAppCheckProvider:()=>new ReCaptchaEnterpriseProvider('6Lc1AzAuAAAAAHQveNObugHYSQZVQ6Lk5fPmxkVx'),
-  getAuth,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,deleteApp
+  getAuth,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,deleteApp,emulatorConfig,connectAuthEmulator,connectFirestoreEmulator
  }),
  normalizeLogin:attendanceLoginEmail,
  signInWithEmailAndPassword,sendPasswordResetEmail,signOut,onAuthStateChanged,
