@@ -84,7 +84,8 @@ public class MainActivity extends Activity {
             pendingFileChooser.onReceiveValue(results);
             pendingFileChooser = null;
         }
-        if (results == null && pendingCameraFile != null && !pendingCameraFile.exists()) {
+        if (results == null && pendingCameraFile != null) {
+            if (pendingCameraFile.exists()) pendingCameraFile.delete();
             pendingCameraFile = null;
             pendingCameraUri = null;
         }
