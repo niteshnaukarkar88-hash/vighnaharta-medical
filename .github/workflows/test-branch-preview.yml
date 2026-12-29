@@ -15,28 +15,63 @@ permissions:
 
 jobs:
   preview-bundle:
-    name: Package isolated test-branch preview
+    name: Package sanitized test-branch source preview
     runs-on: ubuntu-latest
     steps:
       - name: Checkout test branch
         uses: actions/checkout@v4
-      - name: Assemble preview files
+      - name: Assemble and sanitize preview files
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p preview
           cp index.htm preview/
           cp posthog-monitoring.js preview/
+          # Replace live Firebase project identifiers and public client keys in the copy only.
+          # This makes the artifact non-operational until a dedicated emulator adapter is added.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("preview/index.htm")
+          s = p.read_text()
+          s, n = re.subn(
+              r"const config=\{apiKey:'[^']*',authDomain:'[^']*',projectId:'[^']*',storageBucket:'[^']*',messagingSenderId:'[^']*',appId:'[^']*',measurementId:'[^']*'\};",
+              "const config={apiKey:'emulator-only-placeholder',authDomain:'localhost',projectId:'vighnaharta-preview-disabled',storageBucket:'vighnaharta-preview-disabled.invalid',messagingSenderId:'0',appId:'1:0:web:preview-only',measurementId:'G-PREVIEWONLY'};",
+              s,
+              count=1,
+          )
+          if n != 1:
+              raise SystemExit("Expected Firebase config was not found exactly once; refusing to package.")
+          s, appcheck_n = re.subn(
+              r"new ReCaptchaEnterpriseProvider\('[^']*'\)",
+              "new ReCaptchaEnterpriseProvider('preview-placeholder-not-a-valid-site-key')",
+              s,
+              count=1,
+          )
+          if appcheck_n != 1:
+              raise SystemExit("Expected App Check provider was not found exactly once; refusing to package.")
+          if "vighnaharta-medical.firebaseapp.com" in s or "projectId:'vighnaharta-medical'" in s:
+              raise SystemExit("Production Firebase configuration remains in preview bundle.")
+          p.write_text(s)
+          PY
           cat > preview/README.txt <<'EOF'
-          Vighnaharta Medical - Test Branch Preview Bundle
+          Vighnaharta Medical - Sanitized Test-Branch Source Preview
 
           Source branch: role-based-staff-access
-          This is a static source bundle, not a public deployment.
-          Open index.htm only in a suitable local test environment.
-          Do not use production credentials or production customer data.
+          This artifact is intentionally NON-FUNCTIONAL source-review material.
+          Firebase project identifiers, client config and App Check site key are placeholders.
+          It is NOT connected to Firebase Emulator and must not be treated as a runnable app.
+          No production customer data or production Firebase writes should be used.
+          Next required engineering step: implement and verify an explicit emulator adapter
+          for Owner and Staff before enabling interactive BillScan Save testing.
           EOF
-      - name: Upload preview bundle
+      - name: Verify production Firebase configuration is absent
+        run: |
+          ! grep -R -E "vighnaharta-medical\\.firebaseapp\\.com|projectId:'vighnaharta-medical'|AIzaSy" preview/
+      - name: Upload sanitized preview bundle
         uses: actions/upload-artifact@v4
         with:
-          name: vighnaharta-test-branch-preview
+          name: vighnaharta-test-branch-preview-sanitized
           path: preview/
           if-no-files-found: error
           retention-days: 14
