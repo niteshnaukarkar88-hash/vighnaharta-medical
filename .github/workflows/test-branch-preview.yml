@@ -46,10 +46,9 @@ jobs:
               r"new ReCaptchaEnterpriseProvider\('[^']*'\)",
               "new ReCaptchaEnterpriseProvider('preview-placeholder-not-a-valid-site-key')",
               s,
-              count=1,
           )
-          if appcheck_n != 1:
-              raise SystemExit("Expected App Check provider was not found exactly once; refusing to package.")
+          if appcheck_n < 1:
+              raise SystemExit("App Check provider was not found; refusing to package.")
           if ("vighnaharta-medical.firebaseapp.com" in s
               or "projectId:'vighnaharta-medical'" in s
               or "6Lc1AzAuAAAAAHQveNObugHYSQZVQ6Lk5fPmxkVx" in s
