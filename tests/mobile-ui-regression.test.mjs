@@ -29,6 +29,6 @@ test('mobile dashboard adds its own clearance above the fixed bottom dock', () =
   const end = html.indexOf('</style>', start);
   assert.notEqual(end, -1, 'mobile dashboard dock-clearance style block closes');
   const block = html.slice(start, end);
-  assert.match(block, /#dashboard-panel\\.reference-dashboard/);
+  assert.ok(block.includes('#dashboard-panel.reference-dashboard'), 'dashboard clearance selector exists');
   assert.ok(block.includes('padding-bottom:calc(88px + env(safe-area-inset-bottom))'));
 });
