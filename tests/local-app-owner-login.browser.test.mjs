@@ -41,10 +41,18 @@ test("real app Owner login uses only the local Auth and Firestore emulators",{ti
   browser=await chromium.launch({headless:true,timeout:20000});
   const page=await browser.newPage();
   const pageErrors=[];
+  const consoleErrors=[];
+  const failedRequests=[];
   page.on("pageerror",error=>pageErrors.push(error.message));
+  page.on("console",message=>{if(message.type()==="error")consoleErrors.push(message.text());});
+  page.on("requestfailed",request=>failedRequests.push({url:request.url(),error:request.failure()?.errorText}));
   const base="http://127.0.0.1:"+server.address().port;
   await page.goto(base+"/index.htm?firebaseEmulator=1&emulatorOwnerUid="+encodeURIComponent(account.localId),{waitUntil:"domcontentloaded",timeout:30000});
-  await page.waitForFunction(()=>window.medicalAppReady===true,{timeout:30000});
+  try {
+   await page.waitForFunction(()=>window.medicalAppReady===true,{timeout:30000});
+  } catch(error) {
+   throw new Error("App startup did not reach medicalAppReady. pageErrors="+JSON.stringify(pageErrors)+" consoleErrors="+JSON.stringify(consoleErrors)+" failedRequests="+JSON.stringify(failedRequests));
+  }
   await page.locator("#login-email").fill(email);
   await page.locator("#login-password").fill(password);
   await page.locator("#login-btn").click();
@@ -55,6 +63,8 @@ test("real app Owner login uses only the local Auth and Firestore emulators",{ti
   assert.equal((await page.locator("#cloud-identity").innerText()).includes(email),true);
   assert.equal(await page.locator("#login-panel").evaluate(el=>el.classList.contains("hidden")),true);
   assert.deepEqual(pageErrors,[],"App raised browser errors: "+pageErrors.join(" | "));
+  assert.deepEqual(consoleErrors,[],"Browser console errors: "+consoleErrors.join(" | "));
+  assert.deepEqual(failedRequests,[],"Browser requests failed: "+JSON.stringify(failedRequests));
  }finally{
   if(browser)await browser.close();
   await new Promise(resolve=>server.close(resolve));
