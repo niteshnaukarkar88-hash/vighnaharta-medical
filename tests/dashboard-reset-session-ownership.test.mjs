@@ -32,3 +32,20 @@ test("Staff status listener uses Staff bundle and role-aware logout", async () =
   assert.match(source, /roleAuthIntegration\.logout\(\)/);
   assert.doesNotMatch(source, /signOut\(auth\)/);
 });
+
+
+test("Quantity Stock listener is Owner-only and BillScan summary uses authoritative stock records", async () => {
+  const page = await readFile(new URL("../index.htm", import.meta.url), "utf8");
+  const start = page.indexOf("startSessionUi:async");
+  const end = page.indexOf("\\n }\\n});", start);
+  const source = page.slice(start, end);
+  assert.match(source, /if\\(owner\\)\\{[\\s\\S]*?scanWatch\\(\\{includeStock:true\\}\\)/);
+  assert.match(source, /else if\\(ledgerStaff\\)\\{[\\s\\S]*?scanWatch\\(\\)/);
+  assert.doesNotMatch(source, /else if\\(ledgerStaff\\)\\{[\\s\\S]*?scanWatch\\(\\{includeStock:true\\}\\)/);
+  const renderStart = page.indexOf("function scanRender()");
+  const renderEnd = page.indexOf("\\nfunction scanWatch", renderStart);
+  const render = page.slice(renderStart, renderEnd);
+  assert.match(render, /owner\\?\\(medicineStockRows\\.length/);
+  assert.match(render, /medicineStockRows\\.map/);
+  assert.doesNotMatch(render, /for\\(const b of scanBills\\)[\\s\\S]*?summary\\.set/);
+});
