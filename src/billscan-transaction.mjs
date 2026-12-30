@@ -19,6 +19,29 @@ export async function saveBillScanTransaction({
   };
 
   assertCurrent();
+  if (!Array.isArray(stockMovements)) throw new Error('Stock movement डेटा चुकीचा आहे');
+  if (stockMovements.length) {
+    const kind = billData?.kind;
+    if (kind !== 'purchase' && kind !== 'sale') throw new Error('या बिल प्रकारासाठी Stock बदल अनुमत नाही');
+    const seenMedicineKeys = new Set();
+    const seenMovementIds = new Set();
+    for (const movement of stockMovements) {
+      const expectedDelta = kind === 'purchase' ? 1 : -1;
+      if (!movement || typeof movement.medicineKey !== 'string' || !movement.medicineKey ||
+          typeof movement.movementId !== 'string' || !movement.movementId ||
+          !Number.isSafeInteger(movement.units) || movement.units <= 0 ||
+          !Number.isSafeInteger(movement.delta) || movement.delta !== expectedDelta * movement.units ||
+          movement.sourceBillId !== billId ||
+          movement.sourceType !== (kind === 'purchase' ? 'billscan-purchase' : 'billscan-sale')) {
+        throw new Error('Stock movement तपशील बिलाशी जुळत नाहीत');
+      }
+      if (seenMedicineKeys.has(movement.medicineKey) || seenMovementIds.has(movement.movementId)) {
+        throw new Error('एकाच बिलात Medicine Stock नोंद पुन्हा आली आहे');
+      }
+      seenMedicineKeys.add(movement.medicineKey);
+      seenMovementIds.add(movement.movementId);
+    }
+  }
   const billRef = doc(db, 'scanBills', billId);
 
   await runTransaction(db, async (tx) => {
