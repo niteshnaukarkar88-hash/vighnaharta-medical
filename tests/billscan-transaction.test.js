@@ -102,3 +102,74 @@ test("BillScan transaction rejects duplicate bill and does not create a second l
   assert.equal((await getDoc(doc(db, "scanBills/duplicate-1"))).exists(), true);
   assert.equal((await getDoc(doc(db, "stockistTransactions/duplicate-1"))).exists(), true);
 });
+
+
+test("Owner BillScan purchase atomically adds quantity-only stock and a movement record", async () => {
+  const db = env.authenticatedContext("daFV9pOYYqMs3C9APuPtGiOZvhD2").firestore();
+  const stockMovements = [{
+    medicineKey: "med-4f5253",
+    medicineName: "ORS",
+    normalizedName: "ORS",
+    units: 10,
+    delta: 10,
+    sourceType: "billscan-purchase",
+    sourceBillId: "owner-stock-purchase",
+    movementId: "purchase-owner-stock-purchase-med-4f5253",
+  }];
+  await assertSucceeds(saveBillScanTransaction({
+    db, runTransaction, doc, serverTimestamp,
+    sessionManager: { isCurrent: () => true },
+    token: { uid: "daFV9pOYYqMs3C9APuPtGiOZvhD2" },
+    getCurrentUserUid: () => "daFV9pOYYqMs3C9APuPtGiOZvhD2",
+    billId: "owner-stock-purchase",
+    billData: { kind: "purchase", invoice: "P-1", items: [{name:"ORS",units:10}] },
+    stockMovements,
+  }));
+  assert.equal((await getDoc(doc(db, "scanBills/owner-stock-purchase"))).exists(), true);
+  assert.equal((await getDoc(doc(db, "medicineStock/med-4f5253"))).data().units, 10);
+  assert.equal((await getDoc(doc(db, "stockMovements/purchase-owner-stock-purchase-med-4f5253"))).data().resultingUnits, 10);
+});
+
+test("Owner BillScan sale blocks insufficient stock and leaves no bill or movement", async () => {
+  const db = env.authenticatedContext("daFV9pOYYqMs3C9APuPtGiOZvhD2").firestore();
+  await assertSucceeds(setDoc(doc(db, "medicineStock/med-4f5253"), {medicineName:"ORS",normalizedName:"ORS",units:3}));
+  const movement = {
+    medicineKey:"med-4f5253", medicineName:"ORS", normalizedName:"ORS",
+    units:5, delta:-5, sourceType:"billscan-sale", sourceBillId:"owner-stock-sale",
+    movementId:"sale-owner-stock-sale-med-4f5253",
+  };
+  await assert.rejects(saveBillScanTransaction({
+    db, runTransaction, doc, serverTimestamp,
+    sessionManager:{isCurrent:()=>true},
+    token:{uid:"daFV9pOYYqMs3C9APuPtGiOZvhD2"},
+    getCurrentUserUid:()=>"daFV9pOYYqMs3C9APuPtGiOZvhD2",
+    billId:"owner-stock-sale",
+    billData:{kind:"sale",invoice:"S-1",items:[{name:"ORS",units:5}]},
+    stockMovements:[movement],
+  }), /पुरेसा Stock उपलब्ध नाही/);
+  assert.equal((await getDoc(doc(db,"scanBills/owner-stock-sale"))).exists(),false);
+  assert.equal((await getDoc(doc(db,"medicineStock/med-4f5253"))).data().units,3);
+  assert.equal((await getDoc(doc(db,"stockMovements/sale-owner-stock-sale-med-4f5253"))).exists(),false);
+});
+
+test("Owner BillScan rejects duplicate stock movement IDs without double-counting", async () => {
+  const db = env.authenticatedContext("daFV9pOYYqMs3C9APuPtGiOZvhD2").firestore();
+  const movement = {
+    medicineKey:"med-4f5253", medicineName:"ORS", normalizedName:"ORS",
+    units:2, delta:2, sourceType:"billscan-purchase", sourceBillId:"owner-stock-duplicate",
+    movementId:"purchase-owner-stock-duplicate-med-4f5253",
+  };
+  const save = () => saveBillScanTransaction({
+    db, runTransaction, doc, serverTimestamp,
+    sessionManager:{isCurrent:()=>true},
+    token:{uid:"daFV9pOYYqMs3C9APuPtGiOZvhD2"},
+    getCurrentUserUid:()=>"daFV9pOYYqMs3C9APuPtGiOZvhD2",
+    billId:"owner-stock-duplicate",
+    billData:{kind:"purchase",invoice:"P-2",items:[{name:"ORS",units:2}]},
+    stockMovements:[movement],
+  });
+  await assertSucceeds(save());
+  assert.equal((await getDoc(doc(db,"medicineStock/med-4f5253"))).data().units,2);
+  await assert.rejects(save(), /आधीच सेव्ह/);
+  assert.equal((await getDoc(doc(db,"medicineStock/med-4f5253"))).data().units,2);
+});
