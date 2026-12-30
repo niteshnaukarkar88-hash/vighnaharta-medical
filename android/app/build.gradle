@@ -7,10 +7,11 @@ if (!appBaseUrl) throw new GradleException('Refusing APK build: supply -PappBase
 def parsedAppBaseUrl
 try { parsedAppBaseUrl = new URI(appBaseUrl) } catch (Exception ignored) { throw new GradleException('Invalid appBaseUrl.') }
 def host = parsedAppBaseUrl.host?.toLowerCase(Locale.ROOT)
-def firebaseTestHost = host && (host.endsWith('.web.app') || host.endsWith('.firebaseapp.com'))
-def projectId = firebaseTestHost ? host.substring(0, host.lastIndexOf('.')) : ''
+def hostingSuffix = host?.endsWith('.web.app') ? '.web.app' : (host?.endsWith('.firebaseapp.com') ? '.firebaseapp.com' : null)
+def firebaseTestHost = hostingSuffix != null
+def projectId = firebaseTestHost ? host.substring(0, host.length() - hostingSuffix.length()) : ''
 if (parsedAppBaseUrl.scheme != 'https' || !firebaseTestHost ||
-    !(projectId ==~ /[a-z][a-z0-9-]{4,28}-test/) ||
+    !(projectId ==~ /[a-z](?:[a-z0-9-]{0,23}[a-z0-9])?-test/) ||
     parsedAppBaseUrl.port != -1 || parsedAppBaseUrl.userInfo != null ||
     parsedAppBaseUrl.query != null || parsedAppBaseUrl.fragment != null ||
     parsedAppBaseUrl.path != '/index.htm') {
