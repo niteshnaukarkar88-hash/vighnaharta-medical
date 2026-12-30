@@ -1652,6 +1652,34 @@ body{background:#edf6ef!important}
 #dashboard-panel .reference-dashboard-actions :is(a,button){min-width:0!important;min-height:78px!important;padding:8px 4px!important;border-radius:10px!important;box-shadow:none!important;gap:5px!important}#dashboard-panel .reference-dashboard-actions b{font-size:25px!important}#dashboard-panel .reference-dashboard-actions span{font-size:clamp(9px,2.5vw,12px)!important;line-height:1.2!important}
 #dashboard-panel .reference-dashboard-footer{display:flex!important;flex-wrap:wrap!important;gap:7px!important;min-height:0!important;padding:9px 11px!important;border:1px solid #cfe5d5!important;border-radius:12px!important;background:#eaf6ed!important;color:#245238!important;font-size:11px!important;box-shadow:none!important}#dashboard-panel .reference-dashboard-footer .footer-check{width:27px!important;height:27px!important;font-size:18px!important}#dashboard-panel .reference-dashboard-footer strong{font-size:12px!important;white-space:normal!important}
 @media(max-width:700px){#dashboard-panel.reference-dashboard{padding:8px!important;gap:9px!important}#dashboard-panel .reference-dashboard-month{align-items:flex-start!important}#dashboard-panel .reference-dashboard-month h1{font-size:15px!important}#dashboard-panel .reference-dashboard-month label{font-size:10px!important}#dashboard-panel .reference-dashboard-month input{max-width:125px!important;font-size:11px!important}#dashboard-panel .reference-kpi{min-height:94px!important;padding:7px 4px!important;gap:4px!important}#dashboard-panel .reference-kpi .kpi-icon{font-size:19px!important}#dashboard-panel .reference-kpi b{font-size:10px!important}#dashboard-panel .reference-kpi strong{font-size:clamp(13px,3.7vw,18px)!important}#dashboard-panel #dashboard-stock-alerts{grid-template-columns:1fr!important}#dashboard-panel .reference-alert-card h2{font-size:14px!important}#dashboard-panel .reference-profit-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#dashboard-panel .reference-profit-grid>div{min-height:76px!important}#dashboard-panel .reference-dashboard-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important}#dashboard-panel .reference-dashboard-actions :is(a,button){min-height:72px!important}#dashboard-panel .reference-dashboard-footer strong{margin-left:0!important}}
+
+/* Desktop layout correction: keep section navigation in a compact sidebar
+   and return account/sync status to normal document flow. */
+@media (min-width: 850px) {
+  body[data-signed-in="true"] #cloud-panel:not(.hidden) {
+    display: grid !important;
+    grid-template-columns: minmax(190px, 220px) minmax(0, 1fr) !important;
+    align-items: start !important;
+    gap: 18px !important;
+  }
+  body[data-signed-in="true"] #app-nav {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    min-height: 0 !important;
+    max-height: calc(100vh - 120px) !important;
+    overflow-y: auto !important;
+    position: sticky !important;
+    top: 104px !important;
+  }
+  body[data-signed-in="true"] #account-panel {
+    position: static !important;
+    inset: auto !important;
+    width: auto !important;
+    margin: 0 0 14px !important;
+    z-index: auto !important;
+  }
+}
 </style></head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
