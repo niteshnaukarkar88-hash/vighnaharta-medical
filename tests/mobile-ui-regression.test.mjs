@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const html = await readFile(new URL('../index.htm', import.meta.url), 'utf8');
+
+test('HTML document boundaries contain real line breaks, not visible escaped newline text', () => {
+  assert.match(html, /<meta name="theme-color"[^>]*>\s*<meta name="posthog-project-token"/);
+  assert.match(html, /<meta name="posthog-api-host"[^>]*>\s*<title>/);
+  assert.match(html, /<script type="module" src="\.\/posthog-monitoring\.js"><\/script>\s*<\/body><\/html>\s*$/);
+  assert.doesNotMatch(html, /<meta name="theme-color"[^>]*>\\n/);
+  assert.doesNotMatch(html, /posthog-monitoring\.js"><\/script>\\n<\/body>/);
+});
+
+test('mobile content has clearance below the fixed bottom navigation dock', () => {
+  assert.match(html, /body\[data-signed-in=true\] main\s*\{[^}]*padding-bottom:calc\(132px \+ env\(safe-area-inset-bottom\)\)/);
+});
