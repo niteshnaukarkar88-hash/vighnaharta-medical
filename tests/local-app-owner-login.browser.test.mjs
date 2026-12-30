@@ -1,0 +1,62 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
+const authBase="http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1";
+
+function startStaticServer(){
+ const server=http.createServer((req,res)=>{
+  const pathname=decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname);
+  const target=path.resolve(root,"."+pathname);
+  if(!target.startsWith(root+path.sep)){res.writeHead(403).end();return;}
+  fs.readFile(target,(error,data)=>{
+   if(error){res.writeHead(404).end("Not found");return;}
+   const ext=path.extname(target);
+   const types={".htm":"text/html; charset=utf-8",".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".json":"application/json; charset=utf-8",".svg":"image/svg+xml"};
+   res.writeHead(200,{"Content-Type":types[ext]||"application/octet-stream","Cache-Control":"no-store"}).end(data);
+  });
+ });
+ return new Promise((resolve,reject)=>{server.once("error",reject);server.listen(0,"127.0.0.1",()=>resolve(server));});
+}
+
+test("real app Owner login uses only the local Auth and Firestore emulators",{timeout:120000},async()=>{
+ const email="owner-test@example.test";
+ const password="LocalOnly-ChangeMe-123!";
+ const signup=await fetch(authBase+"/accounts:signUp?key=fake-api-key",{
+  method:"POST",headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({email,password,returnSecureToken:true})
+ });
+ const account=await signup.json();
+ assert.equal(signup.ok,true,"Auth Emulator Owner account creation failed: "+JSON.stringify(account));
+ assert.ok(account.localId,"Auth Emulator did not return a local UID");
+
+ const server=await startStaticServer();
+ let browser;
+ try{
+  browser=await chromium.launch({headless:true,timeout:20000});
+  const page=await browser.newPage();
+  const pageErrors=[];
+  page.on("pageerror",error=>pageErrors.push(error.message));
+  const base="http://127.0.0.1:"+server.address().port;
+  await page.goto(base+"/index.htm?firebaseEmulator=1&emulatorOwnerUid="+encodeURIComponent(account.localId),{waitUntil:"domcontentloaded",timeout:30000});
+  await page.waitForFunction(()=>window.medicalAppReady===true,{timeout:30000});
+  await page.locator("#login-email").fill(email);
+  await page.locator("#login-password").fill(password);
+  await page.locator("#login-btn").click();
+  await page.waitForFunction(()=>{
+   const panel=document.querySelector("#cloud-panel");
+   return panel&&!panel.classList.contains("hidden");
+  },{timeout:30000});
+  assert.equal((await page.locator("#cloud-identity").innerText()).includes(email),true);
+  assert.equal(await page.locator("#login-panel").evaluate(el=>el.classList.contains("hidden")),true);
+  assert.deepEqual(pageErrors,[],"App raised browser errors: "+pageErrors.join(" | "));
+ }finally{
+  if(browser)await browser.close();
+  await new Promise(resolve=>server.close(resolve));
+ }
+});
