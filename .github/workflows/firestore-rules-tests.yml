@@ -33,6 +33,8 @@ on:
       - 'package-lock.json'
       - 'tests/**'
       - 'src/**'
+      - 'index.htm'
+      - '.github/workflows/firestore-rules-tests.yml'
 
 permissions:
   contents: read
@@ -52,6 +54,8 @@ jobs:
         run: npm install --no-audit --no-fund --no-package-lock
       - name: Run BillScan OCR column parser regression tests
         run: npm run test:scan-parser
+      - name: Run theme palette, responsive layout and module design contract tests
+        run: npm run test:theme-design
       - name: Run Staff ID login and app parity tests
         run: npm run test:staff-login-identity
       - name: Run Firebase session manager lifecycle tests
