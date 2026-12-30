@@ -6381,12 +6381,9 @@ async function scanPhoto(){
    const result=await scanWithOcr(canvas,run.signal);
    if(user!==account)return;
    lowestConfidence=Math.min(lowestConfidence,result.confidence||0);
-   pageTexts.push('--- पान '+(index+1)+' ---
-'+result.text);
+   pageTexts.push('--- पान '+(index+1)+' ---\n'+result.text);
   }
-  scanEl('scan-raw').value=pageTexts.join('
-
-');
+  scanEl('scan-raw').value=pageTexts.join('\n\n');
   scanExtract();
   const elapsed=((performance.now()-started)/1000).toFixed(1);
   scanDiagnostic(scanObjectUrls.length+' page(s) OCR completed in '+elapsed+' s');
