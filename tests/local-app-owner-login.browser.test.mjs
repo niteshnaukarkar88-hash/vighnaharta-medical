@@ -43,7 +43,7 @@ test("real app Owner login uses only the local Auth and Firestore emulators",{ti
   const pageErrors=[];
   const consoleErrors=[];
   const failedRequests=[];
-  page.on("pageerror",error=>pageErrors.push(error.message));
+  page.on("pageerror",error=>pageErrors.push({message:error.message,stack:error.stack}));
   page.on("console",message=>{if(message.type()==="error")consoleErrors.push(message.text());});
   page.on("requestfailed",request=>failedRequests.push({url:request.url(),error:request.failure()?.errorText}));
   const base="http://127.0.0.1:"+server.address().port;
