@@ -78,6 +78,29 @@ test("real app Owner login uses only the local Auth and Firestore emulators",{ti
   assert.deepEqual(pageErrors,[],"App raised browser errors: "+pageErrors.join(" | "));
   assert.deepEqual(consoleErrors,[],"Browser console errors: "+consoleErrors.join(" | "));
   assert.deepEqual(failedRequests,[],"Browser requests failed: "+JSON.stringify(failedRequests));
+  // Capture real rendered app screens at desktop and mobile widths for CI review.
+  const screenshotDir=path.join(root,"artifacts","ui");
+  fs.mkdirSync(screenshotDir,{recursive:true});
+  for (const viewport of [
+   {name:"desktop",width:1440,height:1000},
+   {name:"mobile",width:390,height:844}
+  ]) {
+   await page.setViewportSize({width:viewport.width,height:viewport.height});
+   await page.waitForTimeout(300);
+   const layout=await page.evaluate(()=>({
+    viewport:window.innerWidth,
+    document:document.documentElement.scrollWidth,
+    body:document.body.scrollWidth
+   }));
+   assert.ok(layout.document<=layout.viewport+2,
+    viewport.name+" layout has horizontal overflow: "+JSON.stringify(layout));
+   await page.screenshot({
+    path:path.join(screenshotDir,"owner-dashboard-"+viewport.name+".png"),
+    fullPage:true,
+    animations:"disabled"
+   });
+  }
+
  }finally{
   if(browser)await browser.close();
   await new Promise(resolve=>server.close(resolve));
