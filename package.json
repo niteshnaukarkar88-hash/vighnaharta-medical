@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Isolated Firestore Rules and browser cache tests for Vighnaharta Medical",
   "scripts": {
-    "test:scan-parser": "node --test tests/scan-column-parser.test.js tests/scan-multipage.test.js tests/billscan-inventory-plan.test.js",
+    "test:scan-parser": "node --test tests/scan-column-parser.test.js tests/scan-multipage.test.js tests/billscan-inventory-plan.test.js tests/medicine-stock-plan.test.mjs",
     "test:rules": "firebase emulators:exec --project vighnaharta-medical-rules-test --only firestore,auth \"node --test tests/firestore.rules.test.js tests/login-security.test.js tests/offline-cache-safety.test.js tests/cache-visibility-guard.test.js tests/auth-emulator.test.js\"",
     "test:browser-cache:visibility": "timeout 180s firebase emulators:exec --config firebase.browser-test.json --project vighnaharta-browser-cache-test --only firestore,auth \"node --test tests/browser-cache.test.js\"",
     "test:browser-cache:pending-write": "timeout 180s firebase emulators:exec --config firebase.browser-test.json --project vighnaharta-browser-cache-test --only firestore,auth \"node --test tests/pending-write-account-switch.test.js\"",
@@ -34,7 +34,8 @@
     "test:dashboard-reset-session-ownership": "node --test tests/dashboard-reset-session-ownership.test.mjs",
     "test:billscan-transaction": "firebase emulators:exec --project vighnaharta-medical-rules-test --only firestore,auth \"node --test tests/billscan-transaction.test.js\"",
     "test:local-app-emulator-rules": "firebase emulators:exec --config firebase.local-app-emulator.json --project vighnaharta-local-app-emulator-test --only firestore,auth \"node --test tests/local-app-emulator-rules.test.js\"",
-    "test:local-app-owner-login:browser": "node --test tests/local-app-owner-login.browser.test.mjs"
+    "test:local-app-owner-login:browser": "node --test tests/local-app-owner-login.browser.test.mjs",
+    "test:medicine-stock-plan": "node --test tests/medicine-stock-plan.test.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",
