@@ -6771,9 +6771,7 @@ $('vh-multi-ocr').onclick=async()=>{
     const result=await worker.recognize(canvas);
     all.push('===== पान '+(i+1)+' =====\n'+result.data.text);
    }
-   $('vh-multi-result').value=all.join('
-
-');
+   $('vh-multi-result').value=all.join('\n\n');
    $('vh-multi-status').textContent='OCR पूर्ण. कृपया सर्व मजकूर आणि बिल टोटल तपासा.';
   }finally{await worker.terminate()}
  }catch(e){$('vh-multi-status').textContent='OCR त्रुटी: '+e.message+' — इंटरनेट आणि Chrome तपासा.'}
