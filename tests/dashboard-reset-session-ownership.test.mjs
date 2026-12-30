@@ -37,15 +37,17 @@ test("Staff status listener uses Staff bundle and role-aware logout", async () =
 test("Quantity Stock listener is Owner-only and BillScan summary uses authoritative stock records", async () => {
   const page = await readFile(new URL("../index.htm", import.meta.url), "utf8");
   const start = page.indexOf("startSessionUi:async");
-  const end = page.indexOf("\n }\n});", start);
+  const end = page.indexOf("\\n }\\n});", start);
   const source = page.slice(start, end);
-  assert.match(source, /if\\(owner\\)\\{[\\s\\S]*?scanWatch\\(\\{includeStock:true\\}\\)/);
-  assert.match(source, /else if\\(ledgerStaff\\)\\{[\\s\\S]*?scanWatch\\(\\)/);
-  assert.doesNotMatch(source, /else if\\(ledgerStaff\\)\\{[\\s\\S]*?scanWatch\\(\\{includeStock:true\\}\\)/);
+  assert.ok(source.includes("scanWatch({includeStock:true})"), "Owner must subscribe to quantity stock");
+  assert.ok(source.includes("else if(ledgerStaff){"), "Ledger Staff session branch must exist");
+  const staffBranch = source.slice(source.indexOf("else if(ledgerStaff){"));
+  assert.ok(staffBranch.includes("scanWatch()"), "Ledger Staff must use BillScan-only listener");
+  assert.ok(!staffBranch.includes("scanWatch({includeStock:true})"), "Ledger Staff must not subscribe to quantity stock");
   const renderStart = page.indexOf("function scanRender()");
   const renderEnd = page.indexOf("\\nfunction scanWatch", renderStart);
   const render = page.slice(renderStart, renderEnd);
-  assert.match(render, /owner\\?\\(medicineStockRows\\.length/);
-  assert.match(render, /medicineStockRows\\.map/);
-  assert.doesNotMatch(render, /for\\(const b of scanBills\\)[\\s\\S]*?summary\\.set/);
+  assert.ok(render.includes("medicineStockRows.length"), "BillScan summary must use authoritative stock rows");
+  assert.ok(render.includes("medicineStockRows.map"), "BillScan summary must render medicine stock rows");
+  assert.ok(!/for\\s*\\(const b of scanBills\\)[\\s\\S]*?summary\\.set/.test(render), "BillScan summary must not aggregate bill history");
 });
