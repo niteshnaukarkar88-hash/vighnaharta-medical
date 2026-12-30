@@ -47,3 +47,25 @@ test("requires a stable source bill ID and supported bill kind", () => {
   assert.throws(() => planMedicineStockMovements([{ name: "ORS", units: 1 }], "purchase", ""), /stable source bill ID/);
   assert.throws(() => planMedicineStockMovements([], "refund", "bill"), /Unsupported/);
 });
+
+
+test("accepts BillScan parsed item shape and ignores batch and expiry for quantity-only stock", () => {
+  const parsedBillScanItems = [
+    { name: "Paracetamol 500 mg Tablet", batch: "B-101", expiry: "12/2027", quantity: 2, packFactor: 10, freePacks: 1, units: 30 },
+    { name: " paracetamol 500 MG tablet ", batch: "B-202", expiry: "06/2028", quantity: 1, packFactor: 10, freePacks: 0, units: 10 },
+  ];
+  const rows = planMedicineStockMovements(parsedBillScanItems, "purchase", "billscan-compat-1");
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].units, 40);
+  assert.equal(rows[0].delta, 40);
+  assert.equal(rows[0].normalizedName, "PARACETAMOL 500 MG TABLET");
+  assert.equal("batch" in rows[0], false);
+  assert.equal("expiry" in rows[0], false);
+});
+
+test("rejects combined duplicate-line quantities outside the safe integer range", () => {
+  assert.throws(() => planMedicineStockMovements([
+    { name: "ORS", units: Number.MAX_SAFE_INTEGER },
+    { name: " ORS ", units: 1 },
+  ], "purchase", "bill-overflow"), /safe integer range/);
+});
