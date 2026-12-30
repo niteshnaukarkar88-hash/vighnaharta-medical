@@ -41,6 +41,7 @@ export function planMedicineStockMovements(items, kind, sourceBillId) {
       medicineKey: key, medicineName: name, normalizedName, units: 0, lineIndexes: [],
     };
     previous.units += units;
+    if (!Number.isSafeInteger(previous.units)) throw new Error("Combined stock units exceed the safe integer range");
     previous.lineIndexes.push(lineIndex);
     grouped.set(key, previous);
   }
