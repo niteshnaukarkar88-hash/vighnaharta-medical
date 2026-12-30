@@ -96,8 +96,20 @@ public class MainActivity extends Activity {
             pendingFileChooser.onReceiveValue(results);
             pendingFileChooser = null;
         }
-        if (results == null && pendingCameraFile != null) {
-            if (pendingCameraFile.exists()) pendingCameraFile.delete();
+        if (pendingCameraFile != null) {
+            boolean cameraResultSelected = false;
+            if (results != null && pendingCameraUri != null) {
+                for (Uri result : results) {
+                    if (pendingCameraUri.equals(result)) {
+                        cameraResultSelected = true;
+                        break;
+                    }
+                }
+            }
+            if (!cameraResultSelected && pendingCameraFile.exists()) {
+                // A gallery selection or cancellation must not leave an unused camera image in cache.
+                pendingCameraFile.delete();
+            }
             pendingCameraFile = null;
             pendingCameraUri = null;
         }
@@ -119,8 +131,6 @@ public class MainActivity extends Activity {
             }
         }
         finishPendingChooser(results);
-        pendingCameraFile = null;
-        pendingCameraUri = null;
     }
 
     @Override public void onBackPressed() {
