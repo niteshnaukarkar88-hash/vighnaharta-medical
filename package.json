@@ -37,7 +37,8 @@
     "test:local-app-owner-login:browser": "node --test tests/local-app-owner-login.browser.test.mjs",
     "test:medicine-stock-plan": "node --test tests/medicine-stock-plan.test.mjs",
     "test:theme-design": "node --test tests/theme-design-contract.test.mjs",
-    "test:report-print-order": "node --test tests/report-print-order.test.mjs"
+    "test:report-print-order": "node --test tests/report-print-order.test.mjs",
+    "test:mobile-ui-regression": "node --test tests/mobile-ui-regression.test.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",
