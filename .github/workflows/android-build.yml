@@ -32,7 +32,7 @@ jobs:
           node <<'NODE'
           const project = process.env.TEST_PROJECT_ID || '';
           const raw = process.env.TEST_BASE_URL || '';
-          if (!/^[a-z][a-z0-9-]{4,28}-test$/.test(project) || project === 'vighnaharta-medical') {
+          if (!/^[a-z](?:[a-z0-9-]{0,23}[a-z0-9])?-test$/.test(project) || project === 'vighnaharta-medical') {
             throw new Error('A dedicated Firebase project ID ending in -test is required.');
           }
           const u = new URL(raw);
