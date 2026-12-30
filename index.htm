@@ -4960,6 +4960,8 @@ function reportDetailRows(parent, label, stock, rows) {
   open.append(attendanceElement('summary', label + ' (' + rows.length + ')'));
   const target = attendanceElement('div');
   open.append(target);
+  const options = stock ? reportStockTypes : reportLedgerTypes;
+  const headers = [t('तारीख'), stock ? t('स्टॉकिस्ट') : t('माध्यम'), t('व्यवहार'), t('तपशील'), t('रक्कम')];
   const printRows = rows.map(row => [
     row.date, stock ? row.name || '—' : t(reportModes[row.mode]) || '—',
     t(options[row.type]) || row.type || '—', row.note || '—', reportPaise(row.amount),
@@ -4969,8 +4971,6 @@ function reportDetailRows(parent, label, stock, rows) {
   open.append(printTable);
   let page = 0;
   const pageSize = 10;
-  const options = stock ? reportStockTypes : reportLedgerTypes;
-  const headers = [t('तारीख'), stock ? t('स्टॉकिस्ट') : t('माध्यम'), t('व्यवहार'), t('तपशील'), t('रक्कम')];
   function draw() {
     const displayed = rows.slice(page * pageSize, (page + 1) * pageSize).map(row => [
       row.date, stock ? row.name || '—' : t(reportModes[row.mode]) || '—',
