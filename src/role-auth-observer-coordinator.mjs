@@ -22,6 +22,7 @@ export function createRoleAuthObserverCoordinator({
   let roleTransition = Promise.resolve();
   let transitionFailed = false;
   let activationFailed = false;
+  let activationError = null;
   let ambiguousPersistedSessions = false;
   let initialAuthStates = new Map();
   let stopped = true;
@@ -73,7 +74,8 @@ export function createRoleAuthObserverCoordinator({
     if (!isCurrent(token)) return;
     try {
       await onActivate({ role, user, token, isCurrent: () => isCurrent(token) });
-    } catch {
+    } catch (error) {
+      activationError = String(error?.code || error?.message || error || "UNKNOWN_ACTIVATION_ERROR").slice(0, 240);
       // Activation may have partially attached listeners or exposed UI. Fail
       // closed and run host cleanup before allowing no further activation.
       activationFailed = true;
@@ -167,7 +169,7 @@ export function createRoleAuthObserverCoordinator({
       return roleTransition;
     },
     getSnapshot() {
-      return Object.freeze({ generation, activeRole, activeUid, expectedRole, stopped, transitionFailed, activationFailed, ambiguousPersistedSessions, initialAuthStatesReceived: initialAuthStates.size });
+      return Object.freeze({ generation, activeRole, activeUid, expectedRole, stopped, transitionFailed, activationFailed, activationError, ambiguousPersistedSessions, initialAuthStatesReceived: initialAuthStates.size });
     }
   });
 }
