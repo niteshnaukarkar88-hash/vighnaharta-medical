@@ -3402,7 +3402,7 @@ window.setTimeout(()=>{const msg=document.getElementById('login-error');if(!wind
 </script><script type="module">
 import {initializeApp,deleteApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {createStaffFirebaseBundleFactory} from './src/staff-firebase-bundle-factory.mjs';
-import {connectBundleToFirebaseEmulators,resolveLocalFirebaseEmulatorMode} from './src/firebase-emulator-adapter.mjs';
+import {connectBundleToFirebaseEmulators,resolveLocalFirebaseEmulatorMode,resolveLocalEmulatorOwnerUid} from './src/firebase-emulator-adapter.mjs';
 import {createRoleAuthDashboardIntegration} from './src/role-auth-dashboard-integration.mjs';
 import {createSessionManager} from './src/firebase-session-manager.mjs';
 import {saveBillScanTransaction} from './src/billscan-transaction.mjs';
