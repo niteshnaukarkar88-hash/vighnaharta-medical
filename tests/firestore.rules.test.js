@@ -341,3 +341,24 @@ test("BillScan transaction rejects duplicate bill and does not create a second l
   assert.equal((await getDoc(doc(db, "scanBills/duplicate-1"))).exists(), true);
   assert.equal((await getDoc(doc(db, "stockistTransactions/duplicate-1"))).exists(), true);
 });
+
+
+test("Quantity-only inventory is Owner-only until Staff stock access is explicitly approved", async () => {
+  const owner = ownerDb();
+  const ledger = ledgerDb();
+  const attendance = attendanceDb();
+
+  await assertSucceeds(setDoc(doc(owner, "medicineStock/med-paracetamol"), {
+    medicineName: "Paracetamol 500 mg Tablet", quantity: 40, updatedBy: OWNER_UID,
+  }));
+  await assertSucceeds(setDoc(doc(owner, "stockMovements/purchase-bill-1-med-paracetamol"), {
+    medicineKey: "med-paracetamol", delta: 40, sourceBillId: "purchase-bill-1",
+  }));
+
+  for (const db of [ledger, attendance]) {
+    await assertFails(getDoc(doc(db, "medicineStock/med-paracetamol")));
+    await assertFails(setDoc(doc(db, "medicineStock/med-staff-write"), { quantity: 1 }));
+    await assertFails(getDoc(doc(db, "stockMovements/purchase-bill-1-med-paracetamol")));
+    await assertFails(setDoc(doc(db, "stockMovements/staff-write"), { delta: 1 }));
+  }
+});
