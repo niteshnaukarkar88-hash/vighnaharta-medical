@@ -4521,7 +4521,7 @@ el('staff-provision-form').onsubmit=async event=>{
   if(!sessionManager.isCurrent(token)||!owner||user?.uid!==ownerId||token.uid!==ownerId)throw new Error('मालकाचे सत्र संपले.');
   granting=true;
   if(!sessionManager.isCurrent(token)||!owner||user?.uid!==ownerId)throw new Error('मालकाचे सत्र संपले.');
-  await setDoc(doc(token.db,'authorizedStaff',account.uid),{name,username,role});
+  await setDoc(doc(token.db,'authorizedStaff',account.uid),{name,username,role,status:'active'});
   if(!sessionManager.isCurrent(token)||!owner||user?.uid!==ownerId)return;
   provisionedStaffId=username;
   provisionedStaffRole=role;
