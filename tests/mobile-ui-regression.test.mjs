@@ -15,3 +15,9 @@ test('HTML document boundaries contain real line breaks, not visible escaped new
 test('mobile content has clearance below the fixed bottom navigation dock', () => {
   assert.match(html, /body\[data-signed-in=true\] main\s*\{[^}]*padding-bottom:calc\(132px \+ env\(safe-area-inset-bottom\)\)/);
 });
+
+test('final mobile reference fix preserves extra clearance above the fixed dock', () => {
+  const block = html.match(/<style id="vighnaharta-mobile-reference-fix-v2">([\s\S]*?)<\/style>/);
+  assert.ok(block, 'mobile reference fix style block exists');
+  assert.match(block[1], /body\[data-signed-in=true\] main\s*\{[^}]*padding-bottom:calc\(132px \+ env\(safe-area-inset-bottom\)\)/);
+});
