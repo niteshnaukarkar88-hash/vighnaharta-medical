@@ -58,6 +58,8 @@ jobs:
         run: npm run test:theme-design
       - name: Run ledger and stockist report print initialization regression test
         run: npm run test:report-print-order
+      - name: Run mobile dock and HTML newline regression tests
+        run: npm run test:mobile-ui-regression
       - name: Run Staff ID login and app parity tests
         run: npm run test:staff-login-identity
       - name: Run Firebase session manager lifecycle tests
