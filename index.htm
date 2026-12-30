@@ -3421,7 +3421,8 @@ function renderCloudIdentity() {
   if (user) el('cloud-identity').textContent = `${user.email} · ${t(owner ? 'Owner' : t('Staff (नवीन नोंद व वाचन)'))}`;
 }
 const config={apiKey:'AIzaSyCjCVQcMGzmN-Cmld_di_Vz0q2tRu7VkwA',authDomain:'vighnaharta-medical.firebaseapp.com',projectId:'vighnaharta-medical',storageBucket:'vighnaharta-medical.firebasestorage.app',messagingSenderId:'879096407229',appId:'1:879096407229:web:6861bca7fb7b7dd43603d4',measurementId:'G-3ND0BFH2VK'};
-const ownerUID='daFV9pOYYqMs3C9APuPtGiOZvhD2';
+const productionOwnerUID='daFV9pOYYqMs3C9APuPtGiOZvhD2';
+const ownerUID=emulatorConfig ? resolveLocalEmulatorOwnerUid({search:location.search,productionOwnerUid:productionOwnerUID}) : productionOwnerUID;
 import {initializeAppCheck,ReCaptchaEnterpriseProvider} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app-check.js';
 const emulatorConfig=resolveLocalFirebaseEmulatorMode({search:location.search,hostname:location.hostname});
 const app=initializeApp(config);
@@ -4515,6 +4516,7 @@ el('staff-provision-form').onsubmit=async event=>{
  try{
   secondaryApp=initializeApp(config,'staff-provision-'+username);
   const secondaryAuth=initializeAuth(secondaryApp,{persistence:inMemoryPersistence});
+  if(emulatorConfig)connectAuthEmulator(secondaryAuth,`http://${emulatorConfig.host}:${emulatorConfig.authPort}`,{disableWarnings:true});
   ({user:account}=await createUserWithEmailAndPassword(secondaryAuth,attendanceLoginEmail(username),password));
   if(!sessionManager.isCurrent(token)||!owner||user?.uid!==ownerId||token.uid!==ownerId)throw new Error('मालकाचे सत्र संपले.');
   granting=true;
