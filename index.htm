@@ -6769,8 +6769,7 @@ $('vh-multi-ocr').onclick=async()=>{
     $('vh-multi-status').textContent='पान '+(i+1)+'/'+pages.length+' स्कॅन होत आहे...';
     const canvas=await rotatedImage(pages[i]);
     const result=await worker.recognize(canvas);
-    all.push('===== पान '+(i+1)+' =====
-'+result.data.text);
+    all.push('===== पान '+(i+1)+' =====\n'+result.data.text);
    }
    $('vh-multi-result').value=all.join('
 
