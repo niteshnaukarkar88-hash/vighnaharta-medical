@@ -115,6 +115,16 @@ service cloud.firestore {
       allow delete: if isOwner();
     }
 
+    // Quantity-only inventory collections. Keep these Owner-only until
+    // a deliberate Staff stock permission model is approved and tested.
+    match /medicineStock/{medicineKey} {
+      allow read, write: if isOwner();
+    }
+
+    match /stockMovements/{movementId} {
+      allow read, write: if isOwner();
+    }
+
     // Attendance, salary, staff account administration, backups, settings,
     // and all other collections remain Owner-only by default.
     match /{document=**} {
