@@ -10,6 +10,8 @@ on:
       - 'firebase.json'
       - 'firebase.browser-test.json'
       - 'firebase.account-switch-test.json'
+      - 'firebase.local-app-emulator.json'
+      - 'firestore.local-app-emulator.rules'
       - 'firestore.account-switch-test.rules'
       - 'package.json'
       - 'package-lock.json'
@@ -104,6 +106,8 @@ jobs:
         run: npm run test:rules
       - name: Run BillScan transaction atomicity and role authorization tests
         run: npm run test:billscan-transaction
+      - name: Run app-local Owner and Staff emulator rules tests
+        run: npm run test:local-app-emulator-rules
 
   browser-cache:
     name: Browser session and cache isolation tests
