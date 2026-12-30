@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { connectBundleToFirebaseEmulators, resolveLocalFirebaseEmulatorMode } from "../src/firebase-emulator-adapter.mjs";
+import { connectBundleToFirebaseEmulators, resolveLocalFirebaseEmulatorMode, resolveLocalEmulatorOwnerUid } from "../src/firebase-emulator-adapter.mjs";
 import { createStaffFirebaseBundleFactory } from "../src/staff-firebase-bundle-factory.mjs";
 
 test("emulator mode is opt-in and restricted to localhost", () => {
@@ -62,4 +62,13 @@ test("emulator adapter rejects non-local emulator hosts", () => {
     auth: {}, db: {}, host: "production.example.com",
     connectAuthEmulator() {}, connectFirestoreEmulator() {}
   }), /FIREBASE_EMULATOR_HOST_MUST_BE_LOCAL/);
+});
+
+
+test("Owner UID override is available only with explicit local emulator mode", () => {
+  assert.equal(resolveLocalEmulatorOwnerUid({ productionOwnerUid: "production-owner" }), "production-owner");
+  const emulatorConfig = { host: "127.0.0.1", authPort: 9099, firestorePort: 8080 };
+  assert.equal(resolveLocalEmulatorOwnerUid({ emulatorConfig, search: "?emulatorOwnerUid=local-owner-123", productionOwnerUid: "production-owner" }), "local-owner-123");
+  assert.throws(() => resolveLocalEmulatorOwnerUid({ emulatorConfig, search: "", productionOwnerUid: "production-owner" }), /LOCAL_EMULATOR_OWNER_UID_REQUIRED/);
+  assert.throws(() => resolveLocalEmulatorOwnerUid({ emulatorConfig, search: "?emulatorOwnerUid=https%3A%2F%2Fremote.example", productionOwnerUid: "production-owner" }), /LOCAL_EMULATOR_OWNER_UID_REQUIRED/);
 });
