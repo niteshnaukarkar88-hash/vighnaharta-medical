@@ -1680,7 +1680,21 @@ body{background:#edf6ef!important}
     z-index: auto !important;
   }
 }
-</style></head><body><header class="app-header">
+</style><style id="vighnaharta-mobile-dock-clearance-v1">
+/* Ensure the dashboard's own content ends above the fixed mobile dock.
+   Main padding alone is insufficient when the dashboard panel has its own layout. */
+@media screen and (max-width:700px), screen and (pointer:coarse) and (max-width:900px){
+  #dashboard-panel.reference-dashboard{
+    box-sizing:border-box!important;
+    padding-bottom:calc(88px + env(safe-area-inset-bottom))!important;
+    scroll-margin-bottom:calc(88px + env(safe-area-inset-bottom));
+  }
+  #dashboard-panel.reference-dashboard .reference-dashboard-footer{
+    margin-bottom:10px!important;
+  }
+}
+</style>
+</head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#fff" stroke="#20e56c" stroke-width="4"/><path d="M26 11h12v15h15v12H38v15H26V38H11V26h15z" fill="#07883b"/></svg></span>
