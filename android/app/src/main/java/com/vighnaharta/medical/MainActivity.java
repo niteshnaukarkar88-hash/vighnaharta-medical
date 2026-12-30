@@ -8,6 +8,7 @@ import android.provider.MediaStore;
 import android.webkit.ValueCallback;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.CookieManager;
@@ -26,7 +27,28 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         web = new WebView(this);
         setContentView(web);
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            private boolean isTrustedAppOrigin(Uri target) {
+                if (target == null) return false;
+                Uri base = Uri.parse(BuildConfig.APP_BASE_URL);
+                return "https".equalsIgnoreCase(target.getScheme())
+                    && base.getHost() != null
+                    && base.getHost().equalsIgnoreCase(target.getHost())
+                    && effectivePort(base) == effectivePort(target);
+            }
+
+            private int effectivePort(Uri uri) {
+                return uri.getPort() == -1 ? 443 : uri.getPort();
+            }
+
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return !isTrustedAppOrigin(request.getUrl());
+            }
+
+            @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return !isTrustedAppOrigin(Uri.parse(url));
+            }
+        });
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 finishPendingChooser(null);
