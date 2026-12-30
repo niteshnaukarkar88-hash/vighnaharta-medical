@@ -37,3 +37,18 @@ export function resolveLocalFirebaseEmulatorMode({ search = "", hostname = "" } 
   }
   return Object.freeze({ host: "127.0.0.1", authPort: 9099, firestorePort: 8080 });
 }
+
+
+/**
+ * Local browser tests may supply the UID of an Owner account created in the
+ * Auth Emulator. This override is ignored unless emulator mode was explicitly
+ * enabled on localhost; production always uses the fixed production Owner UID.
+ */
+export function resolveLocalEmulatorOwnerUid({ emulatorConfig, search = "", productionOwnerUid } = {}) {
+  if (!emulatorConfig) return productionOwnerUid;
+  const uid = new URLSearchParams(search).get("emulatorOwnerUid") || "";
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid)) {
+    throw new Error("LOCAL_EMULATOR_OWNER_UID_REQUIRED");
+  }
+  return uid;
+}
