@@ -35,7 +35,8 @@
     "test:billscan-transaction": "firebase emulators:exec --project vighnaharta-medical-rules-test --only firestore,auth \"node --test tests/billscan-transaction.test.js\"",
     "test:local-app-emulator-rules": "firebase emulators:exec --config firebase.local-app-emulator.json --project vighnaharta-local-app-emulator-test --only firestore,auth \"node --test tests/local-app-emulator-rules.test.js\"",
     "test:local-app-owner-login:browser": "node --test tests/local-app-owner-login.browser.test.mjs",
-    "test:medicine-stock-plan": "node --test tests/medicine-stock-plan.test.mjs"
+    "test:medicine-stock-plan": "node --test tests/medicine-stock-plan.test.mjs",
+    "test:theme-design": "node --test tests/theme-design-contract.test.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",
