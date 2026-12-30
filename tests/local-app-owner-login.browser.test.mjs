@@ -40,6 +40,7 @@ test("real app Owner login uses only the local Auth and Firestore emulators",{ti
  try{
   browser=await chromium.launch({headless:true,timeout:20000});
   const page=await browser.newPage();
+  await page.addInitScript(()=>{window.__scriptErrors=[];window.addEventListener("error",event=>window.__scriptErrors.push({message:event.message,filename:event.filename,lineno:event.lineno,colno:event.colno,stack:event.error?.stack||null}),true);});
   const pageErrors=[];
   const consoleErrors=[];
   const failedRequests=[];
@@ -51,7 +52,7 @@ test("real app Owner login uses only the local Auth and Firestore emulators",{ti
   try {
    await page.waitForFunction(()=>window.medicalAppReady===true,{timeout:30000});
   } catch(error) {
-   throw new Error("App startup did not reach medicalAppReady. pageErrors="+JSON.stringify(pageErrors)+" consoleErrors="+JSON.stringify(consoleErrors)+" failedRequests="+JSON.stringify(failedRequests));
+   throw new Error("App startup did not reach medicalAppReady. pageErrors="+JSON.stringify(pageErrors)+" scriptErrors="+JSON.stringify(await page.evaluate(()=>window.__scriptErrors||[]))+" consoleErrors="+JSON.stringify(consoleErrors)+" failedRequests="+JSON.stringify(failedRequests));
   }
   await page.locator("#login-email").fill(email);
   await page.locator("#login-password").fill(password);
