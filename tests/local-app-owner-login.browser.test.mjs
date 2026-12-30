@@ -63,7 +63,9 @@ test("real app Owner login uses only the local Auth and Firestore emulators",{ti
     return panel&&!panel.classList.contains("hidden");
    },{timeout:30000});
   } catch(error) {
-   throw new Error("Owner login did not open dashboard. loginError="+JSON.stringify(await page.locator("#login-error").innerText().catch(()=>null))+" pageErrors="+JSON.stringify(pageErrors)+" consoleErrors="+JSON.stringify(consoleErrors)+" failedRequests="+JSON.stringify(failedRequests));
+   const roleAuthDebug=await page.evaluate(()=>window.__localRoleAuthDebug?.()??null).catch(error=>({debugReadError:error.message}));
+   const authUser=await page.evaluate(()=>({currentUser:window.firebaseAuth?.currentUser?.uid||null,ready:window.medicalAppReady})).catch(error=>({stateReadError:error.message}));
+   throw new Error("Owner login did not open dashboard. loginError="+JSON.stringify(await page.locator("#login-error").innerText().catch(()=>null))+" roleAuthDebug="+JSON.stringify(roleAuthDebug)+" authState="+JSON.stringify(authUser)+" pageErrors="+JSON.stringify(pageErrors)+" consoleErrors="+JSON.stringify(consoleErrors)+" failedRequests="+JSON.stringify(failedRequests));
   }
   assert.equal((await page.locator("#cloud-identity").innerText()).includes(email),true);
   assert.equal(await page.locator("#login-panel").evaluate(el=>el.classList.contains("hidden")),true);
