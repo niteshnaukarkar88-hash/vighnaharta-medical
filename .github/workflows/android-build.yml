@@ -54,7 +54,7 @@ jobs:
           const fs = require('fs');
           const html = fs.readFileSync('/tmp/test-app-index.htm', 'utf8');
           const expected = process.env.TEST_PROJECT_ID;
-          const matches = [...html.matchAll(/projectId\\s*:\\s*['"]([^'"]+)['"]/g)].map(m => m[1]);
+          const matches = [...html.matchAll(/projectId\s*:\s*['"]([^'"]+)['"]/g)].map(m => m[1]);
           const projects = [...new Set(matches)];
           if (projects.length === 0) throw new Error('Could not identify Firebase projectId in hosted app configuration.');
           if (projects.includes('vighnaharta-medical')) {
