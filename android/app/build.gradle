@@ -6,8 +6,15 @@ def appBaseUrl = providers.gradleProperty('appBaseUrl').orNull
 if (!appBaseUrl) throw new GradleException('Refusing APK build: supply -PappBaseUrl with a verified HTTPS test URL.')
 def parsedAppBaseUrl
 try { parsedAppBaseUrl = new URI(appBaseUrl) } catch (Exception ignored) { throw new GradleException('Invalid appBaseUrl.') }
-if (parsedAppBaseUrl.scheme != 'https' || !parsedAppBaseUrl.host || parsedAppBaseUrl.host.equalsIgnoreCase('niteshnaukarkar88-hash.github.io') || !parsedAppBaseUrl.path.endsWith('/index.htm')) {
-    throw new GradleException('Unsafe appBaseUrl. Use HTTPS test host ending in /index.htm; production GitHub Pages host is blocked.')
+def host = parsedAppBaseUrl.host?.toLowerCase(Locale.ROOT)
+def firebaseTestHost = host && (host.endsWith('.web.app') || host.endsWith('.firebaseapp.com'))
+def projectId = firebaseTestHost ? host.substring(0, host.lastIndexOf('.')) : ''
+if (parsedAppBaseUrl.scheme != 'https' || !firebaseTestHost ||
+    !(projectId ==~ /[a-z][a-z0-9-]{4,28}-test/) ||
+    parsedAppBaseUrl.port != -1 || parsedAppBaseUrl.userInfo != null ||
+    parsedAppBaseUrl.query != null || parsedAppBaseUrl.fragment != null ||
+    parsedAppBaseUrl.path != '/index.htm') {
+    throw new GradleException('Unsafe appBaseUrl. Use the exact HTTPS /index.htm URL on a dedicated Firebase Hosting project whose ID ends in -test.')
 }
 def escapedAppBaseUrl = appBaseUrl.replace('\\', '\\\\').replace('"', '\\"')
 
