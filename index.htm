@@ -3424,7 +3424,7 @@ const config={apiKey:'AIzaSyCjCVQcMGzmN-Cmld_di_Vz0q2tRu7VkwA',authDomain:'vighn
 const productionOwnerUID='daFV9pOYYqMs3C9APuPtGiOZvhD2';
 import {initializeAppCheck,ReCaptchaEnterpriseProvider} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app-check.js';
 const emulatorConfig=resolveLocalFirebaseEmulatorMode({search:location.search,hostname:location.hostname});
-const ownerUID=emulatorConfig ? resolveLocalEmulatorOwnerUid({search:location.search,productionOwnerUid:productionOwnerUID}) : productionOwnerUID;
+const ownerUID=emulatorConfig ? resolveLocalEmulatorOwnerUid({emulatorConfig,search:location.search,productionOwnerUid:productionOwnerUID}) : productionOwnerUID;
 const app=initializeApp(config);
 if(!emulatorConfig){
  initializeAppCheck(app,{
