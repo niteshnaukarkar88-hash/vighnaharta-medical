@@ -6614,6 +6614,7 @@ roleAuthIntegration=createRoleAuthDashboardIntegration({
  }
 });
 roleAuthIntegration.start();
+if(emulatorConfig)window.__localRoleAuthDebug=()=>roleAuthIntegration.getSnapshot();
 function saveLedgerEntry(collectionName,edit,data,token){
  if(!token||!sessionManager.isCurrent(token)||token.uid!==user?.uid)throw new Error('लॉगिन सत्र बदलले. पुन्हा प्रयत्न करा.');
  const uid=token.uid;
