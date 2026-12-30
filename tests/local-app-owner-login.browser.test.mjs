@@ -57,10 +57,14 @@ test("real app Owner login uses only the local Auth and Firestore emulators",{ti
   await page.locator("#login-email").fill(email);
   await page.locator("#login-password").fill(password);
   await page.locator("#login-btn").click();
-  await page.waitForFunction(()=>{
-   const panel=document.querySelector("#cloud-panel");
-   return panel&&!panel.classList.contains("hidden");
-  },{timeout:30000});
+  try {
+   await page.waitForFunction(()=>{
+    const panel=document.querySelector("#cloud-panel");
+    return panel&&!panel.classList.contains("hidden");
+   },{timeout:30000});
+  } catch(error) {
+   throw new Error("Owner login did not open dashboard. loginError="+JSON.stringify(await page.locator("#login-error").innerText().catch(()=>null))+" pageErrors="+JSON.stringify(pageErrors)+" consoleErrors="+JSON.stringify(consoleErrors)+" failedRequests="+JSON.stringify(failedRequests));
+  }
   assert.equal((await page.locator("#cloud-identity").innerText()).includes(email),true);
   assert.equal(await page.locator("#login-panel").evaluate(el=>el.classList.contains("hidden")),true);
   assert.deepEqual(pageErrors,[],"App raised browser errors: "+pageErrors.join(" | "));
