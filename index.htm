@@ -6607,6 +6607,7 @@ roleAuthIntegration=createRoleAuthDashboardIntegration({
    else openSelfAttendance();
    navigateWorkspace(true);localMessage('login-error','');
   }catch(error){
+   localMessage('login-error','डॅशबोर्ड सुरू करताना त्रुटी: ',error?.code||error?.message||String(error));
    roleAuthIntegration.logout().catch(()=>{});
    throw error;
   }
