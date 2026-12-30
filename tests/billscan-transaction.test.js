@@ -173,3 +173,44 @@ test("Owner BillScan rejects duplicate stock movement IDs without double-countin
   await assert.rejects(save(), /आधीच सेव्ह/);
   assert.equal((await getDoc(doc(db,"medicineStock/med-4f5253"))).data().units,2);
 });
+
+
+test("Owner BillScan rejects duplicate medicine keys in one movement batch before writing", async () => {
+  const db = env.authenticatedContext("daFV9pOYYqMs3C9APuPtGiOZvhD2").firestore();
+  const base = {
+    medicineKey:"med-4f5253", medicineName:"ORS", normalizedName:"ORS",
+    units:2, delta:2, sourceType:"billscan-purchase", sourceBillId:"owner-stock-duplicate-key",
+  };
+  await assert.rejects(saveBillScanTransaction({
+    db, runTransaction, doc, serverTimestamp,
+    sessionManager:{isCurrent:()=>true},
+    token:{uid:"daFV9pOYYqMs3C9APuPtGiOZvhD2"},
+    getCurrentUserUid:()=>"daFV9pOYYqMs3C9APuPtGiOZvhD2",
+    billId:"owner-stock-duplicate-key",
+    billData:{kind:"purchase",invoice:"P-3",items:[{name:"ORS",units:4}]},
+    stockMovements:[
+      {...base,movementId:"purchase-a"},
+      {...base,movementId:"purchase-b"},
+    ],
+  }), /एकाच बिलात Medicine Stock नोंद पुन्हा आली आहे/);
+  assert.equal((await getDoc(doc(db,"scanBills/owner-stock-duplicate-key"))).exists(),false);
+  assert.equal((await getDoc(doc(db,"medicineStock/med-4f5253"))).exists(),false);
+});
+
+test("Owner BillScan rejects a stock delta that does not match the bill kind and units", async () => {
+  const db = env.authenticatedContext("daFV9pOYYqMs3C9APuPtGiOZvhD2").firestore();
+  await assert.rejects(saveBillScanTransaction({
+    db, runTransaction, doc, serverTimestamp,
+    sessionManager:{isCurrent:()=>true},
+    token:{uid:"daFV9pOYYqMs3C9APuPtGiOZvhD2"},
+    getCurrentUserUid:()=>"daFV9pOYYqMs3C9APuPtGiOZvhD2",
+    billId:"owner-stock-invalid-delta",
+    billData:{kind:"purchase",invoice:"P-4",items:[{name:"ORS",units:4}]},
+    stockMovements:[{
+      medicineKey:"med-4f5253",medicineName:"ORS",normalizedName:"ORS",
+      units:4,delta:-4,sourceType:"billscan-purchase",
+      sourceBillId:"owner-stock-invalid-delta",movementId:"purchase-invalid-delta",
+    }],
+  }), /Stock movement तपशील बिलाशी जुळत नाहीत/);
+  assert.equal((await getDoc(doc(db,"scanBills/owner-stock-invalid-delta"))).exists(),false);
+});
