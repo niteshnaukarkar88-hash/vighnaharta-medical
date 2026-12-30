@@ -150,3 +150,11 @@ jobs:
         run: npm run test:browser-cache:role-separated-apps
       - name: Run separate persistent cache and offline write isolation probe (isolated)
         run: npm run test:browser-cache:persistent-offline-isolation
+      - name: Upload responsive Owner dashboard screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: owner-dashboard-responsive-screenshots
+          path: artifacts/ui/*.png
+          if-no-files-found: ignore
+          retention-days: 7
