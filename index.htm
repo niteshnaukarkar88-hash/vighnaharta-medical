@@ -6605,7 +6605,7 @@ roleAuthIntegration=createRoleAuthDashboardIntegration({
    el('login-panel').classList.add('hidden');el('cloud-panel').classList.remove('hidden');
    renderCloudIdentity();applyStaffWorkspaceAccess();showAttendance(owner);
    if(owner){watchResetSettings();watchProfitStocks();watchAttendance();watchSalaryPayments();watchAttendanceRequests();watch('transactions');watch('stockistTransactions');scanWatch({includeStock:true});}
-   else if(ledgerStaff){watch('transactions');watch('stockistTransactions');scanWatch({includeStock:true});}
+   else if(ledgerStaff){watch('transactions');watch('stockistTransactions');scanWatch();}
    else openSelfAttendance();
    navigateWorkspace(true);localMessage('login-error','');
   }catch(error){
