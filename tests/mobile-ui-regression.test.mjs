@@ -21,3 +21,9 @@ test('final mobile reference fix preserves extra clearance above the fixed dock'
   assert.ok(block, 'mobile reference fix style block exists');
   assert.match(block[1], /body\[data-signed-in=true\] main\s*\{[^}]*padding-bottom:calc\(132px \+ env\(safe-area-inset-bottom\)\)/);
 });
+
+test('mobile dashboard adds its own clearance above the fixed bottom dock', () => {
+  const block = html.match(/<style id="vighnaharta-mobile-dock-clearance-v1">([\\s\\S]*?)<\\/style>/);
+  assert.ok(block, 'mobile dashboard dock-clearance style block exists');
+  assert.match(block[1], /#dashboard-panel\\.reference-dashboard\\s*\\{[^}]*padding-bottom:calc\\(88px \\+ env\\(safe-area-inset-bottom\\)\\)/);
+});
