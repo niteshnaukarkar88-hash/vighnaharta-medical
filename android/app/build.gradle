@@ -2,24 +2,30 @@ plugins {
     id 'com.android.application'
 }
 
+def appBaseUrl = providers.gradleProperty('appBaseUrl').orNull
+if (!appBaseUrl) throw new GradleException('Refusing APK build: supply -PappBaseUrl with a verified HTTPS test URL.')
+def parsedAppBaseUrl
+try { parsedAppBaseUrl = new URI(appBaseUrl) } catch (Exception ignored) { throw new GradleException('Invalid appBaseUrl.') }
+if (parsedAppBaseUrl.scheme != 'https' || !parsedAppBaseUrl.host || parsedAppBaseUrl.host.equalsIgnoreCase('niteshnaukarkar88-hash.github.io') || !parsedAppBaseUrl.path.endsWith('/index.htm')) {
+    throw new GradleException('Unsafe appBaseUrl. Use HTTPS test host ending in /index.htm; production GitHub Pages host is blocked.')
+}
+def escapedAppBaseUrl = appBaseUrl.replace('\\', '\\\\').replace('"', '\\"')
+
 android {
     namespace 'com.vighnaharta.medical'
     compileSdk 35
-
+    buildFeatures { buildConfig true }
     defaultConfig {
         applicationId 'com.vighnaharta.medical'
         minSdk 23
         targetSdk 35
         versionCode 1
         versionName '1.0.0'
+        buildConfigField 'String', 'APP_BASE_URL', '"' + escapedAppBaseUrl + '"'
     }
-
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
 }
-
-dependencies {
-    implementation 'androidx.core:core:1.13.1'
-}
+dependencies { implementation 'androidx.core:core:1.13.1' }
