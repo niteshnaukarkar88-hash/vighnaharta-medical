@@ -15,4 +15,5 @@ test("Staff provisioning is gated by a current Owner session", async () => {
   assert.match(handler, /token\.uid!==ownerId/);
   assert.match(handler, /token\.role!=='owner'/);
   assert.doesNotMatch(handler, /token\.role!=='none'/);
+  assert.match(handler, /authorizedStaff',account\.uid\),\{name,username,role,status:'active'\}/, 'new Staff records must be explicitly active');
 });
