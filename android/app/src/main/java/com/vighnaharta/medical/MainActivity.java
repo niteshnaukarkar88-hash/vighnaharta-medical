@@ -11,9 +11,7 @@ import android.webkit.WebViewClient;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.CookieManager;
-
 import androidx.core.content.FileProvider;
-
 import java.io.File;
 import java.io.IOException;
 
@@ -23,7 +21,6 @@ public class MainActivity extends Activity {
     private Uri pendingCameraUri;
     private File pendingCameraFile;
     private static final int FILE_CHOOSER_REQUEST = 4107;
-    private static final String URL = "https://niteshnaukarkar88-hash.github.io/vighnaharta-medical/index.htm";
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -34,19 +31,15 @@ public class MainActivity extends Activity {
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 finishPendingChooser(null);
                 pendingFileChooser = callback;
-
                 Intent gallery = new Intent(Intent.ACTION_GET_CONTENT);
                 gallery.addCategory(Intent.CATEGORY_OPENABLE);
                 gallery.setType("image/*");
                 gallery.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-
                 try {
                     Intent chooser = Intent.createChooser(gallery, "बिलाचा फोटो निवडा");
                     if (params != null && params.isCaptureEnabled()) {
                         Intent camera = createCameraIntent();
-                        if (camera != null) {
-                            chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{camera});
-                        }
+                        if (camera != null) chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{camera});
                     }
                     startActivityForResult(chooser, FILE_CHOOSER_REQUEST);
                     return true;
@@ -61,19 +54,16 @@ public class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
-        web.loadUrl(URL);
+        web.loadUrl(BuildConfig.APP_BASE_URL);
     }
 
     private Intent createCameraIntent() throws IOException {
         Intent camera = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
         if (camera.resolveActivity(getPackageManager()) == null) return null;
-
         File directory = new File(getCacheDir(), "camera");
         if (!directory.exists() && !directory.mkdirs()) return null;
         pendingCameraFile = File.createTempFile("bill_scan_", ".jpg", directory);
-        pendingCameraUri = FileProvider.getUriForFile(
-            this, getPackageName() + ".fileprovider", pendingCameraFile
-        );
+        pendingCameraUri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", pendingCameraFile);
         camera.putExtra(MediaStore.EXTRA_OUTPUT, pendingCameraUri);
         camera.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
         return camera;
@@ -94,7 +84,6 @@ public class MainActivity extends Activity {
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode != FILE_CHOOSER_REQUEST || pendingFileChooser == null) return;
-
         Uri[] results = null;
         if (resultCode == RESULT_OK) {
             if (data != null && data.getClipData() != null) {
@@ -107,7 +96,6 @@ public class MainActivity extends Activity {
                 results = new Uri[]{pendingCameraUri};
             }
         }
-
         finishPendingChooser(results);
         pendingCameraFile = null;
         pendingCameraUri = null;
@@ -119,10 +107,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         finishPendingChooser(null);
-        if (web != null) {
-            web.destroy();
-            web = null;
-        }
+        if (web != null) { web.destroy(); web = null; }
         super.onDestroy();
     }
 }
