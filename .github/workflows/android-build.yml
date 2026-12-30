@@ -43,6 +43,27 @@ jobs:
           }
           console.log('Dedicated test project and Hosting hostname format validated.');
           NODE
+      - name: Verify hosted app uses the same non-production Firebase project
+        env:
+          TEST_PROJECT_ID: ${{ inputs.test_project_id }}
+          TEST_BASE_URL: ${{ inputs.test_base_url }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --max-time 30 "$TEST_BASE_URL" -o /tmp/test-app-index.htm
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('/tmp/test-app-index.htm', 'utf8');
+          const expected = process.env.TEST_PROJECT_ID;
+          const match = html.match(/projectId\\s*:\\s*['"]([^'"]+)['"]/);
+          if (!match) throw new Error('Could not identify Firebase projectId in hosted app configuration.');
+          if (match[1] !== expected) {
+            throw new Error(`Hosted app Firebase project mismatch: expected ${expected}, received ${match[1]}.`);
+          }
+          if (match[1] === 'vighnaharta-medical') {
+            throw new Error('Production Firebase project detected; APK build blocked.');
+          }
+          console.log(`Hosted app Firebase project verified: ${expected}`);
+          NODE
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
