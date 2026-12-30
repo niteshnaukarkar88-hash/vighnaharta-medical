@@ -34,7 +34,7 @@ test("responsive layout breakpoints and dashboard navigation styles exist", () =
 });
 
 test("design styles include core business modules", () => {
-  for (const selector of ["#ledger-panel", "#stock-panel", "#scan-panel", "#attendance-panel", "#payroll-panel"]) {
+  for (const selector of ["#ledger-panel", "#stock-panel", "#bill-scanner-panel", "#attendance-panel", "#salary-payments-panel"]) {
     assert.ok(page.includes(selector), `Expected styling or layout hook for ${selector}`);
   }
 });
