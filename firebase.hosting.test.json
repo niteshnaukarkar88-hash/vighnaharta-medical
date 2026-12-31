@@ -1,0 +1,12 @@
+{
+  "hosting": {
+    "public": "test-hosting",
+    "ignore": [
+      "firebase.hosting.test.json",
+      "**/.*",
+      "**/node_modules/**",
+      "**/*-test.rules",
+      "**/*.test.*"
+    ]
+  }
+}
