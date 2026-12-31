@@ -18,6 +18,9 @@ on:
       - 'tests/**'
       - 'src/**'
       - 'index.htm'
+      - 'test-hosting/**'
+      - 'firebase.hosting.test.json'
+      - 'tests/test-hosting-isolation.test.mjs'
       - '.github/workflows/firestore-rules-tests.yml'
   pull_request:
     branches:
@@ -116,6 +119,8 @@ jobs:
         run: npm run test:billscan-transaction
       - name: Run app-local Owner and Staff emulator rules tests
         run: npm run test:local-app-emulator-rules
+      - name: Validate isolated Test Hosting bundle and dependencies
+        run: npm run test:test-hosting-isolation
 
   browser-cache:
     name: Browser session and cache isolation tests
