@@ -39,7 +39,8 @@
     "test:theme-design": "node --test tests/theme-design-contract.test.mjs",
     "test:report-print-order": "node --test tests/report-print-order.test.mjs",
     "test:mobile-ui-regression": "node --test tests/mobile-ui-regression.test.mjs",
-    "test:test-project-rules": "firebase emulators:exec --config firebase.json --project vighnaharta-medical-test --only firestore,auth \"node --test tests/firestore.test.rules.test.js\""
+    "test:test-project-rules": "firebase emulators:exec --config firebase.json --project vighnaharta-medical-test --only firestore,auth \"node --test tests/firestore.test.rules.test.js\"",
+    "test:test-hosting-isolation": "node --test tests/test-hosting-isolation.test.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",
