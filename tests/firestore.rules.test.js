@@ -10,7 +10,7 @@ const {
 const { doc, collection, getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, runTransaction, serverTimestamp } = require("firebase/firestore");
 
 const PROJECT_ID = "vighnaharta-medical-rules-test";
-const OWNER_UID = "daFV9pOYYqMs3C9APuPtGiOZvhD2";
+const OWNER_UID = "lsBO0X8G8HQQWej40FK2JT0DL6w1";
 let env;
 
 before(async () => {
