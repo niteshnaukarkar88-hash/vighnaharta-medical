@@ -1694,6 +1694,29 @@ body{background:#edf6ef!important}
   }
 }
 </style>
+<style id="ledger-selection-feedback-fix">
+/* Make selected ledger controls unmistakable on touch screens. */
+#ledger-panel .payment-pills button[aria-pressed="true"],
+#ledger-panel .ledger-kind-pills button[aria-pressed="true"] {
+  background: linear-gradient(145deg,#ffe995,#d5a42c)!important;
+  color:#173b25!important;
+  border:2px solid #8b6810!important;
+  box-shadow:0 2px 0 #76570c,inset 0 1px 3px #fff9!important;
+  outline:2px solid #f2d36c!important;
+  outline-offset:1px!important;
+  transform:translateY(-1px);
+}
+#ledger-panel .payment-pills button[aria-pressed="true"]::after {
+  content:" ✓ निवडले";
+  font-size:.82em;
+  font-weight:900;
+}
+#ledger-panel #cm-submit:disabled {
+  opacity:.72!important;
+  cursor:wait!important;
+  filter:grayscale(.15);
+}
+</style>
 </head><body><header class="app-header">
   <div class="header-inner">
     <a class="brand" href="#dashboard-panel" aria-label="विघ्नहर्ता मेडिकल · मुख्य डॅशबोर्ड">
