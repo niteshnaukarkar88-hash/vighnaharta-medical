@@ -105,7 +105,7 @@ test("BillScan transaction rejects duplicate bill and does not create a second l
 
 
 test("Owner BillScan purchase atomically adds quantity-only stock and a movement record", async () => {
-  const db = env.authenticatedContext("daFV9pOYYqMs3C9APuPtGiOZvhD2").firestore();
+  const db = env.authenticatedContext("lsBO0X8G8HQQWej40FK2JT0DL6w1").firestore();
   const stockMovements = [{
     medicineKey: "med-4f5253",
     medicineName: "ORS",
@@ -119,8 +119,8 @@ test("Owner BillScan purchase atomically adds quantity-only stock and a movement
   await assertSucceeds(saveBillScanTransaction({
     db, runTransaction, doc, serverTimestamp,
     sessionManager: { isCurrent: () => true },
-    token: { uid: "daFV9pOYYqMs3C9APuPtGiOZvhD2" },
-    getCurrentUserUid: () => "daFV9pOYYqMs3C9APuPtGiOZvhD2",
+    token: { uid: "lsBO0X8G8HQQWej40FK2JT0DL6w1" },
+    getCurrentUserUid: () => "lsBO0X8G8HQQWej40FK2JT0DL6w1",
     billId: "owner-stock-purchase",
     billData: { kind: "purchase", invoice: "P-1", items: [{name:"ORS",units:10}] },
     stockMovements,
@@ -131,7 +131,7 @@ test("Owner BillScan purchase atomically adds quantity-only stock and a movement
 });
 
 test("Owner BillScan sale blocks insufficient stock and leaves no bill or movement", async () => {
-  const db = env.authenticatedContext("daFV9pOYYqMs3C9APuPtGiOZvhD2").firestore();
+  const db = env.authenticatedContext("lsBO0X8G8HQQWej40FK2JT0DL6w1").firestore();
   await assertSucceeds(setDoc(doc(db, "medicineStock/med-4f5253"), {medicineName:"ORS",normalizedName:"ORS",units:3}));
   const movement = {
     medicineKey:"med-4f5253", medicineName:"ORS", normalizedName:"ORS",
@@ -141,8 +141,8 @@ test("Owner BillScan sale blocks insufficient stock and leaves no bill or moveme
   await assert.rejects(saveBillScanTransaction({
     db, runTransaction, doc, serverTimestamp,
     sessionManager:{isCurrent:()=>true},
-    token:{uid:"daFV9pOYYqMs3C9APuPtGiOZvhD2"},
-    getCurrentUserUid:()=>"daFV9pOYYqMs3C9APuPtGiOZvhD2",
+    token:{uid:"lsBO0X8G8HQQWej40FK2JT0DL6w1"},
+    getCurrentUserUid:()=>"lsBO0X8G8HQQWej40FK2JT0DL6w1",
     billId:"owner-stock-sale",
     billData:{kind:"sale",invoice:"S-1",items:[{name:"ORS",units:5}]},
     stockMovements:[movement],
@@ -153,7 +153,7 @@ test("Owner BillScan sale blocks insufficient stock and leaves no bill or moveme
 });
 
 test("Owner BillScan rejects duplicate stock movement IDs without double-counting", async () => {
-  const db = env.authenticatedContext("daFV9pOYYqMs3C9APuPtGiOZvhD2").firestore();
+  const db = env.authenticatedContext("lsBO0X8G8HQQWej40FK2JT0DL6w1").firestore();
   const movement = {
     medicineKey:"med-4f5253", medicineName:"ORS", normalizedName:"ORS",
     units:2, delta:2, sourceType:"billscan-purchase", sourceBillId:"owner-stock-duplicate",
@@ -162,8 +162,8 @@ test("Owner BillScan rejects duplicate stock movement IDs without double-countin
   const save = () => saveBillScanTransaction({
     db, runTransaction, doc, serverTimestamp,
     sessionManager:{isCurrent:()=>true},
-    token:{uid:"daFV9pOYYqMs3C9APuPtGiOZvhD2"},
-    getCurrentUserUid:()=>"daFV9pOYYqMs3C9APuPtGiOZvhD2",
+    token:{uid:"lsBO0X8G8HQQWej40FK2JT0DL6w1"},
+    getCurrentUserUid:()=>"lsBO0X8G8HQQWej40FK2JT0DL6w1",
     billId:"owner-stock-duplicate",
     billData:{kind:"purchase",invoice:"P-2",items:[{name:"ORS",units:2}]},
     stockMovements:[movement],
@@ -176,7 +176,7 @@ test("Owner BillScan rejects duplicate stock movement IDs without double-countin
 
 
 test("Owner BillScan rejects duplicate medicine keys in one movement batch before writing", async () => {
-  const db = env.authenticatedContext("daFV9pOYYqMs3C9APuPtGiOZvhD2").firestore();
+  const db = env.authenticatedContext("lsBO0X8G8HQQWej40FK2JT0DL6w1").firestore();
   const base = {
     medicineKey:"med-4f5253", medicineName:"ORS", normalizedName:"ORS",
     units:2, delta:2, sourceType:"billscan-purchase", sourceBillId:"owner-stock-duplicate-key",
@@ -184,8 +184,8 @@ test("Owner BillScan rejects duplicate medicine keys in one movement batch befor
   await assert.rejects(saveBillScanTransaction({
     db, runTransaction, doc, serverTimestamp,
     sessionManager:{isCurrent:()=>true},
-    token:{uid:"daFV9pOYYqMs3C9APuPtGiOZvhD2"},
-    getCurrentUserUid:()=>"daFV9pOYYqMs3C9APuPtGiOZvhD2",
+    token:{uid:"lsBO0X8G8HQQWej40FK2JT0DL6w1"},
+    getCurrentUserUid:()=>"lsBO0X8G8HQQWej40FK2JT0DL6w1",
     billId:"owner-stock-duplicate-key",
     billData:{kind:"purchase",invoice:"P-3",items:[{name:"ORS",units:4}]},
     stockMovements:[
@@ -198,12 +198,12 @@ test("Owner BillScan rejects duplicate medicine keys in one movement batch befor
 });
 
 test("Owner BillScan rejects a stock delta that does not match the bill kind and units", async () => {
-  const db = env.authenticatedContext("daFV9pOYYqMs3C9APuPtGiOZvhD2").firestore();
+  const db = env.authenticatedContext("lsBO0X8G8HQQWej40FK2JT0DL6w1").firestore();
   await assert.rejects(saveBillScanTransaction({
     db, runTransaction, doc, serverTimestamp,
     sessionManager:{isCurrent:()=>true},
-    token:{uid:"daFV9pOYYqMs3C9APuPtGiOZvhD2"},
-    getCurrentUserUid:()=>"daFV9pOYYqMs3C9APuPtGiOZvhD2",
+    token:{uid:"lsBO0X8G8HQQWej40FK2JT0DL6w1"},
+    getCurrentUserUid:()=>"lsBO0X8G8HQQWej40FK2JT0DL6w1",
     billId:"owner-stock-invalid-delta",
     billData:{kind:"purchase",invoice:"P-4",items:[{name:"ORS",units:4}]},
     stockMovements:[{
