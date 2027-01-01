@@ -14,7 +14,7 @@ service cloud.firestore {
 
     function isOwner() {
       return signedIn() &&
-        request.auth.uid == 'daFV9pOYYqMs3C9APuPtGiOZvhD2';
+        request.auth.uid == 'lsBO0X8G8HQQWej40FK2JT0DL6w1';
     }
 
     function hasStaffRecord() {
