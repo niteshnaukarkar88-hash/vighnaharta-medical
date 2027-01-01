@@ -51,8 +51,8 @@ jobs:
           NODE
       - name: Verify hosted app uses the same non-production Firebase project
         env:
-          TEST_PROJECT_ID: ${{ inputs.test_project_id }}
-          TEST_BASE_URL: ${{ inputs.test_base_url }}
+          TEST_PROJECT_ID: ${{ inputs.test_project_id || 'vighnaharta-medical-test' }}
+          TEST_BASE_URL: ${{ inputs.test_base_url || 'https://vighnaharta-medical-test.web.app/index.htm' }}
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --location --max-time 30 "$TEST_BASE_URL" -o /tmp/test-app-index.htm
@@ -82,7 +82,7 @@ jobs:
           gradle-version: '8.9'
       - name: Build debug APK with validated test URL
         env:
-          TEST_BASE_URL: ${{ inputs.test_base_url }}
+          TEST_BASE_URL: ${{ inputs.test_base_url || 'https://vighnaharta-medical-test.web.app/index.htm' }}
         run: gradle -p android --no-daemon -Pandroid.useAndroidX=true -PappBaseUrl="$TEST_BASE_URL" assembleDebug
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
