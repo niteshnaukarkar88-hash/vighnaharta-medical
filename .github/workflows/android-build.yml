@@ -1,6 +1,12 @@
 name: Android APK Build (Test Branch)
 
 on:
+  push:
+    branches:
+      - role-based-staff-access
+    paths:
+      - 'android/**'
+      - '.github/workflows/android-build.yml'
   workflow_dispatch:
     inputs:
       test_project_id:
@@ -26,8 +32,8 @@ jobs:
           ref: role-based-staff-access
       - name: Validate dedicated Firebase test project and Hosting URL
         env:
-          TEST_PROJECT_ID: ${{ inputs.test_project_id }}
-          TEST_BASE_URL: ${{ inputs.test_base_url }}
+          TEST_PROJECT_ID: ${{ inputs.test_project_id || 'vighnaharta-medical-test' }}
+          TEST_BASE_URL: ${{ inputs.test_base_url || 'https://vighnaharta-medical-test.web.app/index.htm' }}
         run: |
           node <<'NODE'
           const project = process.env.TEST_PROJECT_ID || '';
