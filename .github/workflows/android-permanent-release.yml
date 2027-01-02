@@ -53,9 +53,14 @@ jobs:
           const fs = require('fs');
           const html = fs.readFileSync('/tmp/test-app-index.htm', 'utf8');
           const expected = process.env.TEST_PROJECT_ID;
-          const projects = [...new Set([...html.matchAll(/projectId\s*:\s*['"]([^'"]+)['"]/g)].map(m => m[1]))];
-          if (projects.length !== 1 || projects[0] !== expected || projects.includes('vighnaharta-medical')) {
-            throw new Error(`Expected only non-production Firebase project ${expected}; found ${projects.join(', ')}`);
+          const matches = [...html.matchAll(/projectId\s*:\s*['"]([^'"]+)['"]/g)].map(m => m[1]);
+          const projects = [...new Set(matches)];
+          if (projects.length === 0) throw new Error('Could not identify Firebase projectId in hosted app configuration.');
+          if (projects.includes('vighnaharta-medical')) {
+            throw new Error('Production Firebase project detected anywhere in hosted HTML; APK build blocked.');
+          }
+          if (projects.length !== 1 || projects[0] !== expected) {
+            throw new Error(`Hosted app Firebase project mismatch or ambiguous configuration: expected only ${expected}, found ${projects.join(', ')}.`);
           }
           console.log(`Verified Firebase test project: ${expected}`);
           NODE
