@@ -1,6 +1,12 @@
 name: Android APK Permanent Test Release
 
 on:
+  push:
+    branches:
+      - role-based-staff-access
+    paths:
+      - '.github/workflows/android-permanent-release.yml'
+      - 'android/**'
   workflow_dispatch:
 
 permissions:
@@ -21,9 +27,20 @@ jobs:
           TEST_PROJECT_ID: vighnaharta-medical-test
           TEST_BASE_URL: https://vighnaharta-medical-test.web.app/index.htm
         run: |
-          set -euo pipefail
-          test "$TEST_PROJECT_ID" = "vighnaharta-medical-test"
-          test "$TEST_BASE_URL" = "https://vighnaharta-medical-test.web.app/index.htm"
+          node <<'NODE'
+          const project = process.env.TEST_PROJECT_ID || '';
+          const raw = process.env.TEST_BASE_URL || '';
+          if (!/^[a-z](?:[a-z0-9-]{0,23}[a-z0-9])?-test$/.test(project) || project === 'vighnaharta-medical') {
+            throw new Error('A dedicated Firebase project ID ending in -test is required.');
+          }
+          const u = new URL(raw);
+          const allowedHosts = new Set([`${project}.web.app`, `${project}.firebaseapp.com`]);
+          if (u.protocol !== 'https:' || !allowedHosts.has(u.hostname) ||
+              u.pathname !== '/index.htm' || u.search || u.hash || u.username || u.password) {
+            throw new Error('URL must be the exact Firebase Hosting domain for the supplied test project and end at /index.htm.');
+          }
+          console.log('Dedicated test project and Hosting hostname format validated.');
+          NODE
 
       - name: Verify hosted app uses the same non-production Firebase project
         env:
