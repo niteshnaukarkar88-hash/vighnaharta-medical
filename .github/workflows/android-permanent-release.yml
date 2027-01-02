@@ -36,7 +36,7 @@ jobs:
           const fs = require('fs');
           const html = fs.readFileSync('/tmp/test-app-index.htm', 'utf8');
           const expected = process.env.TEST_PROJECT_ID;
-          const projects = [...new Set([...html.matchAll(/projectId\\s*:\\s*['"]([^'"]+)['"]/g)].map(m => m[1]))];
+          const projects = [...new Set([...html.matchAll(/projectId\s*:\s*['"]([^'"]+)['"]/g)].map(m => m[1]))];
           if (projects.length !== 1 || projects[0] !== expected || projects.includes('vighnaharta-medical')) {
             throw new Error(`Expected only non-production Firebase project ${expected}; found ${projects.join(', ')}`);
           }
