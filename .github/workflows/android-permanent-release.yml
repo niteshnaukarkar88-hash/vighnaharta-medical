@@ -1,0 +1,69 @@
+name: Android APK Permanent Test Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    environment: test
+    steps:
+      - name: Checkout test branch
+        uses: actions/checkout@v4
+        with:
+          ref: role-based-staff-access
+
+      - name: Validate dedicated Firebase test project and Hosting URL
+        env:
+          TEST_PROJECT_ID: vighnaharta-medical-test
+          TEST_BASE_URL: https://vighnaharta-medical-test.web.app/index.htm
+        run: |
+          set -euo pipefail
+          test "$TEST_PROJECT_ID" = "vighnaharta-medical-test"
+          test "$TEST_BASE_URL" = "https://vighnaharta-medical-test.web.app/index.htm"
+
+      - name: Verify hosted app uses the same non-production Firebase project
+        env:
+          TEST_PROJECT_ID: vighnaharta-medical-test
+          TEST_BASE_URL: https://vighnaharta-medical-test.web.app/index.htm
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --max-time 30 "$TEST_BASE_URL" -o /tmp/test-app-index.htm
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('/tmp/test-app-index.htm', 'utf8');
+          const expected = process.env.TEST_PROJECT_ID;
+          const projects = [...new Set([...html.matchAll(/projectId\\s*:\\s*['"]([^'"]+)['"]/g)].map(m => m[1]))];
+          if (projects.length !== 1 || projects[0] !== expected || projects.includes('vighnaharta-medical')) {
+            throw new Error(`Expected only non-production Firebase project ${expected}; found ${projects.join(', ')}`);
+          }
+          console.log(`Verified Firebase test project: ${expected}`);
+          NODE
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        run: gradle -p android --no-daemon -Pandroid.useAndroidX=true -PappBaseUrl="https://vighnaharta-medical-test.web.app/index.htm" assembleDebug
+
+      - name: Create permanent GitHub Release and attach APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: test-apk-${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          gh release create "$RELEASE_TAG" android/app/build/outputs/apk/debug/app-debug.apk#Vighnaharta-Medical-Test.apk \
+            --title "Vighnaharta Medical Test APK ${{ github.run_number }}" \
+            --notes "Test-branch debug APK. Built from role-based-staff-access. This release asset has no scheduled expiry; it remains available until the release or repository is deleted. Not a production/Play Store release."
